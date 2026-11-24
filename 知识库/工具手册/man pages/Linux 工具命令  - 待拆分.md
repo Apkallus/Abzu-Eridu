@@ -105,19 +105,6 @@ Options
 - `add-apt-repository ppa:deadsnakes/ppa`
 	添加旧版软件仓库
 
-#### dpkg —— Debian 软件包管理器
-       
-
-`dpkg [选项...] 命令`
-
-描述
-	dpkg 是一个中等层级的工具，用于安装、构建、移除和管理 Debian 软件包。作为命令行界面（CLI），dpkg 的主要且更用户友好的前端是 apt(8)；作为终端用户界面（TUI），则是 aptitude(8)。dpkg 本身完全通过命令行参数控制，这些参数包含恰好一个命令以及零个或多个选项。命令参数告诉 dpkg 要做什么，选项则以某种方式控制命令的行为。
-
-	dpkg 也可以用作 dpkg-deb(1) 和 dpkg-query(1) 的前端。支持的命令列表可在后面的“命令”部分找到。当遇到任何此类命令时，dpkg 只是用给定的参数运行 dpkg-deb 或 dpkg-query，但目前不会向它们传递任何特定选项；若要使用此类选项，需要直接调用后端程序。
-
-命令
-- `-i, --install package-file...`
-	安装包
 	
 #### Alien - 跨平台包转换工具
 
@@ -228,41 +215,6 @@ tree [-adfghilnopqrstuvxACDFNS] [-L level [-R]] [-H baseHREF] [-T title] [-o fil
 
 递归列出目录中文件信息
 
-#### dmesg - 打印或控制内核环形缓冲区
-
-`dmesg [-c] [-r] [-n level] [-s bufsize]`
-
-dmesg 用于检查或控制内核环形缓冲区。
-
-
-虽然现代 dmesg 版本通常移除了 `-F` 或 `-f`（从文件读取）选项，但在一些非常古老的系统或题目中，如果 dmesg 支持读取任意文件，可以直接用它来读取文件内容
-
-#### findmnt - 查看文件系统
-
-```
-findmnt [options]
-
-findmnt [options] device|mountpoint
-
-findmnt [options] [--source] device [--target path|--mountpoint
-mountpoint]
-```
-
-findmnt 将列出所有挂载的文件系统或搜索特定的文件系统。findmnt 命令可以在 /etc/fstab、/etc/mtab 或 /proc/self/mountinfo 中进行搜索。如果未给出设备或挂载点，将显示所有文件系统。
-
-- `-o, --output 列表`
-	定义输出列。参考 --help 输出以获取当前支持的列列表。如果未指定 --list 或 --raw 选项，TARGET 列包含树格式化。
-
-	如果指定列表，默认列列表可以扩展（例如，findmnt -o +PROPAGATION）。
-- `-T, --target path`
-	定义挂载目标。如果路径不是挂载点文件或目录，则findmnt会以相反的顺序检查路径元素以获取挂载点（此功能仅在搜索内核文件时支持，不适用于--fstab）。当不希望检查路径元素且路径是严格指定的挂载点时，建议使用--mountpoint选项。
-
-示例：打印 `/home/hacker/mc` 文件的挂载选项，此处为 `nosuid`，内核将忽略 suid 位
-```sh
-findmnt -T ./mc -o TARGET,SOURCE,FSTYPE,OPTIONS
-TARGET       SOURCE FSTYPE   OPTIONS
-/home/hacker none   virtiofs rw,nosuid,relatime
-```
 
 #### basename - 从文件名中去除目录和后缀
 
@@ -299,44 +251,6 @@ TARGET       SOURCE FSTYPE   OPTIONS
 	- 含义：间接分支追踪（Indirect Branch Tracking）。同样是 CET 的一部分，它要求所有的间接跳转（如 jmp rax、call rdx）必须跳转到一个以特殊指令（如 ENDBR64）开头的位置。
 	- 影响：这可以有效防御 JOP（Jump-Oriented Programming）和 COP（Call-Oriented Programming）等攻击，因为攻击者无法随意跳转到代码段的中间位置，只能跳转到合法的函数入口或指定的跳转板。
 
-#### readelf
-
-readelf 显示一个或多个 ELF 格式目标文件的信息。选项控制要显示的特定信息。
-
-- `-a`  
-	`--all`  
-	等同于指定 --file-header、--program-headers、--sections、--symbols、--relocs、--dynamic、--notes 和 --version-info。
-
-- `-l`
-	查看头部表
-
-- `-h, --file-header`
-	显示文件开头处ELF头信息的内容。
-- `-S`  
-	`--sections`   
-	`--section-headers`  
-	显示文件节标题中包含的信息（如果有的话）。
-	- `readelf -S /challenge/server | egrep '\.bss|\.data'`
-- `-s`  
-	`--symbols`  
-	`--syms`
-	显示文件符号表段的条目，如果它有的话。
-- `-W`
-	`--wide`
-	不要将输出行拆分以适应 80 列。默认情况下，readelf 会拆分 64 位 ELF 文件的节标题和段列表行，以便它们适应 80 列。此选项会导致 readelf 将每个节标题或每个段单独打印在一行上，这在宽度超过 80 列的终端上更易读。
-	- 注意：若不添加此选项可能导致过滤失败
-- `-x <number or name>`  
-	`--hex-dump=<number or name>`  
-	以十六进制字节的形式显示指定段的內容。一个数字通过段表中的索引来标识特定的段；任何其他字符串则标识对象文件中所有具有该名称的段。
-
-示例：
-- 查找符号名为 `d` 的表地址
-	```sh
-	readelf /challenge/substitution-sorcery -sW | grep ' d$'
-    40: 0000000000002140   128 OBJECT  LOCAL  DEFAULT   18 d
-	```
-	- 128 字节对象，第18段
-
 #### nm - 列出来自目标文件中的符号
 
 - `-a, --debug-syms`
@@ -363,24 +277,7 @@ GNU objcopy 工具将一个目标文件的内容复制到另一个文件中。�
 strip 从对象文件 objfile 中丢弃所有符号。对象文件列表可以包含归档文件。至少必须给出一个对象文件。
 strip 修改其参数中指定的文件，而不是以不同的名称写入修改后的副本。
 
-#### objdump - 显示来自对象文件的信息
 
-objdump 显示一个或多个目标文件的信息。选项用于控制显示特定的信息。
-
-指令：
-- `-d`
-	`--disassemble`
-	显示来自objfile的机器指令的汇编助记符。此选项仅反汇编预期包含指令的部分。
-- `-M options`
-	`--disassembler-options=options`  
-	向反汇编器传递目标特定信息。仅在部分目标上受支持。如果需要指定多个反汇编器选项，则可以使用多个`-M` 选项，或者将它们组合成一个逗号分隔的列表。
-	
-	- `-M intel`  
-		使用 intel 语法格式
-- `-R`
-	`--dynamic-reloc`
-	打印文件的动态重定位条目。这仅对动态对象有意义，例如某些类型的共享库。至于`-r`，如果与`-d`或`-D`一起使用，重定位信息将穿插在反汇编中。
-	- `objdump -R /challenge/server | egrep ' read@| write@'`
 
 #### ROPgadget - 批量搜 gadget
 
@@ -430,12 +327,6 @@ rop查找工具
 
 例：
 - `ropper --file /challenge/server --nocolor`
-
-#### ldd - 打印共享库依赖关系
-
-`ldd [OPTION]... FILE...`
-
-使用 `ldd` 查看文件的共享库依赖，使用得到的共享库路径，共享库文件将打印出版本信息
 
 #### ndisasm - 80x86 二进制文件反汇编器
 
@@ -545,29 +436,6 @@ unlink OPTION
 ####  rsync - a fast, versatile, remote (and local) file-copying tool
 
 `rsync -av --exclude='*bzImage*' --exclude='*vmlinux*' /challenge/ "$MY_COPY_DIR"`
-
-#### ed red
-
-`ed [-GVhs] [-p string] [file]`
-`red [-GVhs] [-p string] [file]`
-
-ed 是一款行编辑器。它用于创建、显示、修改和以其他方式操作文本文件。red 是受限版的 ed：它只能编辑当前目录中的文件，并且不能执行 shell 命令。
-
-命令：
-- `,`
-	缓冲区中的第一行到最后一行。这相当于地址范围 `1,$`。
-- `(.,.)p`
-	打印指定的行。如果从终端调用，ed 会在每页结束时暂停，直到输入换行符。当前地址会被设置为最后打印的行。
-- `q`
-	退出 ed。
-
-示例：
-
-```sh
-ed /flag
-,p
-q
-```
 
 
 #### tac - 反向连接并打印文件
@@ -875,37 +743,7 @@ iptables 可以使用扩展包匹配模块。这些模块有两种加载方式�
 
 #### nft
 
-### 基础下载/请求
 
-
-#### wget - 非交互式网络下载器
-
-`wget [option]... [URL]...`
-
-参数
-- `--no-verbose` 关闭详细输出
-- `-i file, --input-file=file`
-	从本地或外部文件中读取 URL。如果将-指定为文件，则 URL 将从标准输入中读取。（使用./-从名为-的文件中逐字读取。）
-	字母自动转为小写。
-- `-O file, --output-document=file`
-	文档不会被写入到相应的文件中，而是所有文档将被连接在一起并写入到 `file` 中。如果将-用作 `file`，文档将被打印到标准输出，禁用链接转换。（使用./-将文档实际打印到名为-的文件中。）
-
-	使用`-O` 的意图并非仅仅是“使用 `URL` 中的文件名而不是 `file`”；它更类似于 shell 重定向：`wget -O file http://foo` 的意图是像 `wget -O - http://foo > file` 一样工作；file 将被立即截断，所有下载的内容都将写入其中。
-
-- `-r`
-	递归下载
-
-- `-l inf`
-	无限深度
-
-- `-nH`
-	不创建以主机名命名的文件夹
-
-- `-c`
-	断点续传
-
-- `ftp://用户名:密码@主机`
-	使用 ftp 协议下载
 
 ### 网络监听
 
@@ -999,74 +837,6 @@ TShark 能够检测、读取和写入 Wireshark 支持的相同捕获文件。
 	设置最大 hop 跳数
 
 ### 加密 & 哈希
-
-#### base64
-
-`base64 [OPTION]... [FILE]`
-
-- `-d, --decode`
-	Decode data.
-
-#### openssl
-
-- `s_client`
-	通用 SSL/TLS 客户端
-
-##### openssl enc
-
-`openssl enc|cipher [-cipher] [-help] [-list] [-ciphers] [-in filename] [-out filename] [-pass arg] [-e] [-d] [-a] [-base64] [-A] [-k password] [-kfile filename] [-K key] [-iv IV] [-S salt] [-salt] [-nosalt] [-z] [-md digest] [-iter count] [-pbkdf2] [-saltlen size] [-p] [-P] [-bufsize number] [-nopad] [-v] [-debug] [-none] [-skeymgmt skeymgmt] [-skeyopt opt:value] [-skeyuri uri] [-storepass arg] [-rand files] [-writerand file] [-provider name] [-provider-path path] [-provparam [name:]key=value] [-propquery propq]`
-
-[文档](https://docs.openssl.org/master/man1/openssl-enc/)
-
-- `-a` 或 `-base64`
-	编码解码时处理换行符
-- `-A`
-	不处理换行符
-- `-d`
-	解密数据
-- `-kfile filename`
-	从指定文件读取密码
-- `-加密算法-密钥长度-工作模式`
-	- 例：`-aes-256-cbc`
-		aes算法 256位密钥 密码块链接模式（cbc）
-
-##### openssl x509
-
-- `-noout`
-	禁止其他输出
-
-- `-pubkey`
-	以PEM格式打印证书公钥
-
-##### openssl rsa
-
-`openssl rsa [-help] [-inform DER|PEM|P12|ENGINE] [-outform DER|PEM] [-in filename|uri] [-passin arg] [-out filename] [-passout arg] [-aes128] [-aes192] [-aes256] [-aria128] [-aria192] [-aria256] [-camellia128] [-camellia192] [-camellia256] [-des] [-des3] [-idea] [-text] [-noout] [-modulus] [-traditional] [-check] [-pubin] [-pubout] [-RSAPublicKey_in] [-RSAPublicKey_out] [-pvk-strong] [-pvk-weak] [-pvk-none] [-engine id] [-provider name] [-provider-path path] [-propquery propq]`
-
-- `-in filename|uri` 
-	指定了从何处读取密钥，如果未指定此选项，则使用标准输入。如果密钥是加密的，将提示输入密码短语。
-- `-noout` 
-- `-modulus`
-	打印出密钥的模值。
-
-##### openssl dgst
-
-`openssl dgst|digest [-digest] [-list] [-help] [-c] [-d] [-debug] [-hex] [-binary] [-xoflen length] [-r] [-out filename] [-sign filename|uri] [-keyform DER|PEM|P12|ENGINE] [-passin arg] [-verify filename] [-prverify filename] [-signature filename] [-sigopt nm:v] [-hmac key] [-mac alg] [-macopt nm:v] [-fips-fingerprint] [-engine id] [-engine_impl id] [-rand files] [-writerand file] [-provider name] [-provider-path path] [-propquery propq] [file ...]`
-
-- `-digest`
-	指定要使用的支持的分 digest 的名称。见 `-list` 选项
-- `-sign filename|uri`
-	使用提供的私钥对摘要进行数字签名。
-- `-out filename`
-	输出文件名，或默认标准输出。
-- `file ...`
-	要处理的文件或文件列表。如果没有指定文件，则使用标准输入。
-
-例
-- 使用 sha1 哈希签名
-	```sh
-	echo -n 'str' | openssl dgst -sha1 -hmac '密钥'
-	```
-
 
 #### openvpn – 安全的 IP 隧道守护进程。
 
@@ -1165,17 +935,6 @@ nsenter 命令在命令行选项中指定的命名空间中执行程序。如果
 
 ### 跟踪系统调用
 
-#### strace
-
-<https://linux.die.net/man/1/strace>
-
-```sh
-strace [ -dDffhiqrtttTvVxx ] [ -acolumn ] [ -eexpr ] ... [ -ofile ] [ -ppid ] ... [ -sstrsize ] [ -uusername ] [ -Evar=val ] ... [ -Evar ] ... [ command [ arg ... ] ]
-
-strace -c [ -D ] [ -eexpr ] ... [ -Ooverhead ] [ -Ssortby ] [ command [ arg ... ] ]
-```
-
-运行指定的命令直到它退出。它会拦截并记录进程调用的**系统调用**以及进程接收到的信号。每个系统调用的名称、参数和返回值会打印到标准错误或通过 `-o` 选项指定的文件中。
 
 #### ltrace
 
@@ -1183,91 +942,6 @@ strace -c [ -D ] [ -eexpr ] ... [ -Ooverhead ] [ -Ssortby ] [ command [ arg ... 
 ltrace [-CdfhiLrStttV] [-a column] [-e expr] [-l filename] [-n nr] [-o filename] [-p pid] ... [-s strsize] [-u username] [-X extern] [-x extern] ... [--align=column] [--debug] [--demangle] [--help] [--indent=nr] [--library=filename] [--output=filename] [--version] [command [arg ...]]
 ```
 运行指定的命令直到退出。它会拦截并记录执行过程中调用的**动态库调用**以及接收到的信号。它还可以拦截并打印程序执行的系统调用。
-
-### 编译
-
-#### as
-
-- `-a[cdghlmns]`
-	以多种方式开启调试列表功能（信息泄露）
-	- `as -a -o foo.o /flag`
-
-汇编字段：
-- `.incbin "path"`：把某个文件的原始字节直接塞进当前 section（不会当成汇编解析）
-- `.include "path"`：按文本包含进来，会继续按汇编语法解析（容易报错/泄露）
-
-```
-.section .rodata
-    .incbin "/flag"
-    .byte 0
-```
-- 切到 `.rodata` 只读数据段，读取文件为字节并在末尾添加 `\00` 后使用 `strings` 提取字符串
-
-#### gcc
-
-```sh
-gcc -o prog code.
-```
-
-预处理（对 .c），调用 `as` 汇编，再调用 `ld` 链接。
-`-o <输出文件>`，紧跟在 `-o` 后面的就是目标文件名。
-其他不以 `-` 开头的参数就是输入/源文件。
-
-若汇编代码中存在 `_start` 入口，使用 `gcc -o` 时默认添加的对象文件或库中也存在 `_start`，将报错 `multiple definition of '_start'`
-
-
-- `-E`: `.i`（文本） 预处理
-	- 展开宏（#define）
-	- 处理条件编译（#if/#ifdef）
-	- 处理文件包含（#include）
-		- `#include "/flag"`
-- `-S`: `.s` （汇编文本） 预处理 + 编译
-- `-c`: `.o` （ELF 目标文件，二进制）
--  链接: 可执行文件/`.so` （ELF，二进制）
-- `-nostdlib` 
-	不要在链接时使用标准系统启动文件或库。传递给链接器的将是没有启动文件，只有你指定的库。
-- `-static` 
-	在支持动态链接的系统上，这会阻止与共享库链接。在其他系统上，此选项无效。
-- `-print-file-name=include` 
-	查看 `include` 路径
-
-参数：
-- `-g -O0` 调试级编译
-- `-no-pie` 无地址随机
-- `-fno-stack-protector`  无栈保护
-- `-z execstack` 栈执行
-
-- `-shared`：指示编译器生成共享库。
-- `-fPIC`：生成位置无关代码，这是共享库的硬性要求。
-- `-ldl`：链接 libdl 库，如果你的代码使用了 dlsym，则必须添加此选项。
-
-- `-v`
-	在标准错误输出中打印运行编译阶段所执行的命令。同时打印编译器驱动程序的版本号、预处理器的版本号以及编译器的版本号。
-- `-###`
-	与 -v 类似，但命令不会被执行，并且所有命令参数都被引号括起来。这对于 shell 脚本捕获驱动程序生成的命令行非常有用。
-- `-masm=dialect`
-	使用指定的风格输出汇编指令。同时影响基本 `asm` 和扩展 `asm` 所使用的风格。支持的选项（按风格顺序）为 `att` 或 `intel`。默认值为 `att`。Darwin 平台不支持 `intel`。
-- `-funwind-tables`  
-	与 `-fexceptions` 类似，区别在于该选项仅生成所需的静态数据，但不会以任何其他方式影响生成的代码。通常无需手动启用此选项；需要此处理机制的语言处理器会代为启用。
-
-- `-fasynchronous-unwind-tables`  
-	如果目标机支持，则以 DWARF 格式生成展开表（unwind table）。该表在每条指令边界处都是精确的，因此可用于异步事件（如调试器或垃圾回收器）的栈展开。
-- `-fno-ident`  
-	忽略 `#ident` 指令。
-
-- `-fno-inline`  
-	不将任何函数内联展开，但标记有 `always_inline` 属性的函数除外。这是未开启优化时的默认行为。
-
-	可以通过为单个函数标记 `noinline` 属性来使其免于内联。
-
-例：
-- `gcc -nostdlib -static -o shellcode-elf shellcode.s `
-	无链接库、静态
-- `grep -R "_mm_clflush" "$(gcc -print-file-name=include)"`
-	查找函数/宏对应头文件
-- `gcc -masm=intel -O2 -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-pie -fno-ident -fno-inline -S -o microarch_prefetch.s microarch_prefetch.c`
-	对 c 进行汇编后修改为 shellcode
-	- 系统调用被设置为普通调用，需手动修改
 
 ### 调试器
 

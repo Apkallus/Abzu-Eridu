@@ -168,6 +168,14 @@ os.lseek(fd, pos, whence, /)
 - `SEEK_HOLE` – 将 `pos` 设置为相对于 `pos` 的下一个数据空洞位置
 - `SEEK_DATA` – 将 `pos` 设置为相对于 `pos` 的下一个数据位置
 
+### os.dup2()
+
+```py
+os.dup2(fd, fd2, inheritable=True)
+```
+
+把文件描述符 `fd` 复制为 `fd2`，必要时先关闭后者。返回 `fd2`。新的文件描述符默认是 *可继承的*，除非在 `inheritable` 为 `False` 时，是不可继承的。
+
 ### 查询终端的尺寸
 
 ####  os.get_terminal_size()
@@ -190,6 +198,13 @@ os.get_terminal_size(fd=STDOUT_FILENO, /)
 
 所有 [`exec*`] 函数都接受一个参数列表，用来给新程序加载到它的进程中。在所有情况下，传递给新程序的第一个参数是程序本身的名称，而不是用户在命令行上输入的参数。对于 C 程序员来说，这就是传递给 `main()` 函数的 `argv[0]`。例如，`os.execv('/bin/echo', ['foo', 'bar'])` 只会在标准输出上打印 `bar`，而 `foo` 会被忽略。
 
+#### os.system()
+
+```py
+os.system(command)
+```
+
+在子外壳程序中执行此命令（一个字符串）。 这是通过调用标准 C 函数 `system()` 来实现的，并受到同样的限制。 对 `sys.stdin` 的更改等不会反映在所执行命令的环境中。 如果 `command` 生成了任何输出，它将被发送到解释器的标准输出流。
 
 #### os.popen() —— 打开一个通往或接受命令 `cmd` 的管道 —— 已废弃
 
@@ -207,3 +222,28 @@ os.popen(cmd, mode='r', buffering=-1)
 返回当前操作系统的标识信息。 返回值是一个 `uname_result`。
 
 在 macOS、iOS 和 Android 上，这将返回 “内核” 名称和发行版本
+
+#### os.exec*() - 执行族
+
+```py
+os.execl(path, arg0, arg1, ...)
+os.execle(path, arg0, arg1, ..., env)
+os.execlp(file, arg0, arg1, ...)
+os.execlpe(file, arg0, arg1, ..., env)
+os.execv(path, args)
+os.execve(path, args, env)
+os.execvp(file, args)
+os.execvpe(file, args, env)
+```
+
+这些函数都将执行一个新程序，以替换当前进程。它们没有返回值。在 Unix 上，新程序会加载到当前进程中，且进程号与调用者相同。过程中的错误会被报告为 `OSError` 异常。
+
+当前进程会被立即替换。 打开的文件对象和描述符都不会刷新
+
+`exec*` 函数的变体中
+- 如果在编写代码时形参数量是固定的，则 `l` 变体可能是最方便的；单个形参简单地作为传给 `execl*()` 函数的额外形参即可。 
+- 当形参数量可变时则 `v` 变体更为好用，参数将以列表或元组的形式作为 `args` 形参传入。 
+
+对于以 `p` 结尾的的变体形式，将使用 `PATH` 环境变量来定位程序 `file`。
+
+对于以 `e` 结尾的变体形式，`env` 参数是一个映射，用于定义新进程的环境变量（代替当前进程的环境变量）。而其他函数会将当前进程的环境变量过继给新进程。
