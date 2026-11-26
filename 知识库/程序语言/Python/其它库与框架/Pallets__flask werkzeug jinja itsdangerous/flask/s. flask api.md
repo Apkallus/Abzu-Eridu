@@ -257,6 +257,35 @@ class flask.Request(environ, populate_request=True, shallow=False)
 
 Flask 默认使用的请求对象。会记住匹配的端点与视图参数。它就是最终作为 `request` 的对象。
 
+#### cookies
+
+```py
+property cookies: ImmutableMultiDict[str, str]
+```
+
+包含随请求传输的所有 cookie 内容的 `dict`。
+
+#### form
+
+```py
+property form: ImmutableMultiDict[str, str]
+```
+
+表单参数。默认返回 `ImmutableMultiDict`。
+
+请记住文件上传不会出现在这里，而是在 `files` 属性中。
+
+#### args - URL 参数
+
+```py
+property args: MultiDict[str, str]
+```
+
+解析后的 URL 参数（URL 中问号后的部分）。
+
+默认返回 `ImmutableMultiDict`。可通过将 `parameter_storage_class` 设置为不同类型来更改。如果表单数据顺序很重要，这可能是必要的。
+
+
 #### environ
 
 ```py
@@ -333,6 +362,14 @@ class flask.Response(response=None, status=None, headers=None, mimetype=None, co
 
 Flask 默认使用的响应对象。其行为类似 Werkzeug 的响应对象，但默认 mimetype 为 HTML。
 
+#### `set_cookie()`
+
+```py
+set_cookie(key, value='', max_age=None, expires=None, path='/', domain=None, secure=False, httponly=False, samesite=None, partitioned=False) → None
+```
+
+设置 cookie。
+
 #### `status`
 
 ```py
@@ -380,6 +417,24 @@ def hook(response): # 回调函数接收 response
     return make_response('foo') # 回调函数返回 response，新或旧
 ```
 
+### flask.redirect()
+
+```python
+flask.redirect(location, code=302, Response=None)
+```
+
+创建重定向响应对象。
+
+如果 `current_app` 可用，将使用其 `redirect()` 方法，否则使用 [werkzeug.utils.redirect()](https://werkzeug.palletsprojects.com/en/stable/utils/#werkzeug.utils.redirect)。
+
+### flask.abort()
+
+```python
+flask.abort(code, *args, **kwargs)
+```
+
+为给定状态码引发异常 [HTTPException](https://werkzeug.palletsprojects.com/en/stable/exceptions/#werkzeug.exceptions.HTTPException)。
+
 ### `flask.current_app` —— 访问当前应用
 
 当前正在处理请求的应用的代理。这对于无需导入应用即可访问应用很有用，或者在无法导入应用时（例如使用应用工厂模式、蓝图和扩展中）很有用。
@@ -415,3 +470,13 @@ flask.make_response(*args)
 ```
 
 调用此函数而不是使用 `return`，将获得一个可用于附加头的响应对象。
+
+## 会话
+
+如果你已经设置了 `Flask.secret_key`（或从 `SECRET_KEY` 配置），就可以在 Flask 应用中使用会话。会话使应用能够在一个请求到另一个请求之间记住信息。Flask 通过使用签名 cookie 实现这一点。用户可以查看会话内容，但除非知道密钥，否则无法修改它，因此请确保将其设置为复杂且难以猜测的值。
+
+要访问当前会话，使用 `session` 对象：
+
+### class flask.session
+
+会话对象的工作方式与普通 dict 非常相似，区别在于它会跟踪修改。

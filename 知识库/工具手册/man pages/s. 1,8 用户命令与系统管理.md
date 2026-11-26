@@ -415,6 +415,12 @@ tar -c -f archive.tar inputfile.txt
 # 创建归档文件，并使用 gzip 压缩。此时扩展名应匹配压缩工具
 tar cfz archive.tar.gzip inputfile.txt
 tar -c -f archive.tar.gzip -z inputfile.txt
+
+# 创建归档文件，排除特定文件或模式
+tar --create --file misc.tar --exclude='__pycache__' ./misclib
+
+# 查看归档文件成员
+tar --list --file misc.tar
 ```
 
 ```sh
@@ -516,6 +522,9 @@ tar -x -f /dev/null /dev/null --checkpoint=1 --checkpoint-action=exec=/bin/sh
 
 - `-C`, `--directory=DIR`  
     在执行任何操作之前切换到 `DIR`。此选项对位置敏感，即它影响其后的所有命令行参数，因此其后出现的任何相对文件名将被视为相对于 `DIR`。但是，它不影响其后*命令行选项*的参数，例如 `-f`、`-T` 或 `-N`。
+
+- `--exclude=PATTERN`  
+    排除匹配 `PATTERN` 的文件，`PATTERN` 是 `glob(3)` 风格的通配符模式。
 
 ##### 信息输出
 
@@ -1408,6 +1417,9 @@ GLOBAL OPTIONS
     文件设置了所有权限位 `mode`。此形式接受符号模式，这通常是你要使用它们的方式。如果使用符号模式，必须指定 `u`、`g` 或 `o`。请参见 **示例** 一节了解一些说明性示例。
     > 至少为设置的权限，即 >=
 
+- `-path pattern`  
+    文件名匹配 shell 模式 `pattern`
+    
 ### mkfifo - 创建先进先出的命名管道
 
 https://www.man7.org/linux/man-pages/man1/mkfifo.1.html
@@ -3490,9 +3502,30 @@ nc [-46bCDdFhklNnrStUuvZz]
    [-x proxy_address[:port]]
    [destination] [port]
 ```
+- 此版 netcat 没有 `-c` 或 `-e` 选项
 
 `nc`（或 `netcat`）实用程序可用于几乎所有涉及 TCP、UDP 或 UNIX 域套接字的事情。它可以打开 TCP 连接、发送 UDP 数据包、监听任意 TCP 和 UDP 端口、进行端口扫描，并同时处理 IPv4 和 IPv6。
 > 默认使用 TCP 连接
+
+
+```sh
+# 监听 1234 端口上的连接
+nc -l 1234
+
+# 连接到 ip 127.0.0.1 端口 1234
+nc 127.0.0.1 1234
+```
+
+```sh
+# 文档 shell 示例，简化移除 cat
+rm -f /tmp/f; mkfifo /tmp/f &&
+</tmp/f /bin/sh -i 2>&1 | nc -l 127.0.0.1 1234 >/tmp/f
+```
+- 创建 fifo（命令输入中转）
+- 将 fifo 的中转输入复制为交互式 sh 的 stdin（fifo -> sh 命令输入）
+- 将 sh 的输出发送到监听 nc（sh -> nc 执行输出）
+- 将 nc 的输出写入 fifo（nc -> fifo 命令输入到中转）
+> 反向 shell 仅需移除 nc 的 `-l` 参数
 
 参数：
 
@@ -3508,22 +3541,16 @@ nc [-46bCDdFhklNnrStUuvZz]
 - `-l`  
     监听传入连接，而不是向远程主机发起连接。要监听的 `destination` 和 `port` 可以指定为非可选参数，也可以分别使用 `-s` 和 `-p` 选项指定。此外，使用 `-w` 选项指定的任何超时都会被忽略。
 
+- `-p source_port`  
+    指定 `nc` 应使用的源端口，受权限限制和可用性约束。
+    > 在 `-l` 模式下，仅指定 `-p` 端口时，监听本地。
+    > `nc -l localhost 1234` -> `nc -l -p 1234`
+
 - `-N`  
     在输入遇到 EOF 后对网络套接字执行 [shutdown(2)]。某些服务器需要这样做才能完成它们的工作。
 
 - `-v`  
     生成更详细的输出。
-
-
-示例
-
-```sh
-# 监听 1234 端口上的连接
-nc -l 1234
-
-# 连接到 ip 127.0.0.1 端口 1234
-nc 127.0.0.1 1234
-```
 
 ## 交互记录
 

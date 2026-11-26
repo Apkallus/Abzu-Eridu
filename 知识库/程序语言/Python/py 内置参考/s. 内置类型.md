@@ -61,6 +61,14 @@ https://docs.python.org/zh-cn/3/builtins/stdtypes.html
 
 字符串实现了所有 [一般] 序列的操作，还额外提供了以下列出的一些附加方法。
 
+#### str.strip()
+
+```py
+str.strip(chars=None, /)
+```
+
+返回原字符串移除前导和末尾字符后的副本。 `chars` 参数为指定要移除字符的字符串。如果省略或为 None，则 `chars` 参数默认移除空白符。 `chars` 参数指定的不是前缀或后缀，参数值的所有组合都会被移除。
+
 #### string.replace() —— 子串替换
 
 ```py

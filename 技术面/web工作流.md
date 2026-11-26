@@ -34,6 +34,7 @@ wiki
 - [hacktricks](https://hacktricks.wiki/)
 
 代码格式化
+- vscode 在支持格式化的文件中右键“格式化文档”（例如 JSON、HTML。）
 - [beautifier.io](https://beautifier.io/)
 - burp 的格式化复制有时将破坏格式（丢失缩进），普通复制或效果更佳
 - [codebeautify.org](https://codebeautify.org)

@@ -224,6 +224,8 @@ open(file, mode='r', buffering=-1, encoding=None, errors=None, newline=None, clo
 
 打开 `file` 并返回相应的[文件对象]。如果文件无法打开，则引发 `OSError`。有关如何使用此函数的更多示例，请参见[读写文件]。
 
+> 文件系统不对路径进行规范化，每层均需实际存在。即无法使用 `/not_exist/../` 探测
+
 `file` 是[类路径对象]，给出要打开文件的路径名（绝对路径或相对于当前工作目录的路径），或要包装的文件的整数文件描述符。（如果给出文件描述符，则当返回的 I/O 对象关闭时，该文件描述符会关闭，除非 `closefd` 设置为 `False`。）
 
 `mode` 是可选字符串，指定打开文件的模式。在文本模式下，如果未指定 `encoding`，默认使用 UTF-8。可用模式如下：
@@ -240,10 +242,6 @@ open(file, mode='r', buffering=-1, encoding=None, errors=None, newline=None, clo
 
 如[概述]中所述，Python 区分二进制 I/O 和文本 I/O。以二进制模式打开的文件（包括 `mode` 参数中包含 `'b'`）返回 `bytes` 对象作为内容，不进行任何解码。在文本模式（默认，或 `mode` 参数中包含 `'t'`）下，文件内容作为 `str` 返回，字节首先使用默认编码解码，或在指定 `encoding` 时使用指定编码解码。
 
-> **备注**
->
-> Python 不依赖底层操作系统的文本文件概念；所有处理都由 Python 本身完成，因此与平台无关。
-
 `buffering` 是可选整数，用于设置缓冲策略。传递 0 以关闭缓冲（仅允许在二进制模式下），传递 1 以选择行缓冲（仅在文本模式下写入时可用），传递大于 1 的整数以指示固定大小块缓冲区的字节大小
 
 `encoding` 是用于解码或编码文件的编码名称。只应在文本模式下使用。默认编码是 UTF-8
@@ -253,15 +251,15 @@ open(file, mode='r', buffering=-1, encoding=None, errors=None, newline=None, clo
 以下示例使用 `os.open()` 函数的 [dir_fd] 参数打开相对于给定目录的文件：
 
 ```py
->>> import os
->>> dir_fd = os.open('somedir', os.O_RDONLY)
->>> def opener(path, flags):
-...     return os.open(path, flags, dir_fd=dir_fd)
-...
->>> with open('spamspam.txt', 'w', opener=opener) as f:
-...     print('This will be written to somedir/spamspam.txt', file=f)
-...
->>> os.close(dir_fd)  # 不要泄漏文件描述符
+import os
+dir_fd = os.open('somedir', os.O_RDONLY)
+def opener(path, flags):
+    return os.open(path, flags, dir_fd=dir_fd)
+
+with open('spamspam.txt', 'w', opener=opener) as f:
+    print('This will be written to somedir/spamspam.txt', file=f)
+
+os.close(dir_fd)  # 不要泄漏文件描述符
 ```
 
 `open()` 函数返回的[文件对象]类型取决于模式。

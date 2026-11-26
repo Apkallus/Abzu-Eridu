@@ -21,9 +21,27 @@ https://docs.python.org/zh-cn/3/library/typing.html#module-typing
 要表示一个可以是 任意 长度的元组，并且其中的所有元素都是相同类型的 `T`，请使用字面值省略号 `...`: `tuple[T, ...]`。要表示空元组，请使用 `tuple[()]`。只使用 `tuple` 作为注解等效于使用 `tuple[Any, ...]`
 
 
-## 其他特殊指令
+## 模块内容
 
-### class typing.NamedTuple
+### 特殊类型原语
+
+#### 特殊形式
+
+##### typing.ClassVar
+
+特殊类型注解构造，用于标注类变量。
+
+如 “PEP 526” 所述，打包在 `ClassVar` 内的变量注解是指，给定属性应当用作类变量，而不应设置在类实例上。用法如下：
+
+```py
+class Starship:
+    stats: ClassVar[dict[str, int]] = {} # 类变量
+    damage: int = 10                     # 实例变量
+```
+
+### 其他特殊指令
+
+#### class typing.NamedTuple
 
 ```py
 class typing.NamedTuple
@@ -43,7 +61,7 @@ class Employee(NamedTuple):
 Employee = collections.namedtuple('Employee', ['name', 'id'])
 ```
 
-### class typing.Protocol()
+#### class typing.Protocol()
 
 ```py
 class typing.Protocol(Generic)

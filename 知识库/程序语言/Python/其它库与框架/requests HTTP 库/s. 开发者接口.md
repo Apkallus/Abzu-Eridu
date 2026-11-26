@@ -2,6 +2,22 @@
 
 本部分文档涵盖 `Requests` 的所有接口。
 
+## 主接口
+
+`Requests` 的所有功能都可以通过这 7 个方法访问。它们都返回 `Response` 对象的实例。
+
+### requests.request() → Response
+
+```py
+requests.request(method: str, url: _t.UriType, **kwargs: Unpack[_t.RequestKwargs]) → Response
+```
+
+构造并发送一个 `Request`。
+
+- `allow_redirects`（[`bool`](https://docs.python.org/3/builtins/functions.html#bool)）  
+    （可选）布尔值。启用/禁用 `GET`/`OPTIONS`/`POST`/`PUT`/`PATCH`/`DELETE`/`HEAD` 重定向。默认为 `True`。
+    > 默认追踪重定向
+
 ## Lower-Level Classes
 
 https://requests.readthedocs.io/en/latest/api/#lower-level-classes
@@ -83,7 +99,7 @@ https://requests.readthedocs.io/en/latest/api/#lower-lower-level-classes
 
 完全可变的 `PreparedRequest` 对象，包含将发送到服务器的确切字节。
 
-> 调试时访问属性以打印请求各字段，方法目前未使用
+> 构造 `prepare` 对象时，被规范化（路径遍历立即被合并）。需构造后再次访问字段以修改。例如，构造时 `url` 路径遍历被规范化后，访问 `prepare` 对象的 `url` 属性，再次设置。注意此时需包含查询参数
 
 用法：
 
@@ -103,6 +119,9 @@ https://requests.readthedocs.io/en/latest/api/#lower-lower-level-classes
     要发送到服务器的请求体。
     > `b''` 原始字节
 
+- `path_url: str`  
+    构建要使用的路径 URL。
+
 ## 请求会话
 
 ### class requests.Session
@@ -110,6 +129,21 @@ https://requests.readthedocs.io/en/latest/api/#lower-lower-level-classes
 Requests 会话。
 
 提供 `cookie` 持久化、连接池和配置。
+
+- [自动设置 cookie](https://github.com/psf/requests/blob/3c7baaa05ab4aa49cc819ce3a819d260de19c157/src/requests/sessions.py#L263-L269)
+
+    ```py
+    def resolve_redirects(...)
+        ...
+        # Extract any cookies sent on the response to the cookiejar
+        # in the new request. Because we've mutated our copied prepared
+        # request, use the old one that we haven't yet touched.
+        cookie_jar = cast("CookieJar", prepared_request._cookies)
+        extract_cookies_to_jar(cookie_jar, req, resp.raw)
+        merge_cookies(cookie_jar, self.cookies)
+        prepared_request.prepare_cookies(cookie_jar)
+    ```
+
 
 #### `send()`
 
