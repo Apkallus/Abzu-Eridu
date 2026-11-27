@@ -158,6 +158,8 @@ send(request: PreparedRequest, **kwargs: Any) → Response
 
 > `PreparedRequest` 本身不包含 `allow_redirects` 这类 flag，在 `requests.Session().send()` 中设置
 
+> Session 的 `cookiejar` 设置其 .get .post 方法的 `PreparedRequest`，并不应用到 send 使用的自定义 PreparedRequest 
+
 ```py
 session = requests.Session()
 res = session.send(pre_req, allow_redirects=False)

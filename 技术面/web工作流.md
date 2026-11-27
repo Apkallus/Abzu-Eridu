@@ -28,12 +28,8 @@ HTTP 自定义头
 
 ## 工具
 
+### 代码格式化
 
-
-wiki
-- [hacktricks](https://hacktricks.wiki/)
-
-代码格式化
 - vscode 在支持格式化的文件中右键“格式化文档”（例如 JSON、HTML。）
 - [beautifier.io](https://beautifier.io/)
 - burp 的格式化复制有时将破坏格式（丢失缩进），普通复制或效果更佳
@@ -42,50 +38,51 @@ wiki
 - [beautifytools](https://beautifytools.com/xml-beautifier.php)
 - 在浏览器的开发者工具中查看代码时，点击 `{}` 开启代码美化功能
 
-SQL 自动化
+### SQL 自动化
+
 - [sqlmap](https://github.com/sqlmapproject/sqlmap/wiki/Usage)
 
-文件元数据
+### 文件元数据
+
 - [exiftool](https://exiftool.sourceforge.net/exiftool_pod.html)
 
-解除混淆
+### 解除混淆
+
 - [webcrack](https://github.com/j4k0xb/webcrack)
     - 使用 npm 安装或使用[在线版](https://webcrack.netlify.app/)
 
-DNS 重绑定测试
+### DNS 重绑定测试
+
 - [taviso/rbndr](https://lock.cmpxchg8b.com/rebinder.html)
 
-加密识别与解密
+### 加密识别与解密
+
 - [dcode.fr](https://www.dcode.fr/cipher-identifier)
 - [payloadplayground.com](https://payloadplayground.com/tools/cipher-decoder)
 - [待测试：ciphey](https://github.com/bee-san/ciphey)
 
-编码识别与解码
+### 编码识别与解码
+
 - [hackvertor](https://github.com/hackvertor/hackvertor)
     - burp 拥有对应插件
 - [待测试：CyberChef](https://gchq.github.io/CyberChef/)
 
-`.js.map` SourceMap 还原
+### `.js.map` SourceMap 还原
+
 - [sourcemapper](https://github.com/denandz/sourcemapper)
     - 完整还原代码，包含 JS 注释。而工具 shuji 重组结构，且注释丢失。
 
-本地 XSS lab
-- 服务器
-    - 在文件所在目录 `python -m http.server 5500`
-    - vscode 插件 live server
-- 协作服务器
-    - `ncat -l 9999`
+### 随机序列预测
 
-- 或之后使用 python 脚本配置详细条目
-
-随机序列预测
 - [v8_rand_buster](https://github.com/d0nutptr/v8_rand_buster)
 
-正则表达式
+### 正则表达式
+
 - [regex-vis - 可视化工具](https://regex-vis.com/)
 - [picoctfsolutions - 测试](https://picoctfsolutions.com/tools/regex-tester)
 
-wasm 
+### wasm 
+
 - 浏览器开发者工具栏
     - 查看文本格式
 - [wabt](https://webassembly.github.io/wabt/demo/)
@@ -93,30 +90,37 @@ wasm
     - 未尝试：github 项目拥有反编译到 c 的工具 `wasm2c`
 - 未尝试：[Ghidra 插件 ghidra-wasm-plugin](https://github.com/garrettgu10/ghidra-wasm-plugin)
 
-HTTP 连通性测试
+### HTTP 连通性测试
+
 - [httpbin](https://httpbin.org/)
 - [testserver](https://testserver.host/)
 
-GraphQL 可视化工具
+### GraphQL 可视化工具
+
 - [graphql-visualizer](http://nathanrandal.com/graphql-visualizer/) 
     - 丢失数据
 - https://apis.guru/graphql-voyager/
     - 丢失数据
 
-版本
+### 版本
+
 - git diff 快速查看文件差异
 - burp 比较器查看文件与字节差异
 
-sha1 碰撞
+### sha1 碰撞
+
 - [alf.nu jpg 转 pdf](https://alf.nu/SHA1)
 
-DOM XSS
+### DOM XSS
+
 - 待寻找 burp DOM 插件的替代
 
-在线代码编辑器
+### 在线代码编辑器
+
 - [HTML 编辑器 squarefree（跨站）](https://htmledit.squarefree.com/)
 
-java 内存泄露可视化分析
+### java 内存泄露可视化分析
+
 - 待使用 [eclipse](https://eclipse.dev/mat/)
 - 待使用 [visualvm](https://visualvm.github.io/)
 
@@ -156,6 +160,7 @@ hash
 
 - 综合
     - [PayloadsAllTheThings](https://swisskyrepo.github.io/PayloadsAllTheThings/)
+    - [hacktricks](https://hacktricks.wiki/)
 
 - web shell 
     - [picoctfsolutions](https://picoctfsolutions.com/tools/reverse-shell-generator)
@@ -176,7 +181,24 @@ hash
 - https://ipinfo.io/
 - https://docs.db.ripe.net/How-to-Query-the-RIPE-Database/RESTful-API-Queries#rest-api-search
 
-## 字典
+### 本地监听服务器
+
+调试服务器
+- express 
+- flask 
+
+简易服务器
+- python 
+    ```sh
+    python -m http.server 1337
+    ```
+
+- vscode 插件 live server
+
+二进制 TCP 服务器
+- socat、nc 等
+
+### 字典
 
 字典载荷
 - 模糊测试
@@ -206,6 +228,7 @@ hash
     - 密码
         - 大型密码仅用来本地暴破
         - [10万 SecLists - Passwords - 100k-most-used-passwords-NCSC.tx](https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/100k-most-used-passwords-NCSC.txt)
+
 
 
 ## 记录

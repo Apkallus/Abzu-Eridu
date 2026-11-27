@@ -61,6 +61,14 @@ https://docs.python.org/zh-cn/3/builtins/stdtypes.html
 
 字符串实现了所有 [一般] 序列的操作，还额外提供了以下列出的一些附加方法。
 
+#### str.format_map()
+
+```py
+str.format_map(mapping, /)
+```
+
+类似于 `str.format(**mapping)`，不同之处在于 `mapping` 会被直接使用而不是复制到一个 `dict`。适宜使用此方法的一个例子是当 `mapping` 为 `dict` 的子类的情况
+
 #### str.strip()
 
 ```py

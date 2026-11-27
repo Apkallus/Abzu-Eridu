@@ -42,7 +42,7 @@ def factorial(n):
 
 > 当传入不可 hash 对象时抛出异常
 
-### 🛠️ `functools.partial()` —— 部分设置对象
+### functools.partial() —— 部分设置对象
 
 ```py
 functools.partial(func, /, *args, **keywords)¶
@@ -52,6 +52,7 @@ functools.partial(func, /, *args, **keywords)¶
 
 `partial()` 被用于部分函数应用，它“冻结”一部分函数的参数和/或关键字从而得到一个具有简化签名的新对象。
 
+> 类似闭包，部分设置参数
 > 反序列化时用来指定关键字参数
 
 ```py

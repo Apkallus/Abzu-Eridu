@@ -1,0 +1,69 @@
+<html>
+<head>
+
+</head>
+<body>
+
+<script>
+
+    /**
+     * Lax: 顶级导航 GET，携带 cookie
+    */
+    function 页面跳转(target_url){
+        location = target_url;
+    }
+
+    function 标签或窗口打开(target_url){
+        window.open(target_url, '_blank');
+    }
+
+    function 表单跳转_GET(target_url){
+        const e_form = document.createElement('form');
+        e_form.method = 'get';
+        e_form.action = target_url;
+        e_form.hidden = true;
+        document.documentElement.append(e_form);
+        e_form.submit();
+    }
+
+    function 锚点跳转(target_url){
+        const e_a = document.createElement('a');
+        e_a.href = target_url;
+        document.documentElement.append(e_a);
+        e_a.click();
+    }
+    
+    function 元数据刷新(target_url){
+        document.head.innerHTML += `<meta http-equiv="refresh" content="0;url=${target_url}">`;
+    }
+
+    /**
+     * 默认宽松版 Lax，Cookie 在2分钟内设置：
+     * 顶级导航 POST 表单，携带 Cookie
+    */
+    function 表单跳转_POST(target_url){
+        const e_form = document.createElement('form');
+        e_form.method = 'post';
+        e_form.action = target_url;
+        e_form.hidden = true;
+        document.documentElement.append(e_form);
+        e_form.submit();
+    }
+
+
+    /**
+     * 测试区：
+     * 注意载荷或包含 HTML 标签，或需编码
+    */
+
+    var payload = "foo";
+        
+    const target_url = `http://challenge.localhost:80/ephemeral?msg=${payload}`;
+
+    页面跳转(target_url);
+
+</script>
+
+</body>
+</html>
+

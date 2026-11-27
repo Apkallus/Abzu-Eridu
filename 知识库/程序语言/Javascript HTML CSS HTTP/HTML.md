@@ -2,6 +2,26 @@
 
 ## HTML 元素参考
 
+### `<meta>`：元数据元素
+
+https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/meta
+
+#### 属性
+
+- `http-equiv`   
+    属性定义了一个编译指示指令。这个属性叫做 `http-equiv(alent)` 是因为所有允许的值都是特定 HTTP 标头的名称，如下：
+
+    - `content-security-policy ` 
+        允许页面作者定义当前页面的内容策略。
+
+    - `content`  
+        此属性包含 `http-equiv` 或 `name` 属性的值，具体取决于所使用的值。
+
+    - `refresh`
+        页面重新加载的秒数——仅当 `content` 属性包含非负整数时。
+        页面重定向到指定链接的秒数——仅当 `content` 属性包含非负整数后跟字符串`;url=` 和有效的 URL 时。
+        > 加载 URL
+
 ### pre —— 预定义格式文本
 
 在该元素中的文本通常按照原文件中的编排，以等宽字体的形式展现出来，文本中的空白符（比如空格和换行符）都会显示出来。
@@ -107,3 +127,14 @@ https://developer.mozilla.org/zh-CN/docs/Web/SVG/Reference/Element/use
 属性
 - `target`
     该属性指定在何处显示链接的 URL，作为浏览上下文的名称 `name`（标签、窗口或 `<iframe>`）。拥有特殊含义关键词
+
+
+    - `_self`：当前浏览上下文。（默认）
+
+    - `_blank`：通常在新标签页打开，但用户可以通过配置选择在新窗口打开。
+
+    - `_parent`：当前浏览环境的父级浏览上下文。如果没有父级框架，行为与 _self 相同。
+
+    - `_top`：最顶级的浏览上下文（当前浏览上下文中最“高”的祖先）。如果没有祖先，行为与 _self 相同。
+
+    - `_unfencedTop`：允许嵌入式围栏框架导航至顶级框架（即在围栏框架根节点上层进行遍历，不同于其他保留目标）。请注意，若在围栏框架上下文之外使用此功能，导航仍将成功，但不会像保留关键字那样起作用。

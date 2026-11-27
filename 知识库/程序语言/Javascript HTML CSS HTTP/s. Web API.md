@@ -76,7 +76,7 @@ Web Storage 中的 `sessionStorage` 和 `localStorage` 本质上都是同步的�
 
 隐私窗口、无痕模式以及类似命名的隐私浏览选项不会存储历史记录和 Cookie 等数据。在隐私模式下，`localStorage` 被视为 `sessionStorage`。存储 API 仍然可用且功能完整，但存储在隐私窗口中的所有数据会在浏览器或浏览器标签页关闭时删除。
 
-## 🎯 Storage
+## Storage
 
 作为 Web Storage API 的接口，`Storage` 提供了访问特定域名下的会话存储或本地存储的功能，例如，可以添加、修改或删除存储的数据项。
 
@@ -308,6 +308,15 @@ form.method = 'post';
 document.documentElement.append(form);
 ```
 
+### Document：documentElement 属性
+
+`Document.documentElement` 返回 `document` 的根元素（例如，HTML 文档的 `<html>` 元素）。
+
+
+值
+`Element` 对象。
+
+
 ### Document：createRange() 
 
 返回一个新的 `Range` 对象。
@@ -404,8 +413,16 @@ createElement(localName, options)
 - `element.outerHTML` 属性
   获取描述元素（包括其后代）的序列化 HTML 片段。它也可以设置为用从给定字符串解析的节点替换元素。
 
-- `element.innerHTML` 属性
-  设置或获取 HTML 语法表示的元素的后代。
+### element.innerHTML
+
+属性设置或获取 HTML 语法表示的元素的后代。
+
+如果要向一个元素中插入一段 HTML，而不是替换它的内容，那么请使用 `insertAdjacentHTML()` 方法。
+
+```js
+const content = element.innerHTML;
+element.innerHTML = htmlString;
+```
 
 ### Element：input 事件
 
@@ -774,23 +791,57 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLIFrameElement/contentWindow
 
 访问由 `contentWindow` 返回的 `Window` 受到同源策略规定的规则约束，这意味着，如果与 `iframe` 父级同源，那么父级页面可以访问 `iframe` 的文档以及内部 DOM，如果它们跨源，则父页面对窗口属性的访问权限极其有限。
 
+## Location
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/Location
+
+`Location` 接口表示其链接到的对象的位置（URL）。所做的修改反映在与之相关的对象上。
+
+### Location.assign()
+
+`Location.assign()` 方法会触发窗口加载并显示指定的 URL 的内容。
+
+```js
+location.assign(url);
+```
+
+### Location.replace()
+
+`Location.replace()` 方法以给定的 URL 来替换当前的资源。页面不会保存到会话历史中（session History）
+
+```js
+object.replace(url);
+```
+
 ## Window
 
-- `open(url, target, windowFeatures)` 方法
-  用指定的名称 `name` 将指定的资源加载到新的或已存在的浏览上下文（标签、窗口或 iframe）中。
-  - `target`
-    一个不含空格的字符串，用于指定加载资源的浏览上下文的名称 `name`。
+https://developer.mozilla.org/zh-CN/docs/Web/API/Window
 
 - `Window.parent` 属性
   对当前窗口或子框架的父窗口的引用。
   - 如果没有父窗口，那么它的 `parent` 属性会引用它自身。
   - 当一个窗口加载在 `<iframe>`、`<object>` 或` <frame>` 中时，它的父窗口是嵌套该窗口的元素所属的窗口。
 
-- `Window.location`
-  获取/设置 `window` 对象的位置，或当前的 URL。
-
 - `Window.navigator` 只读属性
   返回一个 `Navigator` 对象的引用，可以用于请求运行当前代码的应用程序的相关信息。
+
+### Window：location 属性
+
+Window.location 只读属性返回一个 Location 对象，其中包含有关文档当前位置的信息。但仍然可以将字符串赋值给它作为导航
+
+### Window：open() 方法
+
+Window 接口的 `open()` 方法，是用指定的名称将指定的资源加载到新的或已存在的浏览上下文（标签、窗口或 iframe）中。
+
+```js
+open()
+open(url)
+open(url, target)
+open(url, target, windowFeatures)
+```
+
+- `target` 可选   
+    一个不含空格的字符串，用于指定加载资源的浏览上下文的名称。如果该名称无法识别现有的上下文，则会创建一个新的上下文，并赋予指定的名称。还可以使用特殊的 `target` 关键字：`_self`、`_blank`、`_parent` 和 `_top`。
 
 ### Window：fetch() 方法 ⚔️ —— HTTP 请求
 
@@ -904,6 +955,20 @@ const frame_l1 = window.frames[0];
 // 获取孙框架
 const frame_l2 = frame_l1.frames[0];
 ```
+
+## HTMLMetaElement
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLMetaElement
+
+`HTMLMetaElement` 接口包含关于 HTML 中以 `<meta>` 元素形式提供的文档的描述性元数据。该接口继承 `HTMLElement` 接口中描述的所有属性和方法。
+
+### HTMLMetaElement：content 属性
+
+读取或设置 `pragma` 指令和具名 `<meta>` 数据的 `content` 属性（用于和 `HTMLMetaElement.name` 或者 `HTMLMetaElement.httpEquiv` 一起使用）。更多信息，请参见 `content` 属性。
+
+### HTMLMetaElement：httpEquiv 属性
+
+读取或设置 `HTMLMetaElement.content` 属性对应的 `pragma` 指令或 HTTP 响应标头名称。关于可能值的更多细节，请参阅 `http-equiv` 属性。
 
 ## HTMLElement
 

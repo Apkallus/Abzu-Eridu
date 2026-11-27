@@ -8,6 +8,18 @@ https://docs.python.org/zh-cn/3/library/collections.html
     类似列表的容器，但 `append` 和 `pop` 在其两端的速度都很快。
 
 
+## ChainMap 对象
+
+`ChainMap` 类将多个映射迅速地链到一起，这样它们就可以作为一个单元处理。这通常比创建一个新字典再重复地使用 `update()` 要快得多。
+
+### class collections.ChainMap()
+
+```py
+class collections.ChainMap(*maps)
+```
+
+一个 `ChainMap` 将多个字典或者其他映射组合在一起，创建一个单独的可更新的视图。 如果没有指定任何 `maps`，一个空字典会被作为 `maps`。这样，每个新链至少包含一个映射。
+
 ## namedtuple() 命名元组的工厂函数
 
 命名元组赋予每个位置一个含义，提供可读性和自文档性。它们可以用于任何普通元组，并添加了通过名字获取值的能力，通过索引值也是可以的。
