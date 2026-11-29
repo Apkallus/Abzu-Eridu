@@ -1,5 +1,23 @@
 https://jsdoc.app
 
+
+## type - 类型
+
+```
+@type {typeName}
+```
+
+支持格式 
+- [Closure](https://github.com/google/closure-compiler/wiki/Types-in-the-Closure-Type-System) 
+
+
+```js
+/** 
+ * Closure 字典 {string: range_conf}
+ * @type {Object.<string, range_conf>}
+ */
+```
+
 ## typedef - 设置自定义类型
 
 ```

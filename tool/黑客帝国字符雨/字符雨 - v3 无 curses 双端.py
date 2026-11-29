@@ -15,24 +15,29 @@
 - 颜色与可见次数  
     - 字符原地绿色渐变，从亮到暗
         - 头部为白绿色的高亮
-        - 中间渐变
+        - 中间向暗渐变
         - 末尾设置隐藏字符，仅可被头部照亮
         - 高亮字符同时设置粗体
-    - 颜色可见次数为普通颜色索引的显示次数
-        - 正比于速度，速度快则颜色可见次数多
-        - 高亮使用特殊设置
+
+    - 每个颜色的可见次数正比于速度，速度快则颜色可见次数多
+        - 高亮使用特殊设置，例如1次
         
 - 照亮辐射
-    - 头部可照亮除本列外的其他字符
-    - 被照亮字符使用：较亮（辐射亮度，自身颜色）
-    - 多级辐射区域，范围、亮度中越近越亮
+    - 头部可照亮除本列上方外的其他字符，即包含本列下方
+    - 被照亮字符使用：较亮(辐射亮度, 自身颜色)
+    - 多级辐射区域，越近越亮
     - 辐射亮度上限为次高亮颜色索引
-    - vscode 控制台无法区分 curses 的侧边高亮
+    - vscode 控制台无法区分 curses 的侧边高亮，侧边高亮功能或不存在或并非预期的效果
 
-移除 curses 库时的参考
-- https://github.com/python/cpython/tree/main/Lib/_pyrepl
+移除 curses 库
+- 参考 https://github.com/python/cpython/tree/main/Lib/_pyrepl
+- 性能
+    - curses 库
+        - 使用 strace 发现， curses 使用巨量 write 系统调用。
+            - 设置为每帧1次 write 即大幅提升性能
 
-已使用预构建列表替换 `from functools import cache` 的 @cache 装饰器
+    - 已使用预构建列表替换 `from functools import cache` 的 @cache 装饰器
+
 """
 
 from dataclasses import dataclass, field

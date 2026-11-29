@@ -43,6 +43,28 @@ console.log(getDPrivateField(new D("私有"))); // '私有'
 
 ## 表达式和运算符
 
+### typeof
+
+typeof 运算符返回一个字符串，表示操作数的类型。
+
+```js
+typeof operand
+```
+
+```js
+console.log(typeof 42);
+// Expected output: "number"
+
+console.log(typeof "blubber");
+// Expected output: "string"
+
+console.log(typeof true);
+// Expected output: "boolean"
+
+console.log(typeof undeclaredVariable);
+// Expected output: "undefined"
+```
+
 ### 条件（三元）运算符
 
 https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/Conditional_operator
@@ -125,6 +147,24 @@ https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Statements
 
 - `debugger` 语句
   调用任何可用的调试功能，例如设置断点。如果没有调试功能可用，则此语句不会产生任何效果。
+
+### switch
+
+https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Statements/switch
+
+```js
+switch (expression) {
+  case caseExpression1:
+    statements
+  case caseExpression2:
+    statements
+  // …
+  case caseExpressionN:
+    statements
+  default:
+    statements
+}
+```
 
 ### throw —— 抛出用户自定义的异常
 
@@ -246,6 +286,10 @@ tagFunction`string text ${expression} string text`
 
 
 ## JavaScript 标准内置对象
+
+### globalThis
+
+全局属性 `globalThis` 包含全局的 `this` 值，类似于全局对象（`global object`）。
 
 ### TypedArray
 
@@ -378,6 +422,17 @@ var timeInMs = Date.now();
 
 ### Math
 
+#### Math.max()
+
+返回作为输入参数的最大数字，如果没有参数，则返回 `-Infinity`。
+
+```js
+Math.max()
+Math.max(value0)
+Math.max(value0, value1)
+Math.max(value0, value1, /* … ,*/ valueN)
+```
+
 #### Math.sign()
 
 `Math.sign()` 函数返回一个数字的符号，指示数字是正数，负数还是零。
@@ -451,6 +506,16 @@ unescape(str)
 
 `parseInt(string, radix)` 解析一个字符串并返回指定基数的十进制整数，`radix` 是 2-36 之间的整数，表示被解析字符串的基数。
 
+> 简化 `数字 + 单位字符` 型字符串中的数字提取，此时无需切片
+
+### parseFloat()
+
+函数解析一个参数（必要时先转换为字符串）并返回一个浮点数。
+
+```js
+parseFloat(string)
+```
+
 ### unescape()
 
 https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/unescape
@@ -501,6 +566,10 @@ decodeURIComponent(encodedURI)
 
 - `String.prototype.split(separator[, limit])`
   接受一个模式，通过搜索模式将字符串分割成一个有序的子串列表，将这些子串放入一个数组，并返回该数组。
+
+#### String.prototype.concat()
+
+将字符串参数连接到调用的字符串上，并返回一个新的字符串。
 
 #### String.prototype.padStart()
 
@@ -660,6 +729,16 @@ Error(message, fileName, lineNumber)
 
 ### Array
 
+#### Array.prototype.at()
+
+方法接收一个整数值并返回该索引对应的元素，允许正数和负数。负整数从数组中的最后一个元素开始倒数。
+
+> js 的负索引实现
+
+```js
+at(index)
+```
+
 #### Array.prototype.forEach()
 
 https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach
@@ -786,14 +865,54 @@ reduce(callbackFn, initialValue)
 
 ### Object
 
-- 🛡️ `Object.freeze()` 防御型静态方法
+- `Object.freeze()` 防御型静态方法 🛡️ 
   使一个对象被冻结。冻结对象可以防止扩展，并使现有的属性不可写入和不可配置。（完全阻止）
 
-- 🛡️ `Object.seal()` 防御型静态方法
+- `Object.seal()` 防御型静态方法 🛡️ 
   密封一个对象。密封一个对象会阻止其扩展并且使得现有属性不可配置。只要现有属性的值是可写的，它们仍然可以更改。（部分阻止）
 
-- 🛡️ `Object.create()` 防御型静态方法
+- `Object.create()` 防御型静态方法 🛡️ 
   以一个现有对象作为原型，创建一个新对象。
+
+
+#### Object.entries()
+
+返回一个数组，包含给定对象**自有**的可枚举字符串键属性的键值对。
+
+```js
+Object.entries(obj)
+```
+
+例
+```js
+// 将对象的名值对格式化为换行符分割的字符串
+const res_str = Object.entries(window).map(([key, value]) => `${key}=${value}`).join('\n');
+```
+
+#### Object.keys()
+
+静态方法返回一个由给定对象**自身**的可枚举的字符串键属性名组成的数组。
+
+```js
+Object.keys(obj)
+```
+
+#### Object.values()
+
+静态方法返回一个给定对象的自有可枚举字符串键属性值组成的数组。
+
+```js
+Object.values(obj)
+```
+
+#### Object.assign()
+
+静态方法将一个或者多个源对象中所有可枚举的自有属性复制到目标对象，并返回修改后的目标对象。
+> 设置属性
+
+```js
+Object.assign(target, ...sources)
+```
 
 #### Object.prototype.constructor
 
@@ -841,27 +960,6 @@ Object.defineProperty(obj, prop, descriptor)
 - `descriptor`
     要定义或修改的属性的描述符。
 
-#### Object.entries()
-
-返回一个数组，包含给定对象**自有**的可枚举字符串键属性的键值对。
-
-```js
-Object.entries(obj)
-```
-
-例
-```js
-// 将对象的名值对格式化为换行符分割的字符串
-const res_str = Object.entries(window).map(([key, value]) => `${key}=${value}`).join('\n');
-```
-
-#### Object.keys()
-
-`Object.keys()` 静态方法返回一个由给定对象**自身**的可枚举的字符串键属性名组成的数组。
-
-```js
-Object.keys(obj)
-```
 
 #### `Object.prototype.__lookupGetter__()`
 

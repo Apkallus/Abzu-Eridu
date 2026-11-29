@@ -30,7 +30,58 @@ https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Selectors
 
 CSS 选择器是 CSS 规则中定位并选取特定元素以应用样式的模式。
 
-### `:not()`
+```css
+::before {
+  content: /* 值 */;
+  /* 属性 */
+}
+```
+
+### ::before
+
+创建一个伪元素，其将成为匹配选中的元素的第一个子元素。常通过 `content` 属性来为一个元素添加修饰性的内容。此元素默认是行级的。
+
+### :nth-child()
+
+https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Selectors/:nth-child
+
+伪类根据元素在父元素的子元素列表中的索引来选择元素。换言之，`:nth-child()` 选择器根据父元素内的所有兄弟元素的位置来选择子元素。
+
+元素索引从 1 开始。
+
+```css
+:nth-child(<nth> [of <complex-selector-list>]?) {
+  /* ... */
+}
+```
+
+关键字值
+
+- `odd`  
+    表示元素在兄弟元素列表中的位置是奇数：1、3、5……。
+
+- `even`  
+    表示元素在兄弟元素列表中的位置是偶数：2、4、6……。
+
+函数符号
+- `<An+B>`  
+    表示元素在兄弟元素列表中的位置是 `An+B` 模式的元素，其中 `n` 为正整数或 `0`，`A` 和 `B` 为整数，且 `A` 不为 `0`。
+
+    - `A` 是整数步长
+    - `B` 是整数偏移量
+    - `n` 是从 0 开始的所有非负整数。
+
+### :nth-of-type
+
+伪类基于相同类型（标签名称）的兄弟元素中的位置来匹配元素。
+
+```css
+:nth-of-type(<an-plus-b> | even | odd) {
+  /* ... */
+}
+```
+
+### :not()
 
 `:not()` CSS 伪类用来匹配不符合一组选择器的元素。由于它的作用是防止特定的元素被选中，它也被称为反选伪类（negation pseudo-class）。
 
@@ -73,7 +124,7 @@ selector::pseudo-element {
 `<url()>`
 - `url()` 函数接受一个 URL，可以写成带引号的字符串，也可以写成不带引号的 URL 标记。
 
-### ⚔️ url()
+### url() ⚔️ 
 
 `url()` CSS 函数用于包含文件。参数可以是绝对 URL、相对 URL、blob URL 或数据 URL。
 
@@ -99,16 +150,97 @@ url( <string> <url-modifier>* )
 
 ## 属性
 
-### ⚔️ display
+### font-size
 
-- `<display-box>`
+设置字体大小。更改字体大小还会更新字体大小相关的 `<length>` 单位，例如 `em`、`ex` 等。
+
+### border-width
+
+简写属性用于设置元素边框的宽度:
+
+- `border-bottom-width`
+- `border-left-width`
+- `border-right-width`
+- `border-top-width`
+
+
+### inset
+
+对应于 top、right、bottom 和 left 属性的简写属性。它的多值语法与 margin 简写属性相同。
+
+### mask
+
+属性 mask 允许使用者通过遮罩或者裁切特定区域的图片的方式来隐藏一个元素的部分或者全部可见区域。
+
+### margin
+
+属性为给定元素设置所有四个（上右下左）方向的外边距属性。也就是 margin-top、margin-right、margin-bottom 和 margin-left 四个外边距属性设置的简写。
+
+### box-shadow
+
+属性用于在元素的框架上添加阴影效果。你可以在同一个元素上设置多个阴影效果，并用逗号将他们分隔开。该属性可设置的值包括阴影的 X 轴偏移量、Y 轴偏移量、模糊半径、扩散半径和颜色。
+
+多个阴影在 z 轴上的顺序和多个 `text shadows` 规则相同 (第一个阴影在最上面)。
+
+### border
+
+属性是一个用于设置各种单独的边界属性的简写属性。`border` 可以用于设置一个或多个以下属性的值：border-width、border-style、border-color。
+
+### z-index
+
+https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/z-index
+
+属性设置定位元素及其后代元素或 `flex` 项目的 `Z` 轴顺序。`z-index` 较大的重叠元素会覆盖较小的元素。
+
+### background
+
+CSS 简写属性，用于一次性集中定义各种背景属性，包括 color, image, origin 与 size, repeat 方式等等。
+
+### background-color
+
+https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/background-color
+
+属性设置元素的背景色。
+
+### pointer-events
+
+指定在什么情况下 (如果有) 某个特定的图形元素可以成为鼠标事件的 `target`。
+
+### display ⚔️ 
+
+#### 分组的值
+
+外部表现
+- `<display-outside>`  
+    元素的外部显示类型
+
+    - `block`  
+        一个块级盒子，在正常的流中，该元素之前和之后产生换行。
+    - `inline`  
+        一个或多个行级盒子，它们之前或者之后并不会产生换行。
+
+盒
+- `<display-box>`  
     这些关键词定义一个元素到底是否产生 `display` 盒。
 
     - `none`
         使元素不再显示，其对布局不会有影响（文档渲染得好像这个元素并不存在）。所有的后代元素也不会再显示。为了使元素占据一个它通常占据的空间，但实际上没有渲染任何东西，应该使用 `visibility` 属性。
 
+### visibility
 
-### ⚔️ text-transform —— 文本大小写
+https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/visibility
+
+显示或隐藏元素而不更改文档的布局。该属性还可以隐藏 `<table>` 中的行或列。
+
+值
+
+- `visible`  
+    元素框可见。
+
+- `hidden`  
+    元素框不可见（不绘制），但仍然影响常规的布局。
+
+### text-transform —— 文本大小写 ⚔️
 
 https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/text-transform
 
@@ -179,8 +311,14 @@ animation:
 
     - 当 `z-index` 的值不是 `auto 时`，该值会创建一个新的层叠上下文。绝对定位盒子的边距不会与其他边距折叠。
 
+- `fixed`  
+    元素会被移出正常文档流，并不为元素预留空间。元素的位置是相对于其初始包含块，也就是视觉媒体的视口。其最终位置由 top、right、bottom 和 left 的值决定。
+
+    该值总会创建一个新的层叠上下文。在打印的文档中，该元素在每一页上的位置都是相同的。
+
+
 ## `@` 规则
-### ⚔️ `@import`
+### `@import` ⚔️ 
 
 <https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/At-rules/@import>
 

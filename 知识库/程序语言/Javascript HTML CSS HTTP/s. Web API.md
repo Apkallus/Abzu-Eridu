@@ -2,6 +2,47 @@
 
 https://developer.mozilla.org/zh-CN/docs/Web/API
 
+## SVGTextContentElement
+
+### SVGTextContentElement: getComputedTextLength() method
+
+表示该元素内文本的计算长度
+
+```js
+getComputedTextLength()
+```
+
+## SVGGraphicsElement
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/SVGGraphicsElement
+
+表示 SVG 元素，其主要目的是将图形直接渲染到组中。
+
+### getBBox
+
+确定对象适合的最小矩形的坐标。
+
+```js
+getBBox()
+getBBox(options)
+```
+
+## KeyboardEvent
+
+### KeyboardEvent.key
+
+只读属性返回用户按下的物理按键的值。它还与 `shiftKey` 等调节性按键的状态和键盘的区域 / 和布局有关。
+
+## 鼠标事件
+
+### MouseEvent：clientX 属性
+
+只读属性提供了事件发生时应用程序视口内的水平坐标（而不是页面中的坐标）。
+
+### MouseEvent.clientY
+
+只读属性，它提供事件发生时的应用客户端区域的垂直坐标 (与页面坐标不同)。例如，当你点击客户端区域的左上角时，鼠标事件的 clientY 值为 0，这一值与页面是否有垂直滚动无关。
+
 ## MessageEvent
 
 https://developer.mozilla.org/zh-CN/docs/Web/API/MessageEvent
@@ -211,6 +252,28 @@ document.addEventListener(
 
 ##  Event
 
+### Event.composedPath()
+
+当对象数组调用该侦听器时返回事件路径。如果影子根节点被创建并且`ShadowRoot.mode`是关闭的，那么该路径不包括影子树中的节点。
+
+```js
+var composed = Event.composedPath();
+```
+
+> 注意，此处的事件拥有独特的时间限制（路径窗口），当使用节流时 event 路径将过期。需在等待回调前提取使用字段
+> - [分发事件时 2.9.9 将清空路径](https://htmlspecs.com/dom/#dispatching-events)
+> - [`composedPath()` 将读取（空）路径](https://htmlspecs.com/dom/#event-path)
+
+
+`event.composedPath()` [或穿透力更强](https://github.com/mozilla-firefox/firefox/blob/46b47ff24af5662c33b8651a14f683c6eb03b1f6/browser/components/urlbar/content/UrlbarView.mjs#L4918-L4921)
+
+```c
+// Since the listener must be on the window use `event.composedPath()`
+// instead of `event.target` to handle shadow DOM encapsulation while
+// `event.target` may be retargeted to a shadow host.
+const eventTarget = event.composedPath()[0];
+```
+
 ### Event：target 属性
 
 `Event` 接口的 `target` 只读属性是对事件被分派到的对象的引用。当事件处理器在事件的冒泡或捕获阶段被调用时，它与 `Event.currentTarget` 不同。
@@ -230,9 +293,19 @@ document.addEventListener(
 preventDefault()
 ```
 
+#### event.stopPropagation
+
+方法阻止捕获和冒泡阶段中当前事件的进一步传播。但是，它不能防止任何默认行为的发生；例如，对链接的点击仍会被处理。如果要停止这些行为，请参见 `preventDefault()` 方法，它可以阻止事件触发后默认动作的发生。它也不能阻止附加到相同元素的相同事件类型的其他事件处理器，如果要阻止这些处理器的运行，请参见 `stopImmediatePropagation()` 方法。
+
+```js
+event.stopPropagation();
+```
+
 ## EventTarget
 
 ### EventTarget.addEventListener()
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/EventTarget/addEventListener
 
 将指定的监听器注册到 `EventTarget` 上，当该对象触发指定的事件时，指定的回调函数就会被执行。
 
@@ -243,10 +316,63 @@ addEventListener(type, listener, useCapture);
 ```
 
 参数
-- `type`
-  表示监听事件类型的大小写敏感的字符串。
-- `listener`
-  当所监听的事件类型触发时，会接收到一个事件通知（实现了 `Event` 接口的对象）对象。`listener` 必须是一个实现了 `EventListener` 接口的对象，或者是一个函数。有关回调本身的详细信息，请参阅事件监听回调
+- `type`  
+    表示监听事件类型的大小写敏感的字符串。
+
+- `listener`  
+    当所监听的事件类型触发时，会接收到一个事件通知（实现了 `Event` 接口的对象）对象。`listener` 必须是一个实现了 `EventListener` 接口的对象，或者是一个函数。有关回调本身的详细信息，请参阅事件监听回调
+
+- `options` 可选  
+
+    - `capture` 可选  
+        一个布尔值，表示 `listener` 会在该类型的事件捕获阶段传播到该 `EventTarget` 时触发。
+        > 取得后代事件，用于捕获不冒泡的事件
+
+    - `once` 可选  
+        一个布尔值，表示 `listener` 在添加之后最多只调用一次。如果为 `true`，`listener` 会在其被调用之后自动移除。
+
+    - `signal` 可选  
+        `AbortSignal`，该 `AbortSignal` 的 `abort()` 方法被调用时，监听器会被移除。
+        > 避免重复添加监听器
+
+### EventTarget.removeEventListener()
+
+删除使用 `EventTarget.addEventListener()` 方法添加的事件。可以使用事件类型，事件侦听器函数本身，以及可能影响匹配过程的各种可选择的选项的组合来标识要删除的事件侦听器。
+
+```js
+removeEventListener(type, listener);
+removeEventListener(type, listener, options);
+removeEventListener(type, listener, useCapture);
+```
+
+## AbortSignal
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/AbortSignal
+
+`AbortSignal` 接口表示一个信号对象，它允许你通过 `AbortController` 对象与异步操作（如 `Fetch` 请求）进行通信并在需要时将其中止。
+
+## AbortController
+
+### AbortController：AbortController() 构造函数
+
+创建了一个新的 `AbortController` 实例。
+
+```js
+new AbortController()
+```
+
+### AbortController：signal 属性
+
+只读属性 `signal` 返回一个 `AbortSignal` 实例对象，该对象可以根据需要与异步操作通信或终止异步操作。
+
+### AbortController：abort() 方法
+
+在一个异步操作完成之前中止它。它能够中止 `fetch` 请求、各种响应主体或者流的消耗。
+
+```js
+abort()
+abort(reason)
+```
 
 ## Comment
 
@@ -285,6 +411,7 @@ toString()
 
 返回一个 `DocumentFragment`，它是 `Range` 中所有的 `Node` 对象的副本。
 
+> 添加到容器元素内提取，或 XML 序列化
 
 ```js
 documentFragment = range.cloneContents();
@@ -306,6 +433,72 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/DocumentFragment
 const form = document.createElement('form');
 form.method = 'post';
 document.documentElement.append(form);
+```
+
+### Document：caretRangeFromPoint() 方法
+
+返回指定坐标位置文档片段的 `Range` 对象。
+> 更加详细
+
+```js
+caretRangeFromPoint(x, y)
+```
+
+### Document：scroll 事件
+
+当文档视图滚动后，`scroll` 事件就会触发。要检测滚动何时结束，请参阅 `Document：scrollend` 事件。关于元素滚动，请参见 `Element：scroll` 事件。
+
+```js
+addEventListener("scroll", (event) => {});
+
+onscroll = (event) => {};
+```
+
+### Document: scrollend event
+
+当文档视图滚动完成时触发
+
+```js
+addEventListener("scrollend", (event) => { })
+```
+
+### Document：elementFromPoint() 方法
+
+返回给定相对于视口的坐标点下最上层的 `Element`。
+
+如果指定位置的元素属于另一个文档（例如 `<iframe>` 的文档），则会返回该文档的父元素（`<iframe>` 本身）。
+
+```js
+elementFromPoint(x, y)
+```
+
+[或拥有较高开销](https://github.com/mozilla-firefox/firefox/blob/46b47ff24af5662c33b8651a14f683c6eb03b1f6/toolkit/actors/PictureInPictureChild.sys.mjs#L1097-L1104)
+
+```c
+// We use winUtils.nodesFromRect instead of document.elementsFromPoint,
+// since document.elementsFromPoint always flushes layout. ...
+let elements = winUtils.nodesFromRect(
+```
+
+### Document：elementsFromPoint() 方法
+
+返回一个包含指定坐标（相对于视口）处所有元素的数组。元素按照从视口最顶层到最底层的顺序排列。
+
+```js
+elementsFromPoint(x, y)
+```
+
+```js
+// 选取顶层元素（详细）
+document.elementsFromPoint(event.clientX, event.clientY)[0];
+```
+
+### Document：caretPositionFromPoint() 方法
+
+返回一个 `CaretPosition` 对象，其中包含 DOM 节点以及该节点内光标和光标的字符偏移量。
+
+```js
+caretPositionFromPoint(x, y)
 ```
 
 ### Document：documentElement 属性
@@ -345,6 +538,8 @@ var commentNode = document.createComment(data)
 ```js
 element = document.querySelector(selectors);
 ```
+
+> css 选择器可使用伪类，不可使用伪元素
 
 参数
 - `selectors`
@@ -392,7 +587,9 @@ execCommand(commandName, showDefaultUI, valueArgument)
 
 ### createElement()
 
-Document 接口的 `createElement()` 方法用于创建一个具有指定 localName 的 HTMLElement。
+Document 接口的 `createElement()` 方法用于创建一个具有指定 localName 的 `HTMLElement`。
+> 仅 `HTMLElement`，其他类型需使用 `createElementNS()`
+
 
 如果 localName 无法被识别，该方法将创建一个 HTMLUnknownElement。
 
@@ -408,10 +605,106 @@ createElement(localName, options)
 返回值
 - 新的 `Element`。
 
+### Document.createElementNS()
+
+创建一个具有指定的命名空间 URI 和限定名称的元素。
+> 例如 svg 内元素
+
+```js
+let element =
+document.createElementNS(namespaceURI, qualifiedName[, options]);
+```
+
+- `namespaceURI`  
+    指定与元素相关联的“命名空间 URI”的字符串
+
+- `qualifiedName`  
+    指定要创建的元素的类型的字符串。
+
+有效的命名空间 URL
+- SVG - `http://www.w3.org/2000/svg`
+
+## DOMRect
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/DOMRect
+
+一个 DOMRect 代表一个矩形。
+
 ## Element
 
 - `element.outerHTML` 属性
   获取描述元素（包括其后代）的序列化 HTML 片段。它也可以设置为用从给定字符串解析的节点替换元素。
+
+
+### Element：pointermove 事件
+
+`pointermove` 事件会在指针坐标变化，并且没有被浏览器的触摸动作取消时触发。
+
+此事件与 `mousemove` 事件非常相似，但拥有更多特性。此事件能够以极高的速率触发
+
+`pointerrawupdate` 与 `pointermove` 的区别在于它们的触发频率。浏览器可能会推迟 `pointermove` 事件以改善性能
+
+### Element.tagName
+
+返回当前元素的标签名
+
+```js
+elementName = element.tagName
+```
+
+### Element: keyup event
+
+`keyup` 事件在按键被松开时触发。
+
+`keydown` 和 `keyup` 事件提供指出哪个键被按下的代码，而 `keypress` 指出哪些字符被输入。
+
+### Element.attachShadow()
+
+方法给指定的元素挂载一个 Shadow DOM，并且返回对 `ShadowRoot` 的引用。
+
+```js
+attachShadow(options)
+```
+
+> 若元素无法挂载 shadow root，则构造 shadow root 父容器
+
+
+参数
+- `options`  
+    - `mode`   
+        指定 Shadow DOM 树封装模式的字符串
+        - `open`  
+            可以从 js 外部访问根节点，例如使用 `Element.shadowRoot`
+            > 已持有的对象仍可直接使用
+
+        - `closed`  
+            拒绝从 js 外部访问关闭的 shadow root 节点
+
+### Element：setAttribute() 方法
+
+设置指定元素上的某个属性值。如果属性已经存在，则更新该值；否则，使用指定的名称和值添加一个新的属性。
+
+```js
+setAttribute(name, value)
+```
+
+### Element：mousemove 事件
+
+事件在定点设备（通常指鼠标）的光标在元素内移动时，会在该元素上触发。
+
+```js
+addEventListener("mousemove", (event) => {});
+
+onmousemove = (event) => {};
+```
+
+### Element.getBoundingClientRect()
+
+方法返回一个 `DOMRect` 对象，其提供了元素的大小及其相对于视口的位置。
+
+```js
+getBoundingClientRect()
+```
 
 ### element.innerHTML
 
@@ -423,6 +716,22 @@ createElement(localName, options)
 const content = element.innerHTML;
 element.innerHTML = htmlString;
 ```
+
+### Element：mouseover 事件
+
+当一个定点设备（通常指鼠标）在一个元素本身或者其子元素上移动时，`mouseover` 事件在该元素上触发。
+
+在类似 `addEventListener()` 这样的方法中使用事件名称，或者设置事件处理器属性。
+
+```js
+addEventListener("mouseover", (event) => {});
+
+onmouseover = (event) => {};
+```
+
+### Element：mouseout 事件
+
+在定点设备（通常是鼠标）移动至元素或其子元素之外时，会在该元素上触发。
 
 ### Element：input 事件
 
@@ -543,6 +852,22 @@ var nextNode = elementNodeReference.nextElementSibling;
 
 ## Node
 
+### Node.compareDocumentPosition
+
+比较当前节点与任意文档中的另一个节点的位置关系。
+
+```js
+compareDocumentPosition(otherNode)
+```
+
+来自 `Node` 的常量
+
+- `DOCUMENT_POSITION_PRECEDING`  
+    `otherNode` 在 `node` 之前
+
+- `DOCUMENT_POSITION_FOLLOWING`  
+    `otherNode` 在 `node` 之后
+
 ### Node.textContent
 
 https://developer.mozilla.org/zh-CN/docs/Web/API/Node/textContent
@@ -602,6 +927,16 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/console
 - `console.trace()` 静态方法
   将堆栈追踪信息输出到控制台
 
+### console：error() 静态方法
+
+向 Web 控制台输出一条错误消息。
+
+```js
+error(val1)
+error(val1, /* …, */ valN)
+error(msg)
+error(msg, subst1, /* …, */ substN)
+```
 
 ## fetch
 
@@ -813,6 +1148,26 @@ location.assign(url);
 object.replace(url);
 ```
 
+## XMLSerializer
+
+### XMLSerializer: XMLSerializer() constructor
+
+构造函数用于创建一个新的 `XMLSerializer`
+
+```js
+new XMLSerializer()
+```
+
+### XMLSerializer: serializeToString() method
+
+构造一个表示指定 DOM 树的 XML 格式字符串。
+
+```js
+serializeToString(rootNode)
+```
+
+> 支持多种类型，包括文档片段 `DocumentFragment`（来自如 `Range()`）
+ 
 ## Window
 
 https://developer.mozilla.org/zh-CN/docs/Web/API/Window
@@ -824,6 +1179,42 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/Window
 
 - `Window.navigator` 只读属性
   返回一个 `Navigator` 对象的引用，可以用于请求运行当前代码的应用程序的相关信息。
+
+### Window：requestAnimationFrame() 方法
+
+告诉浏览器你希望执行一个动画。它要求浏览器在下一次重绘之前，调用用户提供的回调函数。
+
+对回调函数的调用频率通常与显示器的刷新率相匹配。
+
+```js
+requestAnimationFrame(callback)
+```
+
+### Window：innerWidth 属性
+
+只读属性以像素为单位返回窗口的内部宽度（也就是窗口布局视口的宽度）。如果存在垂直滚动条，其宽度也包括在内。
+
+值
+- 一个表示窗口布局视口宽度（以像素为单位）的整数值。此属性为只读，且没有默认值
+
+### Window.innerHeight
+
+浏览器窗口的视口（viewport）高度（以像素为单位）；如果有水平滚动条，也包括滚动条高度。
+
+### Window：resize 事件
+
+resize 事件在文档视图（窗口）调整大小时触发。
+
+这个事件不可取消，不会冒泡。
+
+### Window.getComputedStyle()
+
+```js
+getComputedStyle(element)
+getComputedStyle(element, pseudoElt)
+```
+
+返回的`style`是一个实时的 `CSSStyleDeclaration` 对象，当元素的样式更改时，它会自动更新本身。
 
 ### Window：location 属性
 

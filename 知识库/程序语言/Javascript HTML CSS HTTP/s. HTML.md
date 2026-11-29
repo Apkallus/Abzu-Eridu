@@ -2,6 +2,27 @@
 
 ## HTML 元素参考
 
+### `<template>`：内容模板元素
+
+https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/template
+
+一种用于保存客户端内容机制，该内容在加载页面时不会呈现，但随后可以 (原文为 may be) 在运行时使用 JavaScript 实例化。
+> 保存不被渲染的内容
+
+将模板视为一个可存储在文档中以便后续使用的内容片段。
+
+```js
+// 将类文档克隆后设置到模板元素的片段，最后提取 HTML
+const e_template = document.createElement('template');
+e_template.content.appendChild(range.cloneContents());
+const html = e_template.innerHTML;
+```
+
+属性
+- `content`  
+    只读的 `DocumentFragment` 包含了模板所表示的 DOM 树。
+    > 即，保存内容时需访问 `content` 属性
+
 ### `<meta>`：元数据元素
 
 https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/meta
@@ -75,7 +96,7 @@ https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/form
 
 https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/input
 
-#### ⚔️ `<input type="image">`
+#### `<input type="image">` ⚔️ 
 
 https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/input/image
 
