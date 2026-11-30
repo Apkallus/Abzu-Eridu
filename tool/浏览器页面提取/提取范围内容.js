@@ -611,27 +611,25 @@ function clean_overlay_listener() {
 
 /** 入口：篡改猴或控制台 */
 if (typeof GM_registerMenuCommand === 'function') {
-    // 
+
     /**
      * 使用篡改猴时通常不打开控制台，于是使用 popover 确认进度
      * 若库成功加载，则替换 console.info 为包装函数，并返回还原器
      */
-    if (typeof do_popover === 'function') {
-        // 保存函数副本，并替换原函数为包装函数
-        const unhook = hook_console_popover();
+    if (typeof hook_console_popover === 'function') {
+        console.log("设置 popover");
+        hook_console_popover();
     }
-    
-    // 配置项注册为菜单
+
+    /**
+     * 配置项注册为菜单
+     * 设置回调函数，差异仅在于配置不同
+     */
     for (const conf_menu of Object.keys(conf_dict)) {
         GM_registerMenuCommand(conf_menu, () => {
             cur_conf = conf_menu;
+            main();
         });
-    }
-    main();
-
-    if (typeof do_popover === 'function') {
-        // 保存函数副本，并替换原函数为包装函数
-        unhook();
     }
 
 } else {

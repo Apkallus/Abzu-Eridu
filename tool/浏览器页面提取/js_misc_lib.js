@@ -46,8 +46,4 @@ function hook_console_popover(){
         origin_keeper(...args);
         do_popover(...args);
     });
-    const unhook = () => {
-        console.info = origin_keeper;
-    }
-    return unhook;
 }
