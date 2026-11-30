@@ -97,7 +97,7 @@ function set_overlay() {
     /** svg 挂在到 shadow root */
     shadow_container_overlay.shadowRoot.append(overlay_svg);
     document.documentElement.append(shadow_container_overlay);
-    return [shadow_container_overlay, overlay_svg];
+    return [shadow_container_overlay, overlay_svg, svg_conf];
 }
 
 
@@ -123,7 +123,7 @@ function build_d(pos_dict) {
  * 更新叠加容器，在鼠标移动事件中回调
  * @param {Event} event 
  */
-function update_overlay(pending, overlay_svg) {
+function update_overlay(pending, overlay_svg, svg_conf) {
     /** 取最上层元素，及其盒子与属性 */
     const top_el = pending.top_el;
     
@@ -258,7 +258,7 @@ function update_overlay(pending, overlay_svg) {
  * - 滚动时隐藏，停止滚动时恢复
  */
 let overlay_svg_aborter;
-function set_overlay_listener(overlay_svg) {
+function set_overlay_listener(overlay_svg, svg_conf) {
 
     overlay_svg_aborter?.abort();
     overlay_svg_aborter = new AbortController();
@@ -277,7 +277,7 @@ function set_overlay_listener(overlay_svg) {
                 pending.flag = true;
                 // 回调函数传入对象，引用最新字段
                 requestAnimationFrame(() => {
-                    update_overlay(pending, overlay_svg);
+                    update_overlay(pending, overlay_svg, svg_conf);
                     pending.flag = false;
                 })
             }
@@ -317,8 +317,8 @@ function set_overlay_listener(overlay_svg) {
 }
 
 function overlay_main() {
-    const [shadow_container_overlay, overlay_svg] = set_overlay();
-    const aborter = set_overlay_listener(overlay_svg);
+    const [shadow_container_overlay, overlay_svg, svg_conf] = set_overlay();
+    const aborter = set_overlay_listener(overlay_svg, svg_conf);
     const clean_up = () => {
         shadow_container_overlay.remove();
         aborter.abort();
