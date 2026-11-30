@@ -615,7 +615,7 @@ if (typeof GM_registerMenuCommand === 'function') {
 
     /** 使用篡改猴时通常不打开控制台，于是使用 popover 确认进度 */
     if (typeof hook_console_popover === 'function') {
-        hook_console_popover();
+        hook_console_popover() ? console.log("设置 popover") : null;
     }
 
     /**

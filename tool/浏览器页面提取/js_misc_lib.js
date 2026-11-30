@@ -1,5 +1,3 @@
-console.log('misc lib 被加载');
-
 /**
  * 短暂显示文本
  * 使用 popover 属性
@@ -45,13 +43,13 @@ function do_popover(...args) {
  */
 
 function hook_console_popover(){
-    if (typeof globalThis.hook_flag !== 'undefined') return;
+    if (typeof globalThis.hook_flag !== 'undefined') return false;
     globalThis.hook_flag = true;
-    console.log("设置 popover");
     // 保存函数副本，并替换原函数为包装函数
     const origin_keeper = console.info.bind(console);
     console.info = ((...args) => {
         origin_keeper(...args);
         do_popover(...args);
     });
+    return true;
 }
