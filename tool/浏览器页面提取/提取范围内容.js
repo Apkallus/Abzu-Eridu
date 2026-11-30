@@ -38,6 +38,7 @@ const conf_dict = {
     },
 
     // man7 手册：从 name 到脚注分割线
+    // https://www.man7.org/linux/man-pages/man1/ls.1.html
     "man7": {
         selector_start: '#NAME', 
         selector_end: '.footline',
@@ -46,6 +47,7 @@ const conf_dict = {
     },
 
     // intel asm 指令：仅描述
+    // https://intel.github.io/SDM/instruction/SYSCALL.html
     "intel_sdm_ins": {
         selector_start: 'h2:nth-of-type(1)', 
         selector_end: 'h2:nth-of-type(2)',
@@ -330,6 +332,12 @@ if (typeof GM_registerMenuCommand === 'function') {
      * 设置回调函数，差异仅在于配置不同
      */
     for (const conf_menu of Object.keys(conf_dict)) {
+        console.log(conf_menu);
+        // 根据配置项以 `_` 分割的第一段字符串，粗略判断是否添加到菜单
+        if (conf_menu !== MOUSE_MODE 
+            && !location.hostname.includes(conf_menu.split('_', 1)[0])) 
+            continue;
+
         GM_registerMenuCommand(conf_menu, () => {
             cur_conf = conf_menu;
             main();
