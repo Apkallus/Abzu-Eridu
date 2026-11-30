@@ -43,7 +43,7 @@ function do_popover(...args) {
  */
 
 function hook_console_popover(){
-    if (typeof globalThis.hook_flag !== 'undefined') return false;
+    if (typeof globalThis.hook_flag !== 'undefined') return;
     globalThis.hook_flag = true;
     // 保存函数副本，并替换原函数为包装函数
     const origin_keeper = console.info.bind(console);
@@ -51,5 +51,4 @@ function hook_console_popover(){
         origin_keeper(...args);
         do_popover(...args);
     });
-    return true;
 }

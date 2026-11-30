@@ -1,5 +1,6 @@
 /**
  * 篡改猴用户脚本标记
+ * - 不在子框架执行
  * - 脚本名称
  * - GM API 声明
  *  - 篡改猴菜单注册功能
@@ -9,6 +10,7 @@
  */
 
 // ==UserScript==
+// @noframes
 // @name    提取特定内容
 // @grant   GM_registerMenuCommand
 // @match   https://pwn.college/*
@@ -210,7 +212,7 @@ if (typeof GM_registerMenuCommand === 'function') {
 
     /** 使用篡改猴时通常不打开控制台，于是使用 popover 确认进度 */
     if (typeof hook_console_popover === 'function') {
-        hook_console_popover() ? console.log("设置 popover") : null;
+        hook_console_popover();
     }
 
     // 配置项注册为菜单

@@ -1,5 +1,6 @@
 /**
  * 篡改猴用户脚本标记
+ * - 不在子框架执行
  * - 脚本名称
  * - GM API 声明
  *  - 篡改猴菜单注册功能
@@ -10,6 +11,7 @@
  */
 
 // ==UserScript==
+// @noframes
 // @name    提取范围内容
 // @grant   GM_registerMenuCommand
 // @match   *://*/*
@@ -177,8 +179,8 @@ function pre_extract(cur_conf){
      * 若存在全局移除器，则发送移除信号到之前的监听器。创建监听器时，注册全局移除信号
      * 防止重复注册监听器，本次监听器的移除对象
      */
-    globalThis.listener_aborter?.abort();
-    globalThis.listener_aborter = new AbortController();
+    globalThis.clipboard_aborter?.abort();
+    globalThis.clipboard_aborter = new AbortController();
     document.addEventListener('click', (event) => {
             console.log('get click');
             write_clipboard(result);
@@ -186,7 +188,7 @@ function pre_extract(cur_conf){
         },
         { 
             once: true,
-            signal: globalThis.listener_aborter.signal
+            signal: globalThis.clipboard_aborter.signal
         }
     ); 
 }
@@ -228,8 +230,8 @@ if (cur_conf !== MOUSE_MODE) {
  * 按键控制
  */
 
-globalThis.overlay_svg_aborter?.abort();
-globalThis.overlay_svg_aborter = new AbortController();
+globalThis.mouse_select_aborter?.abort();
+globalThis.mouse_select_aborter = new AbortController();
 
 addEventListener("keyup", 
     (event) => {
@@ -254,7 +256,7 @@ addEventListener("keyup",
         }
     },
     {
-        signal: globalThis.overlay_svg_aborter.signal
+        signal: globalThis.mouse_select_aborter.signal
     }
 );
 
@@ -299,7 +301,7 @@ document.addEventListener('click',
     },
     { 
         capture: true,
-        signal: globalThis.overlay_svg_aborter.signal
+        signal: globalThis.mouse_select_aborter.signal
     }
 );
 
@@ -552,6 +554,9 @@ function update_overlay(pending) {
     label_bg_el.setAttribute('height', label_rect.height + pad.y * 2);
 }
 
+globalThis.overlay_svg_aborter?.abort();
+globalThis.overlay_svg_aborter = new AbortController();
+
 const pending = {
     top_el: undefined,
     flag: false
@@ -581,6 +586,7 @@ addEventListener("mousemove",
  * 滚动时：隐藏视觉叠加容器
  * 滚动完成时：恢复
  */
+
 addEventListener("scroll", 
     () => {
         overlay_svg.style.visibility = 'hidden';
@@ -615,7 +621,7 @@ if (typeof GM_registerMenuCommand === 'function') {
 
     /** 使用篡改猴时通常不打开控制台，于是使用 popover 确认进度 */
     if (typeof hook_console_popover === 'function') {
-        hook_console_popover() ? console.log("设置 popover") : null;
+        hook_console_popover();
     }
 
     /**
