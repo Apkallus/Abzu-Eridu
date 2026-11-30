@@ -97,6 +97,7 @@ function set_overlay() {
     /** svg 挂在到 shadow root */
     shadow_container_overlay.shadowRoot.append(overlay_svg);
     document.documentElement.append(shadow_container_overlay);
+    return shadow_container_overlay;
 }
 
 
@@ -316,7 +317,11 @@ function set_overlay_listener() {
 }
 
 function overlay_main() {
-    set_overlay();
+    const shadow_el = set_overlay();
     const aborter = set_overlay_listener();
-    return aborter;
+    const clean_up = () => {
+        shadow_el.remove();
+        aborter.abort();
+    }
+    return clean_up;
 }

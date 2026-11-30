@@ -222,7 +222,7 @@ if (cur_conf !== MOUSE_MODE) {
     return;
 } else {
     console.info('光标点击拾取范围的首尾元素');
-    globalThis.overlay_svg_aborter = overlay_main();
+    const overlay_clean = overlay_main();
 }
 
 
@@ -310,9 +310,8 @@ document.addEventListener('click',
 
 function clean_overlay_listener() {
     console.log('移除视觉重叠元素及各种监听器');
-    globalThis.overlay_svg_aborter?.abort();
     globalThis.mouse_select_aborter?.abort();
-    shadow_container_overlay.remove();
+    overlay_clean();
 }
 
 
