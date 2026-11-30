@@ -1087,7 +1087,24 @@ newWebSocket.onmessage = function(evt) {
 };
 ```
 
+## URL
 
+### URL()
+
+构造函数返回一个新创建的 `URL` 对象，该对象表示由参数定义的 URL。
+
+```js
+new URL(url)
+new URL(url, base)
+```
+
+### URL：host 属性
+
+一个包含主机信息（即主机名）的字符串，然后，如果 URL 的端口非空，则会出现 `':'`，后跟 URL 的端口。
+
+### URL：hostname 属性
+
+一个包含 URL 的域名的字符串。
 
 ## URLSearchParams
 

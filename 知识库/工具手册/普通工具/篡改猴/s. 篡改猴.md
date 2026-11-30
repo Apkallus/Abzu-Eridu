@@ -24,7 +24,21 @@ processHeader : function(header) {
 
 ## 用户脚本标题
 
-## @name
+### @noframes
+
+设置脚本不在子框架内执行
+
+### @require
+
+指向一个 JavaScript 文件，该文件会在脚本自身开始运行之前加载并执行。
+
+```ts
+// @require https://code.jquery.com/jquery-2.1.4.min.js
+// @require https://code.jquery.com/jquery-2.1.3.min.js#sha256=23456...
+// @require https://code.jquery.com/jquery-2.1.2.min.js#md5=34567...,sha256=6789...
+```
+
+### @name
 
 脚本的名称。
 
@@ -47,7 +61,7 @@ processHeader : function(header) {
  */
 ```
 
-## @match - 脚本目标站点匹配
+### @match - 脚本目标站点匹配
 
 在 Tampermonkey 中，`@match` 指令用于指定脚本应运行的网页。`@match` 的值应为匹配目标页面的 URL 模式。以下是需要设置的 URL 模式各部分：
 

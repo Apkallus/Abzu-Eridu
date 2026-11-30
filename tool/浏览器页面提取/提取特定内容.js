@@ -39,6 +39,7 @@
 
 /** 
  * 配置项
+ * 名称第一段应与 URL hostname 相关，并使用小写
  * @type {Object<string, Content[]>}
  */
 const conf_dict = {
@@ -94,6 +95,7 @@ const conf_dict = {
     ],
 
     /*  https://p.ost2.fyi/courses
+    仅测试，可删除
 
     <h2 class="course-name">
         <span class="course-code">Arch1001_x86-64_Asm</span>
@@ -217,6 +219,9 @@ if (typeof GM_registerMenuCommand === 'function') {
 
     // 配置项注册为菜单
     for (const conf_menu of Object.keys(conf_dict)) {
+        // 根据配置项以 `_` 分割的第一段字符串，粗略判断是否添加到菜单
+        if (!location.hostname.includes(conf_menu.split('_', 1)[0])) break;
+
         GM_registerMenuCommand(conf_menu, () => {
             cur_conf = conf_menu;
             main();

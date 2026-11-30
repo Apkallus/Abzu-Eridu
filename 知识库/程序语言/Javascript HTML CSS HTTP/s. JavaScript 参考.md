@@ -607,8 +607,14 @@ decodeURIComponent(encodedURI)
 
 ### String
 
-- `String.prototype.split(separator[, limit])`
-  接受一个模式，通过搜索模式将字符串分割成一个有序的子串列表，将这些子串放入一个数组，并返回该数组。
+#### String.prototype.split()
+
+接受一个模式，通过搜索模式将字符串分割成一个有序的子串列表，将这些子串放入一个数组，并返回该数组。
+
+```js
+split(separator)
+split(separator, limit)
+```
 
 #### String.prototype.concat()
 
