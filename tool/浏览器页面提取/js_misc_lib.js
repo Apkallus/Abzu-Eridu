@@ -1,3 +1,5 @@
+console.log('misc lib 被加载');
+
 /**
  * 短暂显示文本
  * 使用 popover 属性

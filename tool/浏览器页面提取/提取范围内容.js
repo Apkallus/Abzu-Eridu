@@ -5,7 +5,8 @@
  *  - 篡改猴菜单注册功能
  *  - 通知
  * - 匹配站点
- * - 加载库
+ * - 加载 misc 库
+ *  - 使用 popover 显示 console.info
  */
 
 // ==UserScript==
@@ -612,10 +613,7 @@ function clean_overlay_listener() {
 /** 入口：篡改猴或控制台 */
 if (typeof GM_registerMenuCommand === 'function') {
 
-    /**
-     * 使用篡改猴时通常不打开控制台，于是使用 popover 确认进度
-     * 若库成功加载，则替换 console.info 为包装函数，并返回还原器
-     */
+    /** 使用篡改猴时通常不打开控制台，于是使用 popover 确认进度 */
     if (typeof hook_console_popover === 'function') {
         console.log("设置 popover");
         hook_console_popover();

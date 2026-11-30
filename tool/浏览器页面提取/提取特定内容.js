@@ -4,6 +4,8 @@
  * - GM API 声明
  *  - 篡改猴菜单注册功能
  * - 匹配站点
+ * - 加载 misc 库
+ *  - 使用 popover 显示 console.info
  */
 
 // ==UserScript==
@@ -11,6 +13,7 @@
 // @grant   GM_registerMenuCommand
 // @match   https://pwn.college/*
 // @match   https://p.ost2.fyi/*
+// @require https://raw.githubusercontent.com/Apkallus/Abzu-Eridu/refs/heads/main/tool/%E6%B5%8F%E8%A7%88%E5%99%A8%E9%A1%B5%E9%9D%A2%E6%8F%90%E5%8F%96/js_misc_lib.js
 // ==/UserScript==
 
 /**
@@ -204,6 +207,13 @@ task_main(conf);
 
 /** 入口：篡改猴或控制台 */
 if (typeof GM_registerMenuCommand === 'function') {
+
+    /** 使用篡改猴时通常不打开控制台，于是使用 popover 确认进度 */
+    if (typeof hook_console_popover === 'function') {
+        console.log("设置 popover");
+        hook_console_popover();
+    }
+
     // 配置项注册为菜单
     for (const conf_menu of Object.keys(conf_dict)) {
         GM_registerMenuCommand(conf_menu, () => {
