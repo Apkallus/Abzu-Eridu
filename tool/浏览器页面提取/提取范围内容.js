@@ -8,6 +8,7 @@
  * - 匹配站点
  * - 加载 misc 库
  *  - 使用 popover 显示 console.info
+ *  - 使用 overlay 显示光标对于元素的 css 
  */
 
 // ==UserScript==
@@ -15,7 +16,8 @@
 // @name    提取范围内容
 // @grant   GM_registerMenuCommand
 // @match   *://*/*
-// @require https://raw.githubusercontent.com/Apkallus/Abzu-Eridu/refs/heads/main/tool/%E6%B5%8F%E8%A7%88%E5%99%A8%E9%A1%B5%E9%9D%A2%E6%8F%90%E5%8F%96/js_misc_lib.js
+// @require https://raw.githubusercontent.com/Apkallus/Abzu-Eridu/refs/heads/main/tool/%E6%B5%8F%E8%A7%88%E5%99%A8%E9%A1%B5%E9%9D%A2%E6%8F%90%E5%8F%96/js_popover.js
+// @require https://raw.githubusercontent.com/Apkallus/Abzu-Eridu/refs/heads/main/tool/%E6%B5%8F%E8%A7%88%E5%99%A8%E9%A1%B5%E9%9D%A2%E6%8F%90%E5%8F%96/js_overlay.js
 // ==/UserScript==
 
 

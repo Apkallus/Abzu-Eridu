@@ -15,7 +15,7 @@
 // @grant   GM_registerMenuCommand
 // @match   https://pwn.college/*
 // @match   https://p.ost2.fyi/*
-// @require https://raw.githubusercontent.com/Apkallus/Abzu-Eridu/refs/heads/main/tool/%E6%B5%8F%E8%A7%88%E5%99%A8%E9%A1%B5%E9%9D%A2%E6%8F%90%E5%8F%96/js_misc_lib.js
+// @require https://raw.githubusercontent.com/Apkallus/Abzu-Eridu/refs/heads/main/tool/%E6%B5%8F%E8%A7%88%E5%99%A8%E9%A1%B5%E9%9D%A2%E6%8F%90%E5%8F%96/js_popover.js
 // ==/UserScript==
 
 /**

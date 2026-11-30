@@ -31,7 +31,6 @@ function do_popover(...args) {
     const str = args.map(String).join(' ');
     set_popover();
     
-    const popover_el = popover_el;
     popover_el.innerText = str;
     popover_el.showPopover();
     setTimeout(() => popover_el.hidePopover(), 1000);
