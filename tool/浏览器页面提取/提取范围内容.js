@@ -5,12 +5,14 @@
  *  - 篡改猴菜单注册功能
  *  - 通知
  * - 匹配站点
+ * - 加载库
  */
 
 // ==UserScript==
 // @name    提取范围内容
 // @grant   GM_registerMenuCommand
 // @match   *://*/*
+// @require https://raw.githubusercontent.com/Apkallus/Abzu-Eridu/refs/heads/main/tool/%E6%B5%8F%E8%A7%88%E5%99%A8%E9%A1%B5%E9%9D%A2%E6%8F%90%E5%8F%96/js_misc_lib.js
 // ==/UserScript==
 
 
@@ -609,23 +611,29 @@ function clean_overlay_listener() {
 
 /** 入口：篡改猴或控制台 */
 if (typeof GM_registerMenuCommand === 'function') {
-    // 使用 popover 确认进度
+    // 
+    /**
+     * 使用篡改猴时通常不打开控制台，于是使用 popover 确认进度
+     * 若库成功加载，则替换 console.info 为包装函数，并返回还原器
+     */
     if (typeof do_popover === 'function') {
         // 保存函数副本，并替换原函数为包装函数
-        const origin_keeper = console.info.bind(console);
-        console.info = ((...args) => {
-            origin_keeper(...args);
-            do_popover(...args);
-        })
+        const unhook = hook_console_popover();
     }
     
     // 配置项注册为菜单
     for (const conf_menu of Object.keys(conf_dict)) {
         GM_registerMenuCommand(conf_menu, () => {
             cur_conf = conf_menu;
-            main();
         });
     }
+    main();
+
+    if (typeof do_popover === 'function') {
+        // 保存函数副本，并替换原函数为包装函数
+        unhook();
+    }
+
 } else {
     main();
 }

@@ -34,3 +34,20 @@ function do_popover(...args) {
     popover_el.showPopover();
     setTimeout(() => popover_el.hidePopover(), 1000);
 }
+
+
+/**
+ * 使用篡改猴时通常不打开控制台，于是使用 popover 确认进度
+ */
+function hook_console_popover(){
+    // 保存函数副本，并替换原函数为包装函数
+    const origin_keeper = console.info.bind(console);
+    console.info = ((...args) => {
+        origin_keeper(...args);
+        do_popover(...args);
+    });
+    const unhook = () => {
+        console.info = origin_keeper;
+    }
+    return unhook;
+}
