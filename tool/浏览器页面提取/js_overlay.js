@@ -12,6 +12,7 @@
  */
 
 function set_overlay() {
+    /** 当前同时作为数据容器，推迟数据对象设置 */
 
     /** 创建 shadow 容器 */
     const shadow_container_overlay = document.createElement('div');
@@ -319,6 +320,7 @@ function set_overlay_listener(overlay_svg, svg_conf) {
 function overlay_main() {
     const [shadow_container_overlay, overlay_svg, svg_conf] = set_overlay();
     const aborter = set_overlay_listener(overlay_svg, svg_conf);
+    // 返回信号移除与变量移除函数
     const clean_up = () => {
         shadow_container_overlay.remove();
         aborter.abort();
