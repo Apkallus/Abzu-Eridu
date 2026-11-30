@@ -4,22 +4,22 @@
  * @param {string} str 
  */
 
-const shadow_container_popover = undefined;
-const popover_el = undefined;
+let shadow_container_popover = undefined;
+let popover_el = undefined;
 function set_popover() {
     
     /** 
      * 若不存在 shadow 容器，则创建 
      * 复用一个全局 shadow 容器
     */
-    if (shadow_container_popover === 'undefined') {
+    if (typeof shadow_container_popover === 'undefined') {
         shadow_container_popover = document.createElement('div');
         shadow_container_popover.attachShadow({mode: 'open'});
         
         document.documentElement.append(shadow_container_popover);
     }
 
-    if (popover_el === 'undefined'){
+    if (typeof popover_el === 'undefined'){
         popover_el = document.createElement('div');
         popover_el.popover = "auto";
 
