@@ -316,12 +316,20 @@ document.addEventListener('click',
  *      - 设置 shadow DOM
  */
 
+/** 
+ * 若不存在 shadow 容器，则创建 
+ * 复用一个全局 shadow 容器
+*/
+if (typeof globalThis.shadow_container === 'undefined') {
+    const shadow_container = document.createElement('div');
+    shadow_container.attachShadow({mode: 'open'});
+    
+    document.documentElement.append(shadow_container);
+    globalThis.shadow_container = shadow_container;
+}
+
 /** 使用 SVG 命名空间，创建 SVG 元素 */
 const SVG_NS = 'http://www.w3.org/2000/svg';
-
-const shadow_container = document.createElement('div');
-const shadow_root = shadow_container.attachShadow({mode: 'open'});
-
 const overlay_svg = document.createElementNS(SVG_NS, 'svg');
 
 Object.assign(overlay_svg.style, {
@@ -398,7 +406,7 @@ for (const el_conf of Object.values(svg_conf)) {
 }
 
 /** svg 挂在到 shadow root */
-shadow_root.append(overlay_svg);
+globalThis.shadow_container.shadowRoot.append(overlay_svg);
 document.documentElement.append(shadow_container);
 
 /**
@@ -604,7 +612,7 @@ addEventListener("scrollend",
 function clean_overlay_listener() {
     console.log('移除所有重叠元素及监听器');
     globalThis.overlay_svg_aborter?.abort();
-    shadow_container.remove();
+    globalThis.shadow_container.remove();
 }
 
 
