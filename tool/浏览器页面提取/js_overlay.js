@@ -256,10 +256,11 @@ function update_overlay(pending) {
  * - 核心：鼠标移动时更新视觉叠加容器，并应用帧节流
  * - 滚动时隐藏，停止滚动时恢复
  */
+let overlay_svg_aborter;
 function set_overlay_listener() {
 
     overlay_svg_aborter?.abort();
-    const overlay_svg_aborter = new AbortController();
+    overlay_svg_aborter = new AbortController();
 
     const pending = {
         top_el: undefined,
