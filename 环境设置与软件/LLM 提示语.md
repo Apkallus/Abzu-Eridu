@@ -211,6 +211,9 @@ github 仓库：
     - [gun 核心组件 coreutils](https://github.com/coreutils/coreutils)
     - [man7 手册](https://github.com/mkerrisk/man-pages)
 
+- 汇编指令
+    - [intel](https://github.com/intel/SDM/) 
+
 - 规范
     - [HTML](https://github.com/whatwg/html)
     - [CSS](https://github.com/w3c/csswg-drafts)

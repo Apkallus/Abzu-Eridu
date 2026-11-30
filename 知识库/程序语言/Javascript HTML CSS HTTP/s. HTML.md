@@ -1,5 +1,21 @@
 # HTML 参考
 
+## 全局属性
+
+### popover
+
+用来指定一个元素为弹出框元素（`popover element`）。
+
+弹出框元素通过 `display: none` 被隐藏，直到通过调用/控制元素（即带有 `popovertarget` 属性的 `<button>` 或 `<input type="button">`）或 `HTMLElement.showPopover()` 调用打开。
+
+当打开时，弹出框元素将出现在所有其他元素之上，即在顶层上，并且不会受到父元素的 `position` 或 `overflow` 样式的影响。
+
+```js
+<button popovertarget="my-popover">打开弹出框</button>
+
+<div popover id="my-popover">各位好！</div>
+```
+
 ## HTML 元素参考
 
 ### `<template>`：内容模板元素

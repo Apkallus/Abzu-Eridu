@@ -43,6 +43,47 @@ console.log(getDPrivateField(new D("私有"))); // '私有'
 
 ## 表达式和运算符
 
+### 对象初始化器
+ 
+https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/Object_initializer
+
+对象初始化器是一个用大括号 `{}` 括起来的以逗号分隔的列表，包含了一个对象的零个或多个属性名称和相关值。可以通过 `Object.create()` 方法，或者使用 `new` 运算符调用其构造函数而初始化一个对象。
+
+```js
+o = {
+  a: "foo",
+  b: 42,
+  c: {},
+  1: "number literal property",
+  "foo:bar": "string literal property",
+
+  shorthandProperty,
+
+  method(parameters) {
+    // …
+  },
+
+  get property() {},
+  set property(value) {},
+
+  [expression]: "computed property",
+
+  __proto__: prototype,
+
+  ...spreadProperty,
+};
+```
+
+#### 计算属性名
+
+对象初始化器的语法也支持计算的属性名称。这允许你把一个表达式放在中括号 [] 中，它将被计算并作为属性名使用。
+
+```js
+const foo = {
+  [ 表达式 ]: 'bar',
+};
+```
+
 ### typeof
 
 typeof 运算符返回一个字符串，表示操作数的类型。
@@ -50,6 +91,8 @@ typeof 运算符返回一个字符串，表示操作数的类型。
 ```js
 typeof operand
 ```
+
+> 可用于测试对象是否存在
 
 ```js
 console.log(typeof 42);
@@ -1030,3 +1073,32 @@ https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects
 apply(thisArg)
 apply(thisArg, argsArray)
 ```
+
+#### Function.prototype.bind()
+
+创建一个新函数，当调用该新函数时，它会调用原始函数并将其 `this` 关键字设置为给定的值，同时，还可以传入一系列指定的参数，这些参数会插入到调用新函数时传入的参数的前面。
+
+> 创建包装函数
+
+```js
+bind(thisArg)
+bind(thisArg, arg1)
+bind(thisArg, arg1, arg2)
+bind(thisArg, arg1, arg2, /* …, */ argN)
+```
+
+```js
+// 保存函数副本，并替换原函数为包装函数
+const origin_keeper = console.info.bind(console);
+console.info = ((...args) => {
+    origin_keeper(...args);
+    my_func(...args);
+})
+```
+
+参数
+- `thisArg`  
+  在调用绑定函数时，作为 `this` 参数传入目标函数 `func` 的值。
+
+返回值
+- 使用指定的 `this` 值和初始参数（如果提供）创建的给定函数的副本。

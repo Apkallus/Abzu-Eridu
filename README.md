@@ -17,19 +17,17 @@ emoji:
 - 🥷 混淆工具
 
 文件目录名标记：
-- 挑战
-    - `o` 进行中
-    - `x` 终止
-    - `p` 暂停，待恢复（pause）
-- `__` 描述
-- 文档
-    - 文档翻译保持原名
-    - `s` 摘要速查（summary）
-- 格式
-    - `p.暂停类型.原序号. 原文件名`
-        - 恢复并完成后删除开头标记
-    - 文件标记传递到目录
-    - 挑战变体记录为子序号
+- `o` 进行中
+- `x` 终止
+- `p` 暂停，待恢复（pause）
+- `s` 摘要速查（summary）
+
+格式
+- `p.暂停类型.原序号. 原文件名`
+    - 恢复并完成后删除开头标记
+- 文件标记传递到目录
+- 挑战变体记录为子序号
+- 文档翻译保持原名
 
 类型：
 - 二进制利用
@@ -250,9 +248,18 @@ elf
 ### 开发文档
 
 - [MDN Web 文档](https://developer.mozilla.org/en-US/docs/Web) （不同于 MDN 开发者教程）
-- [sqlcourse](http://www.sqlcourse.com/)
 - [Microsoft Learn](https://learn.microsoft.com/zh-cn/security/)
     
+### 教程
+
+综合教程
+- [typeerror](https://www.typeerror.org/docs)
+- [freecodecamp](https://www.freecodecamp.org/)
+- [theodinproject](https://www.theodinproject.com/)
+
+SQL
+- [sqlcourse](http://www.sqlcourse.com/)
+
 ### 公开课
 
 - [pwn.college CSE 598: 应用漏洞研究](https://pwn.college/cse598-avr-f2024/) 公开课程 ❓

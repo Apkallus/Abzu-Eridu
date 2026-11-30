@@ -1,0 +1,83 @@
+[官网文档](https://www.tampermonkey.net/documentation.php)
+[github](https://github.com/Tampermonkey/tampermonkey)
+
+# 篡改猴
+
+## 源码
+
+### src
+
+#### parser.js
+
+https://github.com/Tampermonkey/tampermonkey/blob/master/src/parser.js
+
+硬编码的用户脚本边界标记
+```js
+var headerStart = '==UserScript==';
+var headerStop = '==/UserScript==';
+
+processHeader : function(header) {
+    ...
+    getHeader : function(src) {
+        var header = Helper.getStringBetweenTags(src, headerStart, headerStop);
+```
+
+## 用户脚本标题
+
+## @name
+
+脚本的名称。
+
+国际化通过添加指定区域设置的附录来完成。
+
+```json
+// @name    A test
+// @name:de Ein Test
+```
+
+### @grant - API 声明
+
+`@grant` 用于将 `GM_*` 和 `GM.*` 函数、`unsafeWindow` 对象以及部分高权限 `window` 函数加入白名单。
+
+
+```js
+/**
+ * 使用菜单注册功能
+ * @grant   GM_registerMenuCommand
+ */
+```
+
+## @match - 脚本目标站点匹配
+
+在 Tampermonkey 中，`@match` 指令用于指定脚本应运行的网页。`@match` 的值应为匹配目标页面的 URL 模式。以下是需要设置的 URL 模式各部分：
+
+```ts
+// @match <protocol>://<domain><path>
+```
+
+```js
+// 匹配所有站点
+// @match *://*/*
+```
+
+## 应用程序接口
+
+### GM_registerMenuCommand()
+
+```js
+GM_registerMenuCommand(name, callback, options_or_accessKey)
+```
+
+`GM_registerMenuCommand` 允许用户脚本向浏览器中的用户脚本菜单添加新条目，并指定在选择该菜单项时要调用的函数。
+
+```js
+GM_registerMenuCommand('菜单名称', () => 自定义函数入口(参数));
+```
+
+参数：
+
+- `name` - *string*  
+    包含要为菜单项显示的文本的字符串。
+
+- `callback` - *function*  
+    选择菜单项时要调用的函数。该函数将接收一个参数，即当前活动标签页。自 Tampermonkey 4.14 起，会将 `MouseEvent` 或 `KeyboardEvent` 作为函数参数传入。

@@ -1,8 +1,66 @@
 /**
- * 使用 css 元素选择器，元素之间提取数据
+ * 篡改猴用户脚本标记
+ * - 脚本名称
+ * - GM API 声明
+ *  - 篡改猴菜单注册功能
+ *  - 通知
+ * - 匹配站点
  */
 
-(() => {
+// ==UserScript==
+// @name    提取范围内容
+// @grant   GM_registerMenuCommand
+// @match   *://*/*
+// ==/UserScript==
+
+
+/** 配置项 */
+
+const MOUSE_MODE = "mouse_select";
+/** 
+ * 保存常用网站的提取模式
+ * @type { Object.<string, select_conf> }
+ */
+const conf_dict = {
+    // 鼠标拾取模式
+    [MOUSE_MODE] : {
+        selector_start: undefined, 
+        selector_end: undefined,
+        include_start: true,
+        include_end: true
+    },
+
+    // man7 手册：从 name 到脚注分割线
+    "man7": {
+        selector_start: '#NAME', 
+        selector_end: '.footline',
+        include_start: true,
+        include_end: true
+    },
+
+    // intel asm 指令：仅描述
+    "intel_sdm_ins": {
+        selector_start: 'h2:nth-of-type(1)', 
+        selector_end: 'h2:nth-of-type(2)',
+        include_start: true,
+        include_end: false
+    },
+    
+};
+
+/** 预配置模式的配置 */
+let cur_conf = MOUSE_MODE;
+
+/**
+ * 使用 css 元素选择器，元素之间提取数据
+ */
+const main = (() => {
+
+console.log("进入函数");
+
+let element_start;
+let element_end;
+
 /**  
  * 分别选中起始与结束元素，浏览器右键复制 CSS 选择器
  * 
@@ -52,29 +110,29 @@ function extract_between_element(element_start, element_end, conf) {
  */
 function write_clipboard(res_string) {
     navigator.clipboard.writeText(res_string)
-        .then(() => console.log("成功复制"))
+        .then(() => console.info("成功复制"))
         .catch(event => console.error("复制失败", event));
 }
 
-/** 
- * 传入起始元素、结束元素的 css 选择器字符串，以及边界
- * @param {select_conf} conf
- * @param {Element} element_start
- * @param {Element} element_end
- * @param {Boolean} per_conf_mode 
+/**
+ * 检查 - 提取 - 检查，失败返回 undefined
+ * @param {Element} element_start 
+ * @param {Element} element_end 
+ * @param {select_conf} conf 
+ * @returns 
  */
-function do_extract(conf, element_start, element_end, per_conf_mode){
+function check_and_extract(element_start, element_end, conf) {
 
     /** 若存在空元素，则失败 */
     if(!element_start || !element_end){
-        console.error("元素选择失败", element_start, element_end);
-        return;
+        console.error("元素选择失败", element_start, element_end, conf);
+        return undefined;
     }
 
     /** 若首尾元素的顺序颠倒，则交换 */
     if(element_start.compareDocumentPosition(element_end) & Node.DOCUMENT_POSITION_PRECEDING){
         [element_start, element_end] = [element_end, element_start]
-        console.error("前后顺序颠倒，已交换", element_start, element_end);
+        console.warn("前后顺序颠倒，已交换", element_start, element_end);
     }
 
     // 提取元素之间文本
@@ -85,99 +143,78 @@ function do_extract(conf, element_start, element_end, per_conf_mode){
 
     // 空、未定义则提取失败
     if(!res_string){
-        console.error("文本提取失败");
+        console.error("文本提取失败", conf);
+        return undefined;
+    }
+    return res_string;
+}
+
+/** 
+ * 传入起始元素、结束元素的 css 选择器字符串，以及边界
+ * @param {string} cur_conf
+ */
+function pre_extract(cur_conf){
+    const conf = conf_dict[cur_conf];
+
+    /** 预配置模式，使用选择器匹配开头与结尾元素 */
+    element_start = document.querySelector(conf.selector_start);
+    element_end = document.querySelector(conf.selector_end);
+
+    const result = check_and_extract(element_start, element_end, conf);
+    if (result === undefined) {
         return;
     }
 
     /** 预配置模式下，等待点击操作 */
-    if (per_conf_mode) {
-        console.log('click web page once');
+    console.info('点击以复制文本');
 
-        /**
-         * 由于浏览器粘贴板写入需用户交互，此处设置一次性的点击事件监听器，点击任意位置即复制到粘贴板
-         * 
-         * 若存在全局移除器，则发送移除信号到之前的监听器。创建监听器时，注册全局移除信号
-         * 防止重复注册监听器，本次监听器的移除对象
-         */
-        globalThis.listener_aborter?.abort();
-        globalThis.listener_aborter = new AbortController();
-        document.addEventListener('click', (event) => {
-                console.log('get click');
-                write_clipboard(res_string);
-                event.preventDefault();
-            },
-            { 
-                once: true,
-                signal: globalThis.listener_aborter.signal
-            }
-        ); 
-
-    /** 鼠标拾取模式下，已位于点击事件内，返回文本后复制到粘贴板 */
-    } else {
-        return res_string;
-    }
-
+    /**
+     * 由于浏览器粘贴板写入需用户交互，此处设置一次性的点击事件监听器，点击任意位置即复制到粘贴板
+     * 
+     * 若存在全局移除器，则发送移除信号到之前的监听器。创建监听器时，注册全局移除信号
+     * 防止重复注册监听器，本次监听器的移除对象
+     */
+    globalThis.listener_aborter?.abort();
+    globalThis.listener_aborter = new AbortController();
+    document.addEventListener('click', (event) => {
+            console.log('get click');
+            write_clipboard(result);
+            event.preventDefault();
+        },
+        { 
+            once: true,
+            signal: globalThis.listener_aborter.signal
+        }
+    ); 
 }
 
+
+
 /** 
- * 保存常用网站的提取模式
- * @type { Object.<string, select_conf> }
+ * 传入起始元素、结束元素的 css 选择器字符串，以及边界
+ * @param {string} cur_conf
  */
-const conf_dict = {
-    // man7 手册：从 name 到脚注分割线
-    "man7": {
-        selector_start: '#NAME', 
-        selector_end: '.footline',
-        include_start: true,
-        include_end: true
-    },
+function mouse_extract(cur_conf){
+    const conf = conf_dict[cur_conf];
 
-    // intel asm 指令：仅描述
-    "intel_sdm_ins": {
-        selector_start: 'h2:nth-of-type(1)', 
-        selector_end: 'h2:nth-of-type(2)',
-        include_start: true,
-        include_end: false
-    },
-    
-    "temp": {
-        selector_start: '', 
-        selector_end: '',
-        include_start: true,
-        include_end: true
-    },
+    const result = check_and_extract(element_start, element_end, conf);
+    if (result === undefined) {
+        return;
+    }
 
-    "mouse_select" : {
-        selector_start: undefined, 
-        selector_end: undefined,
-        include_start: true,
-        include_end: true
-    },
+    /** 鼠标拾取模式下，已位于点击事件内，返回文本后复制到粘贴板 */
+    return result;
+}
 
-};
-
-/** 预配置模式或拾取模式 */
-const per_conf_mode = false;
-
-/** 预配置模式的配置 */
-let cur_conf = conf_dict["intel_sdm_ins"];
-
-let element_start;
-let element_end;
 /**
- * 预配置模式，使用配置表
+ * 预配置模式，使用配置表，立即提取
  * 拾取模式，使用鼠标点击
  */
-if (per_conf_mode === true) {
-    // 使用选择器匹配开头与结尾元素
-    element_start = document.querySelector(cur_conf.selector_start);
-    element_end = document.querySelector(cur_conf.selector_end);
-
-    do_extract(cur_conf, element_start, element_end, per_conf_mode);
+if (cur_conf !== MOUSE_MODE) {
+    pre_extract(cur_conf);
     return;
 } else {
-    cur_conf = conf_dict["mouse_select"];
-    console.log('光标点击拾取范围的首尾元素');
+    console.info('光标点击拾取范围的首尾元素');
 }
 
 
@@ -188,6 +225,7 @@ if (per_conf_mode === true) {
  * 按键控制
  */
 
+globalThis.overlay_svg_aborter?.abort();
 globalThis.overlay_svg_aborter = new AbortController();
 
 addEventListener("keyup", 
@@ -203,7 +241,7 @@ addEventListener("keyup",
             /** c/C 键清空首元素 */
             case 'c':
             case 'C':
-                console.log('清空首元素');
+                console.info('清空首元素');
                 element_start = undefined;
                 event.preventDefault();
                 event.stopPropagation();
@@ -248,7 +286,7 @@ document.addEventListener('click',
         } else if (element_end === undefined) {
             element_end = target_e;
             console.log('temp end', element_end);
-            const res_string = do_extract(cur_conf, element_start, element_end, per_conf_mode);
+            const res_string = mouse_extract(cur_conf);
 
             write_clipboard(res_string);
 
@@ -567,4 +605,66 @@ function clean_overlay_listener() {
 }
 
 
-})();
+});
+
+
+/**
+ * 短暂显示文本
+ * 使用 popover 属性
+ * @param {string} str 
+ */
+
+function set_popover() {
+    
+    /** 若不存在，则创建 */
+    if (typeof globalThis.shadow_container === 'undefined') {
+        const shadow_container = document.createElement('div');
+        const shadow_root = shadow_container.attachShadow({mode: 'open'});
+        document.documentElement.append(shadow_container);
+
+        globalThis.shadow_container = shadow_container;
+        globalThis.shadow_root = shadow_root;
+    }
+
+    if (typeof globalThis.popover_el === 'undefined'){
+        const popover_el = document.createElement('div');
+        popover_el.popover = "auto";
+
+        globalThis.shadow_root.append(popover_el);
+        globalThis.popover_el = popover_el;
+    }
+} 
+
+function do_popover(...args) {
+    const str = args.map(String).join(' ');
+    set_popover();
+    
+    const popover_el = globalThis.popover_el;
+    popover_el.innerText = str;
+    popover_el.showPopover();
+    setTimeout(() => popover_el.hidePopover(), 1000);
+}
+
+
+/** 入口：篡改猴或控制台 */
+if (typeof GM_registerMenuCommand === 'function') {
+    // 使用 popover 确认进度
+    if (typeof do_popover === 'function') {
+        // 保存函数副本，并替换原函数为包装函数
+        const origin_keeper = console.info.bind(console);
+        console.info = ((...args) => {
+            origin_keeper(...args);
+            do_popover(...args);
+        })
+    }
+    
+    // 配置项注册为菜单
+    for (const conf_menu of Object.keys(conf_dict)) {
+        GM_registerMenuCommand(conf_menu, () => {
+            cur_conf = conf_menu;
+            main();
+        });
+    }
+} else {
+    main();
+}

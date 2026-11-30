@@ -2,6 +2,10 @@
 
 https://developer.mozilla.org/zh-CN/docs/Web/API
 
+## Popover API
+
+https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
+
 ## SVGTextContentElement
 
 ### SVGTextContentElement: getComputedTextLength() method
@@ -927,6 +931,39 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/console
 - `console.trace()` 静态方法
   将堆栈追踪信息输出到控制台
 
+### console：log() 静态方法
+
+向 Web 控制台输出一条信息。这条信息可能是单个字符串（包括可选的替代字符串），也可能是一个或多个对象。
+
+```js
+log(obj1)
+log(obj1, /* …, */ objN)
+log(msg)
+log(msg, subst1, /* …, */ substN)
+```
+
+### console：info() 静态方法
+
+向 web 控制台输出一个通知信息。仅在 Firefox，web 控制台的日志中的项目旁边会显示一个小的‘I‘图标
+
+```js
+info(obj1)
+info(obj1, /* …, */ objN)
+info(msg)
+info(msg, subst1, /* …, */ substN)
+```
+
+### console：warn() 静态方法
+
+向 Web 控制台输出一条警告信息。
+
+```js
+warn(obj1)
+warn(obj1, /* …, */ objN)
+warn(msg)
+warn(msg, subst1, /* …, */ substN)
+```
+
 ### console：error() 静态方法
 
 向 Web 控制台输出一条错误消息。
@@ -936,6 +973,17 @@ error(val1)
 error(val1, /* …, */ valN)
 error(msg)
 error(msg, subst1, /* …, */ substN)
+```
+
+### console：debug() 静态方法
+
+将一条消息输出到 web 控制台，消息的日志级别为“debug”。只有在控制台配置为显示调试输出时，才会向用户显示该消息。在大多数情况下，日志级别在控制台 UI 中进行配置。该日志级别可能对应于 Debug 或 Verbose 日志级别。
+
+```js
+debug(obj1)
+debug(obj1, /* …, */ objN)
+debug(msg)
+debug(msg, subst1, /* …, */ substN)
 ```
 
 ## fetch
@@ -1364,6 +1412,19 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLMetaElement
 ## HTMLElement
 
 https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLElement
+
+### HTMLElement: popover property
+
+获取和设置元素的弹出状态（`"auto"`, `"hint"`, or `"manual"`），并可用于功能检测。
+
+### HTMLElement: showPopover() method
+
+通过将弹出层元素（即具有有效 `popover` 属性的元素）添加到顶层来显示它
+
+```js
+showPopover()
+showPopover(options)
+```
 
 ### 🎯 HTMLElement：innerText 属性
 
