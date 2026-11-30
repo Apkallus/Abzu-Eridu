@@ -25,7 +25,8 @@ function set_popover() {
     }
 } 
 
-function do_popover(str) {
+function do_popover(...args) {
+    const str = args.map(String).join(' ');
     set_popover();
     
     const popover_el = globalThis.popover_el;
@@ -33,5 +34,3 @@ function do_popover(str) {
     popover_el.showPopover();
     setTimeout(() => popover_el.hidePopover(), 1000);
 }
-
-do_popover('123');
