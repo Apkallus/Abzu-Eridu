@@ -43,10 +43,10 @@ function do_popover(...args) {
 /**
  * 使用篡改猴时通常不打开控制台，于是使用 popover 确认进度
  */
-const hook_flag = false;
+
 function hook_console_popover(){
-    if (!hook_flag) return;
-    hook_flag = true;
+    if (typeof globalThis.hook_flag !== 'undefined') return;
+    globalThis.hook_flag = true;
     // 保存函数副本，并替换原函数为包装函数
     const origin_keeper = console.info.bind(console);
     console.info = ((...args) => {
