@@ -269,7 +269,11 @@ const key_conf = {
     select_done: 'f'
 };
 
-console.info(`光标点击拾取范围的首尾元素 按下 '${key_conf.exit}' 键退出`);
+console.info([
+    '点击拾取范围的首尾元素',
+    `按下 '${key_conf.exit}' 键退出`,
+    `${key_conf.clean_start_el}' 键清空首元素`
+].join('\n'));
 
 addEventListener("keyup", 
     (event) => {
@@ -336,7 +340,7 @@ document.addEventListener('click',
         /** 拾取首元素 */
         if (element_start === undefined) {
             element_start = target_e;
-            console.info(`首元素已拾取 ${element_start.tagName}`)
+            console.info(`首元素已拾取 <${element_start.tagName.toLowerCase()}>`);
 
         /** 拾取尾元素 */
         } else if (element_end === undefined) {
@@ -361,7 +365,7 @@ document.addEventListener('click',
              */
             } else if (cur_conf === MOUSE_SELECT_MULTI) {
 
-                console.info(`尾元素已拾取 ${element_end.tagName}\n进行下一组拾取，或按下 '${key_conf.select_done}' 完成`);
+                console.info(`尾元素已拾取 <${element_end.tagName.toLowerCase()}>\n进行下一组拾取，或按下 '${key_conf.select_done}' 完成`);
                 
                 [element_start, element_end] = [undefined, undefined];
             }
