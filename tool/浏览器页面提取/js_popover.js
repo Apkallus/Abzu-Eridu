@@ -50,8 +50,8 @@ function do_popover(...args) {
  * - 使用全局 flag 确保被多个脚本加载时仅执行一次
  */
 function hook_console_popover(){
-    if (typeof globalThis.hook_flag !== 'undefined') return;
-    globalThis.hook_flag = true;
+    if (typeof globalThis.__hook_flag !== 'undefined') return;
+    globalThis.__hook_flag = true;
     // 保存函数副本，并替换原函数为包装函数
     const origin_keeper = console.info.bind(console);
     console.info = ((...args) => {

@@ -1333,12 +1333,22 @@ resize 事件在文档视图（窗口）调整大小时触发。
 
 ### Window.getComputedStyle()
 
+https://developer.mozilla.org/en-US/docs/Web/API/Window/getComputedStyle
+
 ```js
 getComputedStyle(element)
 getComputedStyle(element, pseudoElt)
 ```
 
 返回的`style`是一个实时的 `CSSStyleDeclaration` 对象，当元素的样式更改时，它会自动更新本身。
+
+#### 注意
+
+返回的`CSSStyleDeclaration`对象将包含所有受支持的 CSS 属性长名称的活动值。
+
+元素的简写 CSS 属性被展开为对应的长形式属性。
+
+在 Firefox 中，属性值为`auto`的会直接返回使用值，而不是`auto`
 
 ### Window：location 属性
 

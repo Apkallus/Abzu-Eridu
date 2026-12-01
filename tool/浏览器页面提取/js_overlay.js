@@ -133,6 +133,7 @@ function update_overlay(top_el, overlay_svg, svg_conf) {
     if (!top_el) {
         overlay_svg.style.visibility = 'hidden';
         return;
+    /** 否则从隐藏状态恢复：无元素、滚动事件 */
     } else {
         overlay_svg.style.visibility = 'visible';
     }
@@ -258,12 +259,12 @@ function update_overlay(top_el, overlay_svg, svg_conf) {
  * 设置一批监听器
  * - 核心：鼠标移动时更新视觉叠加容器，并应用帧节流
  * - 滚动时隐藏，停止滚动时恢复
+ * - 解除器设置到全局，避免库被多次加载时异常
  */
-let overlay_svg_aborter;
 function set_overlay_listener(overlay_svg, svg_conf) {
 
-    overlay_svg_aborter?.abort();
-    overlay_svg_aborter = new AbortController();
+    globalThis.__overlay_svg_aborter?.abort();
+    globalThis.__overlay_svg_aborter = new AbortController();
 
     const pending = {
         top_el: undefined,
@@ -288,7 +289,7 @@ function set_overlay_listener(overlay_svg, svg_conf) {
             
         },
         {
-            signal: overlay_svg_aborter.signal
+            signal: globalThis.__overlay_svg_aborter.signal
         }
     );
 
@@ -303,12 +304,12 @@ function set_overlay_listener(overlay_svg, svg_conf) {
         },
         { 
             capture: true,
-            signal: overlay_svg_aborter.signal
+            signal: globalThis.__overlay_svg_aborter.signal
         }
     );
 
     /** 返回移除器 */
-    return overlay_svg_aborter;
+    return globalThis.__overlay_svg_aborter;
 }
 
 function overlay_main() {

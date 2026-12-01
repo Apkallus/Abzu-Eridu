@@ -27,8 +27,8 @@
  * 
  * 类属性注解的自定义类型
  * @typedef {Object} SelectConf
- * @property {string} selector_start - 起始选择器字符串
- * @property {string} selector_end - 结尾选择器字符串
+ * @property {string} [selector_start] - 起始选择器字符串，非鼠标拾取模式
+ * @property {string} [selector_end] - 结尾选择器字符串，非鼠标拾取模式
  * @property {boolean} include_start - 边界是否包含开头
  * @property {boolean} include_end - 边界是否包含结尾
  */ 
@@ -127,7 +127,7 @@ function extract_between_element(element_start, element_end, conf) {
 function write_clipboard(res_string) {
     navigator.clipboard.writeText(res_string)
         .then(() => console.info("成功复制"))
-        .catch(event => console.error("复制失败", event));
+        .catch(error => console.error("复制失败", error));
 }
 
 /**
@@ -135,7 +135,7 @@ function write_clipboard(res_string) {
  * @param {Element} element_start 
  * @param {Element} element_end 
  * @param {SelectConf} conf 
- * @returns 
+ * @returns {string}
  */
 function check_and_extract(element_start, element_end, conf) {
 
@@ -159,27 +159,22 @@ function check_and_extract(element_start, element_end, conf) {
 
     // 空、未定义则提取失败
     if(!res_string){
-        console.error("文本提取失败", conf);
-        return undefined;
+        throw new Error(`文本提取失败 ${element_start} ${element_end}`);
     }
     return res_string;
 }
 
 /** 
  * 传入起始元素、结束元素的 css 选择器字符串，以及边界
- * @param {string} cur_conf
+ * @param {SelectConf} conf
  */
-function pre_extract(cur_conf){
-    const conf = conf_dict[cur_conf].conf;
+function pre_extract(conf){
 
     /** 预配置模式，使用选择器匹配开头与结尾元素 */
     element_start = document.querySelector(conf.selector_start);
     element_end = document.querySelector(conf.selector_end);
 
     const result = check_and_extract(element_start, element_end, conf);
-    if (result === undefined) {
-        return;
-    }
 
     /** 预配置模式下，等待点击操作 */
     console.info('点击以复制文本');
@@ -190,8 +185,8 @@ function pre_extract(cur_conf){
      * 若存在全局移除器，则发送移除信号到之前的监听器。创建监听器时，注册全局移除信号
      * 防止重复注册监听器，本次监听器的移除对象
      */
-    globalThis.clipboard_aborter?.abort();
-    globalThis.clipboard_aborter = new AbortController();
+    globalThis.__clipboard_aborter?.abort();
+    globalThis.__clipboard_aborter = new AbortController();
     document.addEventListener('click', (event) => {
             console.log('get click');
             write_clipboard(result);
@@ -199,7 +194,7 @@ function pre_extract(cur_conf){
         },
         { 
             once: true,
-            signal: globalThis.clipboard_aborter.signal
+            signal: globalThis.__clipboard_aborter.signal
         }
     ); 
 }
@@ -208,15 +203,11 @@ function pre_extract(cur_conf){
 
 /** 
  * 传入起始元素、结束元素的 css 选择器字符串，以及边界
- * @param {string} cur_conf
+ * @param {SelectConf} conf
  */
-function mouse_extract(cur_conf){
-    const conf = conf_dict[cur_conf];
+function mouse_extract(conf){
 
     const result = check_and_extract(element_start, element_end, conf);
-    if (result === undefined) {
-        return;
-    }
 
     /** 鼠标拾取模式下，已位于点击事件内，返回文本后复制到粘贴板 */
     return result;
@@ -225,29 +216,29 @@ function mouse_extract(cur_conf){
 /**
  * 预配置模式，使用配置表，立即提取
  * 拾取模式，使用鼠标点击
+ * - 视觉层叠容器
+ * - 鼠标拾取元素
+ * - 按键控制
  */
+const conf = conf_dict[cur_conf].conf;
 if (cur_conf !== MOUSE_MODE) {
-    pre_extract(cur_conf);
+    pre_extract(conf);
     return;
-} else {
-    console.info('光标点击拾取范围的首尾元素');
-    // 加载视觉层叠
-    if (typeof overlay_main === 'function') {
-        globalThis.overlay_clean?.();
-        globalThis.overlay_clean = overlay_main();
-    }
+} 
+
+console.info('光标点击拾取范围的首尾元素');
+// 加载视觉层叠
+if (typeof overlay_main === 'function') {
+    globalThis.__overlay_clean?.();
+    globalThis.__overlay_clean = overlay_main();
 }
-
-
-// 连续使用时：在浏览器控制台中使用向上方向键 `⬆`，访问历史代码
-
 
 /**
  * 按键控制
  */
 
-globalThis.mouse_select_aborter?.abort();
-globalThis.mouse_select_aborter = new AbortController();
+globalThis.__mouse_select_aborter?.abort();
+globalThis.__mouse_select_aborter = new AbortController();
 
 addEventListener("keyup", 
     (event) => {
@@ -272,7 +263,7 @@ addEventListener("keyup",
         }
     },
     {
-        signal: globalThis.mouse_select_aborter.signal
+        signal: globalThis.__mouse_select_aborter.signal
     }
 );
 
@@ -307,7 +298,7 @@ document.addEventListener('click',
         } else if (element_end === undefined) {
             element_end = target_e;
             console.log('temp end', element_end);
-            const res_string = mouse_extract(cur_conf);
+            const res_string = mouse_extract(conf);
 
             write_clipboard(res_string);
 
@@ -317,18 +308,18 @@ document.addEventListener('click',
     },
     { 
         capture: true,
-        signal: globalThis.mouse_select_aborter.signal
+        signal: globalThis.__mouse_select_aborter.signal
     }
 );
 
 function clean_overlay_listener() {
     console.log('移除视觉重叠元素及各种监听器');
-    globalThis.mouse_select_aborter?.abort();
-    globalThis.overlay_clean?.();
+    globalThis.__mouse_select_aborter?.abort();
+    globalThis.__overlay_clean?.();
 }
 
 
-};
+}
 
 
 
