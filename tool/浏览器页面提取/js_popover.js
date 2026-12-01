@@ -32,7 +32,7 @@ function set_popover() {
 let last_timeout_id;
 /**
  * 展示弹出，并设置定时隐藏
- * - 清除之前可能残留的定时隐藏回调函数
+ * - 清除之前可能残留的定时隐藏回调函数，确保最新弹出不被之前的定时器回调终止
  */
 function do_popover(...args) {
     const str = args.map(String).join(' ');

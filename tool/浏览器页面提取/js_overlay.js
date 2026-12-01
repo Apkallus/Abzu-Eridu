@@ -26,7 +26,7 @@ function set_overlay() {
         position: 'fixed',
         'z-index': 2147483647,
         'pointer-events': 'none',
-        inset: 0,
+        inset: '0',
         width: '100%',
         height: '100%',
         filter: 'none'
@@ -105,28 +105,29 @@ function set_overlay() {
 /**
  * 鼠标移动高亮
  * 1. 注册鼠标移动的事件监听器
- * 2. 得到指针位置对应的最上层元素
+ * 2. 得到鼠标事件初始元素
  * 3. 获取其矩形（视口位置、宽高）与 css
  * 4. 应用最上层元素设置到视觉叠加容器
  */
 
 /** 构建 svg path 的长方形 d 字符串 */
-function build_d(pos_dict) {
-    const cur_d = `M${pos_dict.x},${pos_dict.y}`
-        + ` h${pos_dict.width}`
-        + ` v${pos_dict.height}`
-        + ` h${-pos_dict.width}`
-        + ' z';
-    return cur_d;
+function build_d({x, y, width, height}) {
+    const cur_d_list = [
+        `M${x},${y}`,
+        `h${width}`,
+        `v${height}`,
+        `h${-width}`,
+        'z'
+    ];
+    return cur_d_list.join(' ');
 }
 
 /**
  * 更新叠加容器，在鼠标移动事件中回调
  * @param {Event} event 
  */
-function update_overlay(pending, overlay_svg, svg_conf) {
+function update_overlay(top_el, overlay_svg, svg_conf) {
     /** 取最上层元素，及其盒子与属性 */
-    const top_el = pending.top_el;
     
     /** 若无元素，则隐藏并返回 */
     if (!top_el) {
@@ -266,22 +267,25 @@ function set_overlay_listener(overlay_svg, svg_conf) {
 
     const pending = {
         top_el: undefined,
-        flag: false
+        // 使用 is_pending 记录当前队列状态
+        is_pending: false
     };
     
     addEventListener("mousemove", 
         (event) => {
-            // 保存最新事件的字段
+            // 保存最新顶层元素
             pending.top_el = event.composedPath()[0];
-            // 帧节流：若未被占用，则进入回调；否则无。使用 flag 记录状态
-            if(!pending.flag){
-                pending.flag = true;
-                // 回调函数传入对象，引用最新字段
-                requestAnimationFrame(() => {
-                    update_overlay(pending, overlay_svg, svg_conf);
-                    pending.flag = false;
-                })
-            }
+            // 帧节流：若被占用，不做任何事；否则进入回调。
+            if(pending.is_pending)
+                return;
+
+            pending.is_pending = true;
+            // 回调函数传入对象，引用最新字段（回调函数中，对象字段引用被推迟）
+            requestAnimationFrame(() => {
+                update_overlay(pending.top_el, overlay_svg, svg_conf);
+                pending.is_pending = false;
+            })
+            
         },
         {
             signal: overlay_svg_aborter.signal
@@ -289,23 +293,13 @@ function set_overlay_listener(overlay_svg, svg_conf) {
     );
 
     /**
-     * 滚动时：隐藏视觉叠加容器
-     * 滚动完成时：恢复
+     * 滚动时：隐藏视觉叠加容器。
+     * 直到鼠标移动事件恢复
      */
 
     addEventListener("scroll", 
         () => {
             overlay_svg.style.visibility = 'hidden';
-        },
-        { 
-            capture: true,
-            signal: overlay_svg_aborter.signal
-        }
-    );
-
-    addEventListener("scrollend", 
-        () => {
-            overlay_svg.style.visibility = 'visible';
         },
         { 
             capture: true,
