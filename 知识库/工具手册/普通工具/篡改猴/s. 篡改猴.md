@@ -24,6 +24,20 @@ processHeader : function(header) {
 
 ## 用户脚本标题
 
+### @updateURL
+
+用户脚本的更新 URL。注意：需要 `@version` 标签才能使更新检查正常工作。
+
+> 查看 URL 对应 meta 中的版本与名称
+
+### @downloadURL
+
+定义检测到更新时从中下载脚本的 URL。如果使用值 `none`，则不会进行更新检查。
+
+### @supportURL
+
+定义用户可以在其中报告问题并获得个人支持的 URL。
+
 ### @noframes
 
 设置脚本不在子框架内执行

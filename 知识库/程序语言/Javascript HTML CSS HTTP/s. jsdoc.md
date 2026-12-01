@@ -113,3 +113,19 @@ function sum(a, b) {
  */
 function* fibonacci() {}
 ```
+
+## todo - 描述待办事项
+
+```
+@todo text describing thing to do.
+```
+
+```js
+/**
+ * @todo Write the documentation.
+ * @todo Implement this function.
+ */
+function foo() {
+    // write me
+}
+```

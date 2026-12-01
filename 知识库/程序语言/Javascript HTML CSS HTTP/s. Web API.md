@@ -2,6 +2,14 @@
 
 https://developer.mozilla.org/zh-CN/docs/Web/API
 
+
+## UI Events
+### Key Values
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/UI_Events/Keyboard_event_key_values
+
+键的标准键值
+
 ## Popover API
 
 https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
@@ -35,7 +43,11 @@ getBBox(options)
 
 ### KeyboardEvent.key
 
-只读属性返回用户按下的物理按键的值。它还与 `shiftKey` 等调节性按键的状态和键盘的区域 / 和布局有关。
+只读属性返回用户按下的物理按键的值。它还与 `shiftKey` 等调节性按键的状态和键盘的区域、布局有关。
+
+### KeyboardEvent.code
+
+表示键盘上的物理键（与按键生成的字符相对），该值不会被键盘布局或修饰键的状态改变。
 
 ## 鼠标事件
 

@@ -23,6 +23,23 @@ function set_popover() {
     if (typeof popover_el === 'undefined'){
         popover_el = document.createElement('div');
         popover_el.popover = "auto";
+        Object.assign(popover_el.style, {
+            // 无鼠标事件
+            'pointer-events': 'none',
+            // 覆盖过滤器
+            filter: 'none', 
+            // 文字居中
+            'text-align': 'center', 
+            // 无默认边框
+            border: 'none',  
+            // 无边框时的背景圆角
+            'border-radius': '10%', 
+            // 背景与文字
+            'background-color': 'rgba(55, 55, 55, 0.95)',
+            color: 'rgb(255, 255, 255)',
+            font: '16px',
+            padding: '8px 12px'
+        })
 
         shadow_container_popover.shadowRoot.append(popover_el);
     }
@@ -41,7 +58,9 @@ function do_popover(...args) {
 
     clearTimeout(last_timeout_id);
     popover_el.showPopover();
-    last_timeout_id = setTimeout(() => popover_el.hidePopover(), POPOVER_MS);
+    last_timeout_id = setTimeout(() => {
+        popover_el.hidePopover();
+    }, POPOVER_MS);
 }
 
 
@@ -59,3 +78,6 @@ function hook_console_popover(){
         do_popover(...args);
     });
 }
+
+
+do_popover('abc\nd')

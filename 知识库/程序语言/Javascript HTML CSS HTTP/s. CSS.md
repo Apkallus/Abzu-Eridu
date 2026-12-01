@@ -150,6 +150,116 @@ url( <string> <url-modifier>* )
 
 ## 属性
 
+### opacity
+
+指定了一个元素的不透明度。换言之，`opacity` 属性指定了一个元素后面的背景的被覆盖程度。
+
+```css
+/* 完全不透明 */
+opacity: 1;
+
+/* 半透明 */
+opacity: 0.6;
+
+/* 完全透明 */
+opacity: 0;
+
+opacity: inherit;
+```
+
+### transition
+
+是 `transition-property`、`transition-duration`、`transition-timing-function` 和 `transition-delay` 的一个简写属性。
+
+过渡可以为一个元素在不同状态之间切换的时候定义不同的过渡效果。
+
+> 即，仅当状态不同时过渡。还需设置操作对应的不同状态
+
+```css
+/* Apply to 1 property */
+
+/* property name | duration | timing function | delay */
+transition: margin-right 4s ease-in-out 1s;
+
+/* Apply to 2 properties */
+transition:
+  margin-right 4s,
+  color 1s;
+
+/* Apply to all changed properties */
+transition: all 0.5s ease-out;
+
+/* Global values */
+transition: inherit;
+transition: initial;
+transition: unset;
+```
+
+### border-radius
+
+https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/border-radius
+
+设置元素的外边框圆角。
+
+即使元素没有边框，圆角也可以用到 `background` 上面，具体效果受 `background-clip` 影响。
+
+### white-space
+
+设置如何处理元素内的空白字符。
+
+### vertical-align
+
+指定行内（inline）、行内区块（inline-block）、表格单元格（table-cell）盒子的垂直对齐方式。
+
+### text-align
+
+设置块元素或者单元格框的行内内容的水平对齐。这意味着其效果和 `vertical-align` 类似，但是是水平方向的。
+
+
+```css
+/* 关键字值 */
+text-align: start;
+text-align: end;
+text-align: left;
+text-align: right;
+text-align: center;
+text-align: justify;
+text-align: justify-all;
+text-align: match-parent;
+
+/* 块对齐值（非标准语法） */
+text-align: -moz-center;
+text-align: -webkit-center;
+
+/* 全局值 */
+text-align: inherit;
+text-align: initial;
+text-align: revert;
+text-align: revert-layer;
+text-align: unset;
+```
+
+### font
+
+简写属性 `font` 可设置某元素字体的不同属性，或将元素的字体设置为系统字体。
+
+```css
+/* font-size font-family */
+font: 1.2em "Fira Sans", sans-serif;
+
+/* font-size/line height font-family */
+font: 1.2em/2 "Fira Sans", sans-serif;
+
+/* font-style font-weight font-size font-family */
+font: italic bold 1.2em "Fira Sans", sans-serif;
+
+/* font-stretch font-variant font-size font-family */
+font: ultra-condensed small-caps 1.2em "Fira Sans", sans-serif;
+
+/* 系统字体 */
+font: caption;
+```
+
 ### font-size
 
 设置字体大小。更改字体大小还会更新字体大小相关的 `<length>` 单位，例如 `em`、`ex` 等。
@@ -201,6 +311,10 @@ CSS 简写属性，用于一次性集中定义各种背景属性，包括 color,
 https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/background-color
 
 属性设置元素的背景色。
+
+### color
+
+设置元素的文本以及文本装饰的前景色颜色值，并设置 `currentcolor` 值。`currentcolor` 可以用作其他属性的间接值，且为其他颜色属性（如 `border-color`）的默认值。
 
 ### pointer-events
 

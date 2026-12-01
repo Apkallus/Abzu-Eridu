@@ -35,19 +35,27 @@
 
 /**  
  * @typedef {Object} ConfItem
- * @property {string} hostname - 模式应用目标站点，undefined 为所有
+ * @property {string} [hostname] - 模式应用目标站点，undefined 为所有
  * @property {SelectConf} conf - 站点配置
  */ 
 
 /** 配置项 */
 
-const MOUSE_MODE = "鼠标拾取";
+const MOUSE_SELECT_ONCE = "鼠标单次拾取";
+const MOUSE_SELECT_MULTI = "鼠标连续拾取";
 /** 
  * 保存常用网站的提取模式
  * @type { Object<string, ConfItem> }
  */
 const conf_dict = {
-    [MOUSE_MODE]: {
+    [MOUSE_SELECT_ONCE]: {
+        hostname: undefined,
+        conf: {
+            include_start: true,
+            include_end: true
+        }
+    },
+    [MOUSE_SELECT_MULTI]: {
         hostname: undefined,
         conf: {
             include_start: true,
@@ -221,16 +229,31 @@ function mouse_extract(conf){
  * - 按键控制
  */
 const conf = conf_dict[cur_conf].conf;
-if (cur_conf !== MOUSE_MODE) {
+if (cur_conf !== MOUSE_SELECT_ONCE && cur_conf != MOUSE_SELECT_MULTI) {
     pre_extract(conf);
     return;
 } 
 
-console.info('光标点击拾取范围的首尾元素');
 // 加载视觉层叠
 if (typeof overlay_main === 'function') {
     globalThis.__overlay_clean?.();
     globalThis.__overlay_clean = overlay_main();
+}
+
+/** @type {Array<string>} 连续拾取模式的结果字符串列表 */
+const res_string_list = [];
+
+/**
+ * 连续拾取模式收尾
+ * - 拼接最终字符串
+ * - 清理
+ * @param {Array<string>} res_string_list 
+ */
+
+function select_task_done(res_string_list) {
+    const final_string = res_string_list.join('\n');
+    write_clipboard(final_string);
+    final_clean();
 }
 
 /**
@@ -240,21 +263,37 @@ if (typeof overlay_main === 'function') {
 globalThis.__mouse_select_aborter?.abort();
 globalThis.__mouse_select_aborter = new AbortController();
 
+const key_conf = {
+    exit: 'escape',
+    clean_start_el: 'c',
+    select_done: 'f'
+};
+
+console.info(`光标点击拾取范围的首尾元素 按下 '${key_conf.exit}' 键退出`);
+
 addEventListener("keyup", 
     (event) => {
-        switch (event.key) {
-            /** Esc 键发送移除信号到监听器 */
-            case 'Escape':
-                clean_overlay_listener();
+
+        switch (event.key.toLowerCase()) {
+            /** 发送移除信号到监听器 */
+            case key_conf.exit:
+                final_clean();
                 event.preventDefault();
                 event.stopPropagation();
                 break;
             
-            /** c/C 键清空首元素 */
-            case 'c':
-            case 'C':
+            /** 清空首元素 */
+            case key_conf.clean_start_el:
                 console.info('清空首元素');
                 element_start = undefined;
+                event.preventDefault();
+                event.stopPropagation();
+                break;
+            
+            /** 完成连续拾取 */
+            case key_conf.select_done:
+                console.info('完成连续拾取');
+                select_task_done(res_string_list);
                 event.preventDefault();
                 event.stopPropagation();
                 break;
@@ -267,6 +306,7 @@ addEventListener("keyup",
     }
 );
 
+
 /**
  * 点击选择元素
  * 1. 注册点击事件
@@ -276,6 +316,7 @@ addEventListener("keyup",
  * 4. 选取拾取范围的首尾元素
  *  - 选取伪元素后立即提取，并清空
  */
+
 document.addEventListener('click', 
     (event) => {
         event.preventDefault();
@@ -292,18 +333,38 @@ document.addEventListener('click',
             '\n>>> event.composedPath\t', test_target_three
         );
 
+        /** 拾取首元素 */
         if (element_start === undefined) {
             element_start = target_e;
-            console.log('temp start', element_start);
+            console.info(`首元素已拾取 ${element_start.tagName}`)
+
+        /** 拾取尾元素 */
         } else if (element_end === undefined) {
             element_end = target_e;
             console.log('temp end', element_end);
-            const res_string = mouse_extract(conf);
 
-            write_clipboard(res_string);
+            const cur_string = mouse_extract(conf);
+            res_string_list.push(cur_string);
 
-            clean_overlay_listener();
-            return;
+            /** 
+             * 单次拾取模式：
+             * 写入粘贴板并清除
+             */
+            if (cur_conf === MOUSE_SELECT_ONCE) {
+            
+                select_task_done(res_string_list);
+                return;
+            
+            /** 
+             * 连续拾取模式，直到按键终止：
+             * 清空首尾元素，等待下一组拾取
+             */
+            } else if (cur_conf === MOUSE_SELECT_MULTI) {
+
+                console.info(`尾元素已拾取 ${element_end.tagName}\n进行下一组拾取，或按下 '${key_conf.select_done}' 完成`);
+                
+                [element_start, element_end] = [undefined, undefined];
+            }
         }
     },
     { 
@@ -312,7 +373,7 @@ document.addEventListener('click',
     }
 );
 
-function clean_overlay_listener() {
+function final_clean() {
     console.log('移除视觉重叠元素及各种监听器');
     globalThis.__mouse_select_aborter?.abort();
     globalThis.__overlay_clean?.();
@@ -348,5 +409,6 @@ if (typeof GM_registerMenuCommand === 'function') {
     }
 
 } else {
-    main(MOUSE_MODE);
+    main(MOUSE_SELECT_ONCE);
 }
+
