@@ -69,6 +69,12 @@ int unlinkat(int dirfd, const char *path, int flags);
 [[noreturn]] long syscall(SYS_exit, int status);
 ```
 
+```asm
+mov rdi, 0
+mov rax, 60
+syscall
+```
+
 ### 描述
 
 `exit()` 终止调用线程。

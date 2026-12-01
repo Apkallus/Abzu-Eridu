@@ -78,6 +78,3 @@ function hook_console_popover(){
         do_popover(...args);
     });
 }
-
-
-do_popover('abc\nd')

@@ -31,6 +31,7 @@
 - 右键重命名符号确保仅限对应变量
 - 右键“格式化文档”，快速格式化。如 JSON、HTML
 - 取色器点击上方边框切换类型（`rgba()`、`#`）
+- md 预览与预览模式编辑，使用 vscode 右上角自带预览或编辑
 
 ### 查找与替换，搜索
 
@@ -62,35 +63,44 @@ https://code.visualstudio.com/docs/editing/codebasics#_find-and-replace
 
 ### 扩展
 
-VSCode扩展
-- 若添加语言扩展，根据其 `功能-编程语言` 的支持或许使 md 的对应代码块自动应用高亮
-- VSCode界面的中文支持：
-    Chinese (Simplified) (简体中文) Language Pack for Visual Studio Code
+若添加语言扩展，根据其 `功能-编程语言` 的支持或许使 md 的对应代码块自动应用高亮
+- md 预览，VSCode 已整合扩展。直接使用内置预览
+- NASM Code Lens - maziac
+- Rainbow CSV
+
+VSCode界面的中文支持：
+- Chinese (Simplified) (简体中文) Language Pack for Visual Studio Code
+
+远程桌面
 - Remote Development 远程桌面，用于 WSL
-- md 预览与预览模式编辑，使用 vscode 右上角自带预览或编辑
-- md 表格：
-    Markdown Table - Takumi Ishii
+
+md 表格：
+- Markdown Table - Takumi Ishii
     - 从 csv 格式转换为表格： 
         在设置中 `markdowntable.showMenu.csvToTable` 开启此功能
         选中逗号分隔的 csv 格式内容后右键转换为表格
     - 添加新表格行：
         在列表末尾按 `Tab` 键
-- 文件模板：
-    File Template - rhangai
+
+文件模板：
+- File Template - rhangai
     1. 创建 ./vscode/templates 文件夹
     2. 将模板文件放入此文件夹中
     3. 在资源管理器栏的新建文件的预期路径，右键 - Create from template
     4. 在顶部弹窗中点击选择模板文件，之后输入新文件名并按下回车
-- 编码：
-    - URL Encode
-        在文件名中包含空格时，需编码为 URL 格式。
-        安装后右键菜单新增 URL 编码解码功能。
-- 测试服务器：
-    - Live Server - Ritwick Dey
-        本地开启服务器，可模拟 CSRF
-        - 设置中开启 `CORS`
-            `"liveServer.settings.cors": true,`
-- `Rainbow CSV` CSV 高亮与格式转换
+
+编码：
+- URL Encode
+    在文件名中包含空格时，需编码为 URL 格式。
+    安装后右键菜单新增 URL 编码解码功能。
+
+测试服务器：
+- Live Server - Ritwick Dey
+    本地开启服务器，可模拟 CSRF
+    - 设置中开启 `CORS`
+        `"liveServer.settings.cors": true,`
+
+
 
 
 ### SSH 设置
