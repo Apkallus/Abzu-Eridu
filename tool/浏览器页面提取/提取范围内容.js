@@ -20,72 +20,79 @@
 // @require https://raw.githubusercontent.com/Apkallus/Abzu-Eridu/refs/heads/main/tool/%E6%B5%8F%E8%A7%88%E5%99%A8%E9%A1%B5%E9%9D%A2%E6%8F%90%E5%8F%96/js_overlay.js
 // ==/UserScript==
 
+/**  
+ * 分别选中起始与结束元素
+ * - 浏览器右键复制 CSS 选择器
+ * - 鼠标拾取模式
+ * 
+ * 类属性注解的自定义类型
+ * @typedef {Object} SelectConf
+ * @property {string} selector_start - 起始选择器字符串
+ * @property {string} selector_end - 结尾选择器字符串
+ * @property {boolean} include_start - 边界是否包含开头
+ * @property {boolean} include_end - 边界是否包含结尾
+ */ 
+
+/**  
+ * @typedef {Object} ConfItem
+ * @property {string} hostname - 模式应用目标站点，undefined 为所有
+ * @property {SelectConf} conf - 站点配置
+ */ 
 
 /** 配置项 */
 
-const MOUSE_MODE = "mouse_select";
+const MOUSE_MODE = "鼠标拾取";
 /** 
  * 保存常用网站的提取模式
- * @type { Object.<string, select_conf> }
+ * @type { Object<string, ConfItem> }
  */
 const conf_dict = {
-    // 鼠标拾取模式
-    [MOUSE_MODE] : {
-        selector_start: undefined, 
-        selector_end: undefined,
-        include_start: true,
-        include_end: true
+    [MOUSE_MODE]: {
+        hostname: undefined,
+        conf: {
+            include_start: true,
+            include_end: true
+        }
     },
-
     // man7 手册：从 name 到脚注分割线
-    // https://www.man7.org/linux/man-pages/man1/ls.1.html
     "man7": {
-        selector_start: '#NAME', 
-        selector_end: '.footline',
-        include_start: true,
-        include_end: true
+        hostname: "man7.org",
+        conf: {
+            selector_start: '#NAME', 
+            selector_end: '.footline',
+            include_start: true,
+            include_end: true
+        }
     },
 
     // intel asm 指令：仅描述
-    // https://intel.github.io/SDM/instruction/SYSCALL.html
     "intel_sdm_ins": {
-        selector_start: 'h2:nth-of-type(1)', 
-        selector_end: 'h2:nth-of-type(2)',
-        include_start: true,
-        include_end: false
+        hostname: "intel.github.io",
+        conf: {
+            selector_start: 'h2:nth-of-type(1)', 
+            selector_end: 'h2:nth-of-type(2)',
+            include_start: true,
+            include_end: false
+        }
     },
     
 };
 
-/** 预配置模式的配置 */
-let cur_conf = MOUSE_MODE;
-
 /**
  * 使用 css 元素选择器，元素之间提取数据
  */
-const main = (() => {
+function main(cur_conf){
 
 console.log("进入函数");
 
 let element_start;
 let element_end;
 
-/**  
- * 分别选中起始与结束元素，浏览器右键复制 CSS 选择器
- * 
- * 类属性注解的自定义类型
- * @typedef {Object} select_conf
- * @property {string} selector_start - 起始选择器字符串
- * @property {string} selector_end - 结尾选择器字符串
- * @property {boolean} include_start - 边界是否包含开头
- * @property {boolean} include_end - 边界是否包含结尾
- */  
-
 /**
  * 
  * @param {Node} element_start 
  * @param {Node} element_end 
- * @param {select_conf} conf 
+ * @param {SelectConf} conf 
  * @returns {string}
  */
 function extract_between_element(element_start, element_end, conf) {
@@ -127,7 +134,7 @@ function write_clipboard(res_string) {
  * 检查 - 提取 - 检查，失败返回 undefined
  * @param {Element} element_start 
  * @param {Element} element_end 
- * @param {select_conf} conf 
+ * @param {SelectConf} conf 
  * @returns 
  */
 function check_and_extract(element_start, element_end, conf) {
@@ -163,7 +170,7 @@ function check_and_extract(element_start, element_end, conf) {
  * @param {string} cur_conf
  */
 function pre_extract(cur_conf){
-    const conf = conf_dict[cur_conf];
+    const conf = conf_dict[cur_conf].conf;
 
     /** 预配置模式，使用选择器匹配开头与结尾元素 */
     element_start = document.querySelector(conf.selector_start);
@@ -224,7 +231,11 @@ if (cur_conf !== MOUSE_MODE) {
     return;
 } else {
     console.info('光标点击拾取范围的首尾元素');
-    globalThis.overlay_clean = overlay_main();
+    // 加载视觉层叠
+    if (typeof overlay_main === 'function') {
+        globalThis.overlay_clean?.();
+        globalThis.overlay_clean = overlay_main();
+    }
 }
 
 
@@ -313,11 +324,13 @@ document.addEventListener('click',
 function clean_overlay_listener() {
     console.log('移除视觉重叠元素及各种监听器');
     globalThis.mouse_select_aborter?.abort();
-    globalThis.overlay_clean();
+    globalThis.overlay_clean?.();
 }
 
 
-});
+};
+
+
 
 /** 入口：篡改猴或控制台 */
 if (typeof GM_registerMenuCommand === 'function') {
@@ -331,19 +344,18 @@ if (typeof GM_registerMenuCommand === 'function') {
      * 配置项注册为菜单
      * 设置回调函数，差异仅在于配置不同
      */
-    for (const conf_menu of Object.keys(conf_dict)) {
-        console.log(conf_menu);
-        // 根据配置项以 `_` 分割的第一段字符串，粗略判断是否添加到菜单
-        if (conf_menu !== MOUSE_MODE 
-            && !location.hostname.includes(conf_menu.split('_', 1)[0])) 
+    // 配置项注册为菜单
+    for (const [menu_name, menu_conf] of Object.entries(conf_dict)) {
+        // 根据当前 hostname 是否包含配置项，判断是否设置到菜单。总是应用undefined 
+        if (menu_conf.hostname !== undefined
+            && !location.hostname.includes(menu_conf.hostname)) 
             continue;
 
-        GM_registerMenuCommand(conf_menu, () => {
-            cur_conf = conf_menu;
-            main();
+        GM_registerMenuCommand(menu_name, () => {
+            main(menu_name);
         });
     }
 
 } else {
-    main();
+    main(MOUSE_MODE);
 }

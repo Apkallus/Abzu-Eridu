@@ -1245,6 +1245,65 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/Window
 - `Window.navigator` 只读属性
   返回一个 `Navigator` 对象的引用，可以用于请求运行当前代码的应用程序的相关信息。
 
+### Window：setTimeout() 方法
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/Window/setTimeout
+
+设置一个定时器，一旦定时器到期，就会执行一个函数或指定的代码片段。
+
+```js
+setTimeout(code)
+setTimeout(code, delay)
+
+setTimeout(functionRef)
+setTimeout(functionRef, delay)
+setTimeout(functionRef, delay, param1)
+setTimeout(functionRef, delay, param1, param2)
+setTimeout(functionRef, delay, param1, param2, /* …, */ paramN)
+```
+
+### Window：clearTimeout() 方法
+
+取消先前通过调用 `Window.setTimeout()` 建立的超时任务。
+
+```js
+clearTimeout(timeoutID)
+```
+
+参数
+- `timeoutID`  
+    将要取消定时器的标识符。该 ID 由相应的 `setTimeout()` 调用返回。
+
+### Window：setInterval() 方法
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/Window/setInterval
+
+重复调用一个函数或执行一个代码片段，在每次调用之间具有固定的时间间隔。
+
+```js
+setInterval(code)
+setInterval(code, delay)
+
+setInterval(func)
+setInterval(func, delay)
+setInterval(func, delay, arg1)
+setInterval(func, delay, arg1, arg2)
+setInterval(func, delay, arg1, arg2, /* …, */ argN)
+```
+
+### Window：clearInterval() 方法
+
+取消先前通过调用 `setInterval()` 设置的重复定时任务。如果提供的参数未指定先前建立的操作，则此方法不执行任何动作。
+
+```js
+clearInterval(intervalID)
+```
+
+参数
+- `intervalID`  
+    将要取消的重复操作的标识符。这个 ID 是由对应的 `setInterval()` 调用返回的。
+
+
 ### Window：requestAnimationFrame() 方法
 
 告诉浏览器你希望执行一个动画。它要求浏览器在下一次重绘之前，调用用户提供的回调函数。

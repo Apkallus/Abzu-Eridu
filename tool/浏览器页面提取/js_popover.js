@@ -1,11 +1,12 @@
 /**
  * 短暂显示文本
  * 使用 popover 属性
- * @param {string} str 
  */
 
 let shadow_container_popover = undefined;
 let popover_el = undefined;
+const POPOVER_MS = 1000;
+
 function set_popover() {
     
     /** 
@@ -27,20 +28,27 @@ function set_popover() {
     }
 } 
 
+
+let last_timeout_id;
+/**
+ * 展示弹出，并设置定时隐藏
+ * - 清除之前可能残留的定时隐藏回调函数
+ */
 function do_popover(...args) {
     const str = args.map(String).join(' ');
     set_popover();
-    
     popover_el.innerText = str;
+
+    clearTimeout(last_timeout_id);
     popover_el.showPopover();
-    setTimeout(() => popover_el.hidePopover(), 1000);
+    last_timeout_id = setTimeout(() => popover_el.hidePopover(), POPOVER_MS);
 }
 
 
 /**
  * 使用篡改猴时通常不打开控制台，于是使用 popover 确认进度
+ * - 使用全局 flag 确保被多个脚本加载时仅执行一次
  */
-
 function hook_console_popover(){
     if (typeof globalThis.hook_flag !== 'undefined') return;
     globalThis.hook_flag = true;

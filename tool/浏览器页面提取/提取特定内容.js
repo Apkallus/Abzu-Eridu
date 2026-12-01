@@ -27,7 +27,7 @@
  * 类属性注解的自定义类型
  * @typedef {Object} Query
  * @property {string} element - 元素 css 选择器
- * @property {string} grep_mod - 提取类型
+ * @property {'outerHTML' | 'innerText'} grep_prop - 提取属性类型
  * @property {string[] | undefined} [exclude_list] - 排除元素 css 选择器列表
  */    
 
@@ -37,44 +37,52 @@
  * @property {Query[]} query_list
  */ 
 
+/**  
+ * @typedef {Object} ConfItem
+ * @property {string} hostname
+ * @property {Content} conf
+ */ 
+
 /** 
  * 配置项
  * 名称第一段应与 URL hostname 相关，并使用小写
- * @type {Object<string, Content[]>}
+ * @type {Object<string, ConfItem[]>}
  */
 const conf_dict = {
-    // https://pwn.college
     // 文档：选择模块标题与描述，挑战标题与描述
-    "pwn_college_mod_content": [
-        {
-            base_element: undefined,
-            query_list: [
-                {
-                    element: 'h1', 
-                    grep_mod: "outerHTML"
-                },
-                {
-                    element: 'div.container:nth-child(2) > div:nth-child(1)',
-                    grep_mod: "outerHTML",
-                    exclude_list: [".github-edit-link"]
-                }
-            ]
-        },
-        {
-            base_element: ".accordion-item",
-            query_list: [
-                {
-                    element: 'h4',
-                    grep_mod: "outerHTML"
-                },
-                {
-                    element: '.embed-responsive',
-                    grep_mod: "outerHTML",
-                    exclude_list: [".github-edit-link"]
-                }
-            ]
-        },
-    ],
+    "pwn_college_mod_content": {
+        hostname: "pwn.college",
+        conf: [
+            {
+                base_element: undefined,
+                query_list: [
+                    {
+                        element: 'h1', 
+                        grep_prop: "outerHTML"
+                    },
+                    {
+                        element: 'div.container:nth-child(2) > div:nth-child(1)',
+                        grep_prop: "outerHTML",
+                        exclude_list: [".github-edit-link"]
+                    }
+                ]
+            },
+            {
+                base_element: ".accordion-item",
+                query_list: [
+                    {
+                        element: 'h4',
+                        grep_prop: "outerHTML"
+                    },
+                    {
+                        element: '.embed-responsive',
+                        grep_prop: "outerHTML",
+                        exclude_list: [".github-edit-link"]
+                    }
+                ]
+            },
+        ],
+    },
     // 目录：选择道场内的模块名
     /* 翻译提示语
 
@@ -82,19 +90,21 @@ const conf_dict = {
     - 此处的 `{}` 仅为占位符边界示意，不包含在输出中
     - 数字序号从1开始
     */
-    "pwn_college_dojo_mod" : [
-        {
-            base_element: undefined,
-            query_list: [
-                {
-                    element: "h4.card-title", 
-                    grep_mod: "innerText"
-                }
-            ]
-        },
-    ],
-
-    /*  https://p.ost2.fyi/courses
+    "pwn_college_dojo_mod" : {
+        hostname: "pwn.college",
+        conf: [
+            {
+                base_element: undefined,
+                query_list: [
+                    {
+                        element: "h4.card-title", 
+                        grep_prop: "innerText"
+                    }
+                ]
+            },
+        ],
+    },
+    /* 
     仅测试，可删除
 
     <h2 class="course-name">
@@ -103,34 +113,34 @@ const conf_dict = {
         <span class="course-organization">OpenSecurityTraining2</span>
     </h2>
     */
-    "ost2_course_title" : [
-        {
-            // 选择所有包含课程的标签
-            base_element: "h2.course-name",
-            // 提取课程名称标签内文本
-            query_list: [
-                {
-                    element: '.course-title', 
-                    grep_mod: "innerText"
-                }
-            ]
-        },
-    ]
+    "ost2_course_title" : {
+        hostname: "p.ost2.fyi",
+        conf: [
+            {
+                // 选择所有包含课程的标签
+                base_element: "h2.course-name",
+                // 提取课程名称标签内文本
+                query_list: [
+                    {
+                        element: '.course-title', 
+                        grep_prop: "innerText"
+                    }
+                ]
+            },
+        ]
+    },
 }
 
-let cur_conf = "pwn_college_mod_content";
+function main(cur_conf) {
 
-const main = (() => {
+const conf = conf_dict[cur_conf].conf;
 
-const conf = conf_dict[cur_conf];
-
-// --------
 /** 
+ * 若存在移除项，在克隆元素中移除。若不存在则传递原始元素
  * @param {Node} element
  * @param {Query} query 
  */
-function clone_exclude_grep(element, query) {  
-    // 若存在移除项，在克隆元素中移除。若不存在则传递原始元素
+function grep_with_exclusions(element, query) {  
     let target = element;
     if (query.exclude_list != undefined) {
         // 创建克隆元素
@@ -141,9 +151,9 @@ function clone_exclude_grep(element, query) {
         target.querySelectorAll(selectors).forEach(el => el.remove());
     } 
     // 提取内容
-    const grep_data = target[query.grep_mod];
+    const grep_data = target[query.grep_prop];
     if (grep_data == undefined) {
-        throw new Error("grep_data undefined", query.grep_mod);
+        throw new Error(`grep_data undefined ${query.grep_prop}`);
     }
     return grep_data;
 }
@@ -154,7 +164,6 @@ function do_task(content_list) {
     for (const content of content_list) {
 
         // 选择基准元素列表：文档或自定义元素。格式统一为列表
-        /** @type {Element[] | Document[]} */
         const base_elements = content.base_element != undefined
             ? document.querySelectorAll(content.base_element)
             : [window.document];
@@ -168,7 +177,6 @@ function do_task(content_list) {
                 console.log('query: ', query);
 
                 // 选取元素列表
-                /** @type {NodeList} */
                 const elements = base_element.querySelectorAll(query.element);
                 console.log('elements: ', elements);
                 
@@ -176,7 +184,7 @@ function do_task(content_list) {
                     console.log('element: ', element);
                     
                     // 对元素创建克隆。在克隆中移除排除项，返回剩余克隆内容
-                    const grep_data = clone_exclude_grep(element, query);
+                    const grep_data = grep_with_exclusions(element, query);
                     console.log('grep_data: ', grep_data);
                     res_list.push(grep_data);
                 }
@@ -207,7 +215,7 @@ function task_main(content_list) {
 
 task_main(conf);
 
-});
+};
 
 /** 入口：篡改猴或控制台 */
 if (typeof GM_registerMenuCommand === 'function') {
@@ -218,15 +226,15 @@ if (typeof GM_registerMenuCommand === 'function') {
     }
 
     // 配置项注册为菜单
-    for (const conf_menu of Object.keys(conf_dict)) {
-        // 根据配置项以 `_` 分割的第一段字符串，粗略判断是否添加到菜单
-        if (!location.hostname.includes(conf_menu.split('_', 1)[0])) break;
+    for (const [menu_name, menu_conf] of Object.entries(conf_dict)) {
+        // 根据当前 hostname 是否包含配置项，判断是否设置到菜单
+        if (!location.hostname.includes(menu_conf.hostname)) 
+            continue;
 
-        GM_registerMenuCommand(conf_menu, () => {
-            cur_conf = conf_menu;
-            main();
+        GM_registerMenuCommand(menu_name, () => {
+            main(menu_name);
         });
     }
 } else {
-    main();
+    main('待设置');
 }
