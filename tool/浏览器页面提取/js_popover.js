@@ -33,7 +33,7 @@ function set_popover() {
             // 无默认边框
             border: 'none',  
             // 无边框时的背景圆角
-            'border-radius': '10%', 
+            'border-radius': '5%', 
             // 背景与文字
             'background-color': 'rgba(55, 55, 55, 0.95)',
             color: 'rgb(255, 255, 255)',
