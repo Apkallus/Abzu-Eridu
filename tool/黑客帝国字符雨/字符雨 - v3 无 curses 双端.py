@@ -196,13 +196,13 @@ CHAR_STR_LIST = [
 ]
 # 构建 bytes 列表，与随机迭代器
 CHAR_LIST = build_char_list(*CHAR_STR_LIST)
-CHAR_LIST_IT = random_choice_chunk(CHAR_LIST, k=256)
+CHAR_LIST_IT = random_choice_chunk(CHAR_LIST, k=512)
 
 # 作为体的字符集，空格不应位于头部
 SPACE = "\u3000".encode() # 全角空格
 SPACE_H = "\u0020".encode() # 半角空格
 FULL_CHAR_LIST = CHAR_LIST + [(SPACE, CHAR_W)]
-FULL_CHAR_LIST_IT = random_choice_chunk(FULL_CHAR_LIST, k=256)
+FULL_CHAR_LIST_IT = random_choice_chunk(FULL_CHAR_LIST, k=512)
 
 # 调试时的固定 random 种子
 # _seed('caffee')
@@ -212,12 +212,12 @@ DELTA_TIME_S = timedelta(milliseconds=32).total_seconds()
 # 设置跳帧值（每 N 帧更新一次），越小更新越频繁（快）
 # 此处使用跳帧值的反比设置最大颜色显示次数，更快的头拥有更长的轨迹
 FRAME_SKIPPING_RANGE = range(1, 4) 
-FRAME_SKIPPING_IT = random_choice_chunk(FRAME_SKIPPING_RANGE, k=128)
+FRAME_SKIPPING_IT = random_choice_chunk(FRAME_SKIPPING_RANGE, k=256)
 FRAME_COUNTER_INIT = 1 # 初始帧数
 HIGHLIGHT_SHOW_LIMIT = 1 # 高亮颜色的最大显示次数
 MUT_CHAR = 0.1 # 字符突变几率，转为其他字符
 MAX_HEAD = 2 # 每列最大头部数量
-LAUNCH_RAT = 0.008 # 每列发动几率
+LAUNCH_RAT = 0.01 # 每列发动几率
 
 INVIS_NUM = 3 # 不可见颜色数量，位于尾部，仅被头部照亮。同样基于速度缩放
 GLOW_RING_COUNT = 3 # 衰减半径，头部照亮范围
@@ -557,7 +557,7 @@ def init_colors():
     设置颜色对：创建一批绿色渐变前景色，背景色为默认，从亮到暗。  
     vscode 的默认调色下 g=0 时几乎为灰色，选取 5-1。但 windows 终端仍可显示为暗绿色
     rgb(4,5,4) 几乎为白色，选取 (3,5,3) 白绿色头部  
-    添加 (1,5,1) 作为次高光，余烬最大等级可为次高光
+    添加 (1,5,1) 作为次高光，被照亮的最大亮度为次高光
     """
     style_bold_code = CONSOLE_CODE.bold_code
     style_normal_code = CONSOLE_CODE.normal_code
@@ -597,7 +597,10 @@ def init_colors():
 
 
 def apply_glow(near_headers: list[tuple], linear_bright_list: list, y, cur_render_color_idx):
-    # 遍历附近头部
+    """
+    尝试应用 glow
+    - 遍历附近头部，若 glow 更亮则应用
+    """
     for header_y, e_delta_col in near_headers:
 
         # 对于本列，元素仅被下方头部照亮。
@@ -630,7 +633,7 @@ def do_render(color_conf: color_obj, render_buff: list[list], col: col_obj,
     """
     渲染字符
     - 若字符作为头部，设置粗体
-    - 若字符作为余烬被头部照亮，当前亮度为自身亮度 ~ 辐射亮度的最亮值
+    - 若字符被头部照亮，当前亮度为自身亮度 ~ 辐射亮度的最亮值
     - 若字符未被照亮，仅设置当前状态
         - 若字符作为末尾隐藏颜色序列，则隐藏
     
@@ -658,7 +661,7 @@ def do_render(color_conf: color_obj, render_buff: list[list], col: col_obj,
         cur_render_color_idx = e.color_index
         y, x = e.pos
 
-        # 若列周围存在高亮头部，且字符作为非高亮索引的余烬
+        # 若列周围存在高亮头部，且字符为普通亮度
         if near_headers and cur_render_color_idx > highlight_idx:
 
             cur_render_color_idx = apply_glow(near_headers, linear_bright_list, y, cur_render_color_idx)
@@ -689,7 +692,7 @@ def do_render(color_conf: color_obj, render_buff: list[list], col: col_obj,
             elif cur_render_color_idx <= highlight_idx:
                 attr = style_bold_code
 
-            # 此处汇集增量无法跳过隐藏、高亮、余烬
+            # 此处汇集增量无法跳过隐藏、高亮、普通亮度
             
             # 保存元素最终渲染的字符、颜色，到增量陈旧状态字段
             e.last_render_char, e.last_render_color_idx, e.last_render_attr = cur_render_char, cur_render_color_idx, attr
@@ -720,7 +723,7 @@ def do_render(color_conf: color_obj, render_buff: list[list], col: col_obj,
             # 保存元素最终渲染的字符、颜色，到陈旧状态字段
             e.last_render_char, e.last_render_color_idx, e.last_render_attr = cur_render_char, cur_render_color_idx, attr
             
-            # 此处汇集被渲染的高亮、余烬
+            # 此处汇集被渲染的高亮、普通亮度
             render_buff[y].append((x, cur_render_char, e.char_len, cur_render_color_idx, attr))       
 
 def render_rm_patch(render_buff, col: col_obj, header_list: Sequence[Iterable[Pos]]): 
@@ -889,13 +892,13 @@ def update_header(col: col_obj, t_lines):
     header_dict = col.header_dict
 
     for key, pos in list(header_dict.items()):
-        nexrow_y = pos.y + 1
+        next_y = pos.y + 1
 
         # 若头未到达底部，则继续下落
-        if nexrow_y < t_lines:
-            new_pos = Pos(y=nexrow_y, x=pos.x)
+        if next_y < t_lines:
+            new_pos = Pos(y=next_y, x=pos.x)
             build_header(new_pos, col, key)
-            
+
         # 否则移除
         else:
             del header_dict[key]
@@ -983,7 +986,7 @@ def sign_signal():
 def update_near_header_list(col_list: list[col_obj], header_list: Sequence[Iterable[Pos]], 
                             near_header_list: list[list[tuple]]):
     """
-    每列构建临近头部列表，替代原版的一个大集合
+    构建每列的临近头部列表，替代原版的一个大集合
     - 收集：逐列 +-3 扫描
     - 分发：头写入 +-3 列
     """

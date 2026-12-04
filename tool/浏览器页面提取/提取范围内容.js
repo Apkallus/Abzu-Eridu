@@ -332,8 +332,9 @@ function launch_overlay() {
 
 /**
  * 按键配置
+ * 暂停键
+ * - 章节切换时，暂停后点击导航立即跳转到边界，恢复后拾取即得到章节范围
  */
-
 const key_conf = {
     exit: 'escape',
     remove_start_el: 'r',

@@ -255,7 +255,18 @@ https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/border-rad
 
 ### white-space
 
+https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/white-space
+
 设置如何处理元素内的空白字符。
+- 空白字符是否合并，以及如何合并。
+- 是否换行，以及如何换行。
+
+值
+- `normal` 默认  
+    连续的空白符会被合并。源码中的换行符会被当作空白符来处理。并根据填充行框盒子的需要来换行。
+
+- `pre-wrap`  
+    连续的空白符会被保留。在遇到换行符或 `<br>` 元素时，或者根据填充行框盒子的需要换行。
 
 ### vertical-align
 

@@ -1604,7 +1604,7 @@ showPopover(options)
 
 > [!note] `innerText` 很容易与 `Node.textContent` 混淆，但这两个属性间实际上有很重要的区别。大体来说，`innerText` 知道文本的渲染外观，而 `textContent` 不知道。
 
-> 即，`innerText` 可被用来渲染的 css 修改。例如 `text-transform` 修改文本大小写
+> 即，`innerText` 可被用来渲染的 css 修改。例如 `text-transform` 修改文本大小在此可感知差异，或换行符 `\n` 应用到文本（而 `textContent` 默认使用 CSS 属性 `white-space` 的扁平化，需额外设置属性值为 `pre-wrap`）
 
 输出
 - 一个字符串，代表元素的渲染文本内容。
