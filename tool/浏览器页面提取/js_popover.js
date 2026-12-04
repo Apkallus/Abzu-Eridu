@@ -41,7 +41,9 @@ function set_popover() {
 } 
 
 
-
+/**
+ * 字符串显示时间配置
+ */
 class timeout_obj {
     // 最小显示时长及字符串长度
     time_min = 1000;
@@ -85,7 +87,7 @@ function do_popover(popover_el, ...args) {
     const str = args.map(String).join(' ');
     const timeout = timeout_conf.get_timeout(str.length);
 
-    popover_el.textContent = str;
+    popover_el.innerText = str;
 
     // 若 popover 元素未处于显示状态，则显示
     if (!popover_el.matches(':popover-open')){
