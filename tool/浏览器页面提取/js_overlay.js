@@ -260,6 +260,7 @@ function update_overlay(top_el, overlay_svg, svg_conf) {
  * - 核心：鼠标移动时更新视觉叠加容器，并应用帧节流
  * - 滚动时隐藏，停止滚动时恢复
  * - 解除器设置到全局，避免库被多次加载时异常
+ * @returns {AbortController}
  */
 function set_overlay_listener(overlay_svg, svg_conf) {
 
@@ -314,17 +315,22 @@ function set_overlay_listener(overlay_svg, svg_conf) {
 
 function overlay_main() {
     const [shadow_container_overlay, overlay_svg, svg_conf] = set_overlay();
-    const aborter = set_overlay_listener(overlay_svg, svg_conf);
+    let aborter = set_overlay_listener(overlay_svg, svg_conf);
+
     const overlay_control = {
         // 返回清理器：信号移除与变量移除函数
-        overlay_clean: () => {
+        clean: () => {
             aborter.abort();
             shadow_container_overlay.remove();
         },
         // 返回暂停器：信号移除与隐藏
-        overlay_pause: () => {
+        pause: () => {
             aborter.abort();
             overlay_svg.style.visibility = 'hidden';
+        },
+        // 返回恢复器：信号注册
+        recover: () => {
+            aborter = set_overlay_listener(overlay_svg, svg_conf);
         }
     }
 

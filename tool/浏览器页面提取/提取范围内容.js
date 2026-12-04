@@ -330,7 +330,7 @@ function set_overlay_listener() {
     // 加载视觉层叠
     if (typeof overlay_main === 'function') {
         globalThis.__overlay_clean?.();
-        globalThis.__overlay_clean = overlay_main();
+        globalThis.__overlay_control = overlay_main();
     }
 }
 
