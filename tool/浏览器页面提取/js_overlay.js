@@ -315,10 +315,18 @@ function set_overlay_listener(overlay_svg, svg_conf) {
 function overlay_main() {
     const [shadow_container_overlay, overlay_svg, svg_conf] = set_overlay();
     const aborter = set_overlay_listener(overlay_svg, svg_conf);
-    // 返回信号移除与变量移除函数
-    const clean_up = () => {
-        shadow_container_overlay.remove();
-        aborter.abort();
+    const overlay_control = {
+        // 返回清理器：信号移除与变量移除函数
+        overlay_clean: () => {
+            aborter.abort();
+            shadow_container_overlay.remove();
+        },
+        // 返回暂停器：信号移除与隐藏
+        overlay_pause: () => {
+            aborter.abort();
+            overlay_svg.style.visibility = 'hidden';
+        }
     }
-    return clean_up;
+
+    return overlay_control;
 }

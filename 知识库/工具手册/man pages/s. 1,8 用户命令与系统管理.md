@@ -878,7 +878,7 @@ strace --tips[=format]
 # 输出摘要
 strace -c testa.py
 
-# 跟踪 write，输出摘要
+# 追踪 write，输出摘要
 strace -e write -c testa.py
 ```
 
@@ -897,8 +897,20 @@ strace -e write -c testa.py
 
     注意，某些 shell 即使在带引号的参数中也会使用感叹号进行历史扩展。在这种情况下，必须用反斜杠转义感叹号。
 
+##### 过滤
 
-#### 统计
+- 
+    ```
+    -e trace=syscall_set
+    -e t=syscall_set
+    --trace=syscall_set
+    ```
+    仅跟踪指定的系统调用集合。`syscall_set` 定义为 `[!]value[,value]`，`value` 可以是以下之一：
+
+    - `syscall`  
+        跟踪由名称指定的特定系统调用（参见 `syscalls(2)`，但也请参阅“注意”）。
+
+##### 统计
 
 - 
     ```
@@ -906,6 +918,14 @@ strace -e write -c testa.py
     --summary-only
     ```
     统计每个系统调用的时间、调用次数和错误数，并在程序退出时报告摘要，同时抑制常规输出。这会显示系统时间（在内核中花费的 CPU 时间），它与墙上时钟时间无关。如果 `-c` 与 `-f` 一起使用，则只保留所有被跟踪进程的聚合总计。
+    > 用于性能分析
+
+##### 篡改
+
+- `--inject=syscall_set[:error=errno|:retval=value][:signal=sig][:syscall=syscall][:delay_enter=delay][:delay_exit=delay][:poke_enter=@argN=DATAN,@argM=DATAM...][:poke_exit=@argN=DATAN,@argM=DATAM...][:when=expr]`  
+    对指定的系统调用集合执行系统调用篡改。
+
+    如果指定 `delay_enter=delay` 或 `delay_exit=delay` 选项，则执行延迟注入：被跟踪进程分别在进入或退出系统调用时被延迟 `delay` 指定的时间段。`delay` 规格的格式在“时间规格格式说明”一节中描述。
 
 ### watch - 定期执行程序，全屏显示输出
 
@@ -3905,6 +3925,11 @@ objdump [OPTIONS] objfile...
 
 `objfile`... 是要检查的目标文件。指定归档文件时，`objdump` 显示每个成员目标文件的信息。
 
+```sh
+# 反汇编，使用 intel 风格语法
+objdump -d -M intel 目标文件
+```
+
 指令：
 - `-d, --disassemble[=symbol]`  
     显示输入文件中机器指令的汇编助记符。此选项仅反汇编预期包含指令的节。如果给出了可选的 `symbol` 参数（可能多次给出），则从（所有）`symbol` 开始显示汇编助记符。如果 `symbol` 是函数名，则反汇编将在函数末尾停止；否则将在遇到下一个符号时停止。如果没有任何 `symbol` 匹配，则不会显示任何内容。
@@ -3923,6 +3948,37 @@ objdump [OPTIONS] objfile...
     
     注意：`objdump` 不支持显示 RELR 类型重定位。这些可以由 `readelf` 程序显示。
 	- `objdump -R /challenge/server | egrep ' read@| write@'`
+
+- `-j name, --section=name`  
+    显示节 `name` 的信息。此选项可以多次指定。
+
+### objcopy - 复制和转换目标文件
+
+https://sourceware.org/binutils/docs/binutils/objcopy.html
+
+https://www.man7.org/linux/man-pages/man1/objcopy.1.html
+
+```sh
+objcopy [options] infile [outfile]
+```
+
+将一个目标文件的内容复制到另一个目标文件。注意，`objcopy` 应该能够在任意两种格式之间复制完全链接的文件。然而，在任意两种格式之间复制可重定位目标文件可能无法按预期工作。
+
+```sh
+# 从输入文件 `shellcode-elf` 导出 `.text` 字段到 `shellcode-raw`
+objcopy --dump-section .text=shellcode-raw shellcode-elf
+```
+	
+- `infile`、`outfile`  
+    分别为输入文件和输出文件。如果未指定 `outfile`，`objcopy` 会创建一个临时文件，并直接重命名结果以使用 `infile` 的名称。
+
+- `--add-section sectionname=filename`  
+    在复制文件时添加名为 `sectionname` 的新节。新节的内容取自文件 `filename`。节的大小将是文件的大小。此选项仅适用于支持具有任意名称的节的文件格式。注意——可能需要使用 `--set-section-flags` 选项设置新创建节的属性。
+    > 从参数值的 `filename` 文件中导入新节，`filename` -> `outfile`
+
+- `--dump-section sectionname=filename`  
+    将名为 `sectionname` 的节的内容放入文件 `filename`，覆盖之前可能存在的任何内容。此选项是 `--add-section` 的反操作。此选项类似于 `--only-section` 选项，不同之处在于它不创建格式化文件，只是将内容作为原始二进制数据转储，不应用任何重定位。此选项可以多次指定。
+    > 导出节到参数值的 `filename` 文件中，`infile` -> `filename`
 
 ## 未分类
 

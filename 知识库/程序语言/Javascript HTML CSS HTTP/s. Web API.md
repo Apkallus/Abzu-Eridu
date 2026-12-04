@@ -3,6 +3,12 @@
 https://developer.mozilla.org/zh-CN/docs/Web/API
 
 
+## WheelEvent
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/WheelEvent
+
+表示用户滚动鼠标滚轮或类似的输入设备时触发的事件。
+
 ## UI Events
 ### Key Values
 
@@ -50,6 +56,23 @@ getBBox(options)
 表示键盘上的物理键（与按键生成的字符相对），该值不会被键盘布局或修饰键的状态改变。
 
 ## 鼠标事件
+
+### MouseEvent.button
+
+只读属性，它返回一个值，代表用户按下并触发了事件的鼠标按键。
+
+```js
+var buttonPressed = instanceOfMouseEvent.button;
+```
+
+返回值，一个数值，代表按下的鼠标按键：
+
+- `0`：主按键，通常指鼠标左键或默认值
+- `1`：辅助按键，通常指鼠标滚轮中键
+- `2`：次按键，通常指鼠标右键
+- `3`：第四个按钮，通常指浏览器后退按钮
+- `4`：第五个按钮，通常指浏览器的前进按钮
+
 
 ### MouseEvent：clientX 属性
 
@@ -651,6 +674,28 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/DOMRect
 - `element.outerHTML` 属性
   获取描述元素（包括其后代）的序列化 HTML 片段。它也可以设置为用从给定字符串解析的节点替换元素。
 
+### Element：mousedown 事件
+
+在定点设备（如鼠标或触摸板）按钮在元素内按下时，会在该元素上触发。
+
+```js
+addEventListener("mousedown", (event) => {});
+
+onmousedown = (event) => {};
+```
+
+### Element：contextmenu 事件
+
+事件会在用户尝试打开上下文菜单时触发。该事件通常在鼠标点击右键或者按下键盘上的菜单键时被触发。
+
+> 备注：Firefox 中的一个例外情况是：如果用户在右键单击时按住 Shift 键，则将显示上下文菜单，而不会触发 `contextmenu` 事件。
+> - 当页面尝试完全禁用右键时，仍可使用组合键访问菜单
+
+```js
+addEventListener("contextmenu", (event) => {});
+
+oncontextmenu = (event) => {};
+```
 
 ### Element：pointermove 事件
 

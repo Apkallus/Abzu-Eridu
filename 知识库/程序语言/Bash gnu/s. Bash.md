@@ -120,7 +120,10 @@ https://www.gnu.org/software/bash/manual/html_node/Positional-Parameters.html
 https://www.gnu.org/software/bash/manual/html_node/Special-Parameters.html
 
 - `0`  
-  （`$0`）展开为 shell 或 shell 脚本的名称。
+    （`$0`）展开为 shell 或 shell 脚本的名称。
+
+- `?`  
+    （`$?`）展开为最近执行命令的退出状态。
 
 ### 3.5.3 Shell 参数扩展
 

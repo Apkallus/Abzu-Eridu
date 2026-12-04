@@ -149,7 +149,8 @@ ord('€') # 返回 8364
 ## class int() —— 转为选定进制的 int 对象
 
 ```py
-class int(x, base=10)
+class int(number=0, /)
+class int(string, /, base=10)
 ```
 
 返回一个基于数字或字符串 `x` 构造的整数对象，或者在未给出参数时返回 0。 

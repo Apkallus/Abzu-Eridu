@@ -201,17 +201,50 @@ classmethod
 int.from_bytes(bytes, byteorder='big', *, signed=False)
 ```
 
-将字节串传为整数
+```py
+# 将字节串转为整数
+int.from_bytes(b'\x00\x10', byteorder='big')
 
-```pycon
->>> int.from_bytes(b'\x00\x10', byteorder='big')
-16
+# 二进制数字 -> bytes -> 作为有符号数读取
+int.from_bytes(
+    int.to_bytes(0b1001000111111010, 2), 
+    signed=True
+)
+
+# 二进制字符串 -> 二进制数字 -> bytes -> 作为有符号数读取
+int.from_bytes(
+    int('01001001 11000000 01000111 10111001'.replace(' ',''), 2)
+    .to_bytes(4), 
+    signed=True
+)
+
+# 无符号十进制数 -> 无符号 bytes >将最高位记为负> 有符号十进制数
+int.from_bytes(
+    int.to_bytes(228, 1, signed=False), 
+    signed=True
+)
+# 或符号扩展
+num = 228
+bits = 8
+sign = bits - 1
+mask_s = -1 >> bits << bits
+num | (-(num >> sign) & mask_s)
+# 或正负数运算 [负符号位 N-1] [最大正数位 N-2 ... 0]
+mask_p = (1 << sign) - 1
+pos = num & mask_p
+neg = -(num & (1 << sign))
+neg + pos
+# 或反转符号位：对于负数，仍为正负数运算；对于正数，+- 负符号位
+rev = num ^ (1 << sign)
+rev - (1 << sign)
 ```
 
 - `bytes`  
     一个 `bytes-like object` 或是生成字节的可迭代对象。
+
 - `byteorder`  
     表示整数的字节顺序
+
 - `signed`  
     补码表示法开关。
     

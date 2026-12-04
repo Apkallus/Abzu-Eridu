@@ -184,6 +184,19 @@ const mergedObj = { x: 41, ...obj1, ...obj2, y: 9 }; // { x: 42, foo: "baz", y: 
 
 `instanceof` 运算符用于检测构造函数的 `prototype` 属性是否出现在某个实例对象的原型链上。其返回值是一个布尔值。可以通过 `Symbol.hasInstance` 来自定义该运算符的行为。
 
+```js
+object instanceof constructor
+```
+
+参数
+
+- `object`  
+    要测试的对象
+
+- `constructor`  
+    测试对照的构造函数
+
+
 ## 语句和声明
 
 https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Statements
@@ -778,6 +791,14 @@ Error(message, fileName, lineNumber)
 
 ### Array
 
+#### Array.isArray()
+
+静态方法用于确定传递的值是否是一个数组。
+
+```js
+Array.isArray(value)
+```
+
 #### Array.prototype.at()
 
 方法接收一个整数值并返回该索引对应的元素，允许正数和负数。负整数从数组中的最后一个元素开始倒数。
@@ -923,6 +944,23 @@ reduce(callbackFn, initialValue)
 - `Object.create()` 防御型静态方法 🛡️ 
   以一个现有对象作为原型，创建一个新对象。
 
+#### Object.prototype.toString()
+
+方法返回一个表示该对象的字符串。该方法旨在重写（自定义）派生类对象的类型转换的逻辑。
+
+```js
+toString()
+```
+
+要将基本的 `Object.prototype.toString()` 用于重写的对象（或者在 `null` 或 `undefined` 上调用它），需在它上面调用 `Function.prototype.call()` 或者 `Function.prototype.apply()`，将要检查的对象作为第一个参数传递（称为 `thisArg`）。
+
+```js
+const arr = [1, 2, 3];
+
+arr.toString(); // "1,2,3"
+Object.prototype.toString.call(arr); // "[object Array]"
+```
+> 将对象本身转为字符串，可用来精细区分类型
 
 #### Object.entries()
 
@@ -1068,6 +1106,13 @@ https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects
 #### Function.prototype.call()
 
 `Function` 实例的 `call()` 方法会以给定的 `this` 值和逐个提供的参数调用该函数。
+
+```js
+call(thisArg)
+call(thisArg, arg1)
+call(thisArg, arg1, arg2)
+call(thisArg, arg1, arg2, /* …, */ argN)
+```
 
 #### Function.prototype.apply()
 

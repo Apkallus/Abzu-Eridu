@@ -19,7 +19,8 @@
 // ==/UserScript==
 
 /**
- * 使用 eval 动态执行元素选择，获取 HTML 字符串到 LLM 格式化并翻译
+ * 结构化容器型查找
+ * 获取 HTML 字符串到 LLM 格式化并翻译
  * 若提供字典，则在基础元素内查找子孙元素
  */
 
@@ -50,7 +51,7 @@
  */
 const conf_dict = {
     // 文档：选择模块标题与描述，挑战标题与描述
-    "pwn_college_mod_content": {
+    "pwn.college 模块详情": {
         hostname: "pwn.college",
         conf: [
             {
@@ -90,7 +91,7 @@ const conf_dict = {
     - 此处的 `{}` 仅为占位符边界示意，不包含在输出中
     - 数字序号从1开始
     */
-    "pwn_college_dojo_mod" : {
+    "pwn.college 道场内模块名称" : {
         hostname: "pwn.college",
         conf: [
             {
@@ -113,7 +114,7 @@ const conf_dict = {
         <span class="course-organization">OpenSecurityTraining2</span>
     </h2>
     */
-    "ost2_course_title" : {
+    "ost2 课程标题" : {
         hostname: "p.ost2.fyi",
         conf: [
             {
@@ -190,6 +191,11 @@ function do_task(content_list) {
                 }
             }
         }
+    }
+    
+    // 提取失败，列表为空
+    if (res_list.length === 0) {
+        throw new Error(`文本提取失败`);
     }
     return res_list;
 }
