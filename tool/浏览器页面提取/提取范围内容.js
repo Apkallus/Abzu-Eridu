@@ -122,8 +122,6 @@ const conf_dict = {
  */
 function main(cur_conf){
 
-console.log("进入函数");
-
 let element_start;
 let element_end;
 
@@ -132,8 +130,8 @@ const res_string_list = [];
 
 /**
  * 
- * @param {Node} element_start 
- * @param {Node} element_end 
+ * @param {Element} element_start 
+ * @param {Element} element_end 
  * @param {SelectConf} conf 
  * @returns {string}
  */
@@ -177,9 +175,8 @@ function extract_between_element(element_start, element_end, conf) {
 /**
  * 仅当结果列表中存在元素时复制到粘贴板：
  * - 当选择首元素后立即完成时，尾元素为空
- * @param {string[]} res_string_list 
  */
-function write_clipboard(res_string_list) {
+function write_clipboard() {
 
     // 存在元素则写入粘贴版
     if (res_string_list.length) {
@@ -326,10 +323,9 @@ function mouse_extract(target_el, conf){
 }
 
 
-function set_overlay_listener() {
+function launch_overlay() {
     // 加载视觉层叠
     if (typeof overlay_main === 'function') {
-        globalThis.__overlay_clean?.();
         globalThis.__overlay_control = overlay_main();
     }
 }
@@ -342,8 +338,7 @@ const key_conf = {
     exit: 'escape',
     remove_start_el: 'r',
     select_done: 'f',
-    pause: 's',
-    recover: 'c'
+    switch: 'x',
 };
 
 function set_key_listener() {
@@ -382,9 +377,10 @@ function set_key_listener() {
                     break;
 
                 /** 暂停拾取 */
-                case key_conf.pause:
+                case key_conf.switch:
                     console.info('暂停拾取');
-                    final_clean();
+                    globalThis.__overlay_control.pause();
+                    launch_main_aborter();
                     set_recover_listener();
                     event.preventDefault();
                     event.stopPropagation();
@@ -458,12 +454,15 @@ function set_mouse_listener() {
     );
 }
 
+    function launch_main_aborter() {
+    globalThis.__key_control_aborter?.abort();
+    globalThis.__mouse_select_aborter?.abort();
+}
 
 function final_clean() {
     console.log('移除视觉重叠元素及各种监听器');
-    globalThis.__overlay_clean?.();
-    globalThis.__key_control_aborter?.abort();
-    globalThis.__mouse_select_aborter?.abort();
+    globalThis.__overlay_control?.clean();
+    launch_main_aborter();
 }
 
 /**
@@ -474,14 +473,13 @@ function final_clean() {
 
 function do_recover() {
     console.info("恢复拾取");
-    set_main_listener();
     globalThis.__recover_aborter?.abort();
+    set_main_listener();
+    globalThis.__overlay_control.recover();
 }
 
 /**
  * 设置恢复监听器
- * - 键盘
- * - 鼠标中键
  */
 function set_recover_listener() {
     globalThis.__recover_aborter?.abort();
@@ -493,7 +491,7 @@ function set_recover_listener() {
 
             switch (event.key.toLowerCase()) {
                 /** 设置主监听器 */
-                case key_conf.recover:
+                case key_conf.switch:
                     do_recover();
                     event.preventDefault();
                     event.stopPropagation();
@@ -507,26 +505,10 @@ function set_recover_listener() {
             signal: globalThis.__recover_aborter.signal
         }
     );
-
-    /** 设置鼠标中键 */
-    addEventListener("mousedown", 
-        (event) => {
-
-            if (event.button === 1) {
-                do_recover();
-                event.preventDefault();
-                event.stopPropagation();
-            }
-        },
-        {
-            signal: globalThis.__recover_aborter.signal
-        }
-    );
 }
 
 /** 应用主监听器 */
 function set_main_listener() {
-    set_overlay_listener();
     set_key_listener();
     set_mouse_listener();
 }
@@ -535,9 +517,10 @@ function set_main_listener() {
 console.info([
     '点击拾取范围的首尾元素',
     `按下 '${key_conf.exit}' 键退出`,
-    `${key_conf.remove_start_el}' 键清空首元素`
+    `'${key_conf.remove_start_el}' 键清空首元素`
 ].join('\n'));
 
+launch_overlay();
 set_main_listener();
 
 }

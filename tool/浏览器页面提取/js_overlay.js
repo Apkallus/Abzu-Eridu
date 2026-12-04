@@ -14,6 +14,7 @@
 function set_overlay() {
     /** 当前同时作为数据容器，推迟数据对象设置 */
 
+    globalThis.__shadow_container_overlay?.remove();
     /** 创建 shadow 容器 */
     const shadow_container_overlay = document.createElement('div');
     shadow_container_overlay.attachShadow({mode: 'open'});
@@ -95,9 +96,10 @@ function set_overlay() {
         overlay_svg.append(el_conf.el);
     }
 
-    /** svg 挂在到 shadow root */
+    /** svg 设置到 shadow root */
     shadow_container_overlay.shadowRoot.append(overlay_svg);
     document.documentElement.append(shadow_container_overlay);
+    globalThis.__shadow_container_overlay = shadow_container_overlay;
     return [shadow_container_overlay, overlay_svg, svg_conf];
 }
 
