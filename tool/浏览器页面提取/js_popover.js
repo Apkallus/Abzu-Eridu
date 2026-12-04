@@ -3,18 +3,17 @@
  * 使用 popover 属性
  */
 
-const POPOVER_MS = 1000;
-
 /** 设置 popover 元素与 shadow 容器 */
 function set_popover() {
     
-    globalThis.shadow_container_popover?.remove();
+    globalThis.__shadow_container_popover?.remove();
 
     const shadow_container_popover = document.createElement('div');
     shadow_container_popover.attachShadow({mode: 'open'});
     
     const popover_el = document.createElement('div');
-    popover_el.popover = "auto";
+    // 手动模式避免 Esc 键消耗
+    popover_el.popover = "manual";
     Object.assign(popover_el.style, {
         // 无鼠标事件
         'pointer-events': 'none',
@@ -25,15 +24,15 @@ function set_popover() {
         // 无默认边框
         border: 'none',  
         // 无边框时的背景圆角
-        'border-radius': '5%', 
+        'border-radius': '4px', 
         // 背景与文字
         'background-color': 'rgba(55, 55, 55, 0.95)',
         color: 'rgb(255, 255, 255)',
-        font: '16px',
+        'font-size': '16px',
         padding: '8px 12px'
     })
 
-    globalThis.shadow_container_popover = shadow_container_popover;
+    globalThis.__shadow_container_popover = shadow_container_popover;
 
     shadow_container_popover.shadowRoot.append(popover_el);
     document.documentElement.append(shadow_container_popover);
@@ -42,21 +41,65 @@ function set_popover() {
 } 
 
 
+
+class timeout_obj {
+    // 最小显示时长及字符串长度
+    time_min = 1000;
+    len_min = 10;
+    // 额外显示时长及字符串长度
+    time_ex = 500;
+    len_ex = 40;
+    time_per_len;
+
+    // 预计算每个额外字符对应的额外显示时间
+    constructor(){
+        this.time_per_len = this.time_ex / this.len_ex;
+    }
+
+    get_timeout(str_len){
+        const str_len_ex = str_len - this.len_min;
+
+        // 默认使用最小时长
+        let timeout = this.time_min;
+        // 若超出最小字符串长度，则增加对应比例的额外时间
+        if (str_len_ex > 0){
+            timeout += Math.min(str_len_ex, this.len_ex) * this.time_per_len;
+        }
+        return timeout;
+    }
+}
+
+const timeout_conf = new timeout_obj();
+
 let last_timeout_id;
+
 /**
  * 展示弹出，并设置定时隐藏
  * - 清除之前可能残留的定时隐藏回调函数，确保最新弹出不被之前的定时器回调终止
+ * 
+ * @param {HTMLDivElement} popover_el 
  */
 function do_popover(popover_el, ...args) {
-        
+    
+    // 拼接并设置参数文本，动态计算显示时间
     const str = args.map(String).join(' ');
-    popover_el.innerText = str;
+    const timeout = timeout_conf.get_timeout(str.length);
 
+    popover_el.textContent = str;
+
+    // 若 popover 元素未处于显示状态，则显示
+    if (!popover_el.matches(':popover-open')){
+        popover_el.showPopover();
+    }
+    
+    // 清除之前的定时器，并设置新定时器
     clearTimeout(last_timeout_id);
-    popover_el.showPopover();
     last_timeout_id = setTimeout(() => {
-        popover_el.hidePopover();
-    }, POPOVER_MS);
+        // 若 popover 元素处于显示状态，则隐藏
+        if (popover_el.matches(':popover-open')){
+            popover_el.hidePopover();
+        }
+    }, timeout);
 }
 
 
@@ -65,8 +108,8 @@ function do_popover(popover_el, ...args) {
  * - 使用全局 flag 确保被多个脚本加载时仅执行一次
  */
 function hook_console_popover(){
-    if (typeof globalThis.__hook_flag !== 'undefined') return;
-    globalThis.__hook_flag = true;
+    if (typeof globalThis.__popover_hook_flag !== 'undefined') return;
+    globalThis.__popover_hook_flag = true;
 
     const popover_el = set_popover();
     // 保存函数副本，并替换原函数为包装函数

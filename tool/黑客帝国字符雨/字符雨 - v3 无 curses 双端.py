@@ -882,7 +882,7 @@ def set_header(col: col_obj):
 
     col._next_head_id += 1
 
-def update_header(col: col_obj, max_y):
+def update_header(col: col_obj, t_lines):
     """
     更新列的头部，创建新头
     """
@@ -892,7 +892,7 @@ def update_header(col: col_obj, max_y):
         nexrow_y = pos.y + 1
 
         # 若头未到达底部，则继续下落
-        if nexrow_y <= max_y:
+        if nexrow_y < t_lines:
             new_pos = Pos(y=nexrow_y, x=pos.x)
             build_header(new_pos, col, key)
             
@@ -1105,10 +1105,6 @@ class terminal_size_related_obj:
             near_header_list
         )
 
-    @property
-    def max_y(self):
-        return self.terminal_size.lines - 1
-
 def main():
     global WIN_SIZE_CHANGE_FLAG
 
@@ -1166,7 +1162,7 @@ def main():
                 if col.cur_frame >= col.frame_skip:
                     update_char(col, color_conf)
                     # 若未到达底部，则继续下落
-                    update_header(col, terminal_conf.max_y)
+                    update_header(col, terminal_conf.terminal_size.lines)
 
                 # 递增帧计数
                 else:

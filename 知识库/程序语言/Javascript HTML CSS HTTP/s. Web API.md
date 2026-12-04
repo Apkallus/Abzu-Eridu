@@ -20,6 +20,27 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/UI_Events/Keyboard_event_key_va
 
 https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
 
+### 自动状态与“轻触关闭”
+
+当弹出框元素使用 `popover` 或 `popover="auto"` 设置时，其具有自动状态：
+
+- 弹出框可以被“轻触关闭”——这意味着你可以通过点击弹出框外部来隐藏它。
+- 也可以使用浏览器特定的机制关闭弹出框，例如按下 `Esc` 键。
+- 通常，同一时间只能显示一个 `auto` 弹出框——当已经显示一个弹出框时再显示第二个，会隐藏第一个。此规则的例外是存在嵌套的自动弹出框。更多细节参见“嵌套弹出框”小节。
+
+> **注意：** `popover="auto"` 弹出框也会因文档中其他元素成功调用 `HTMLDialogElement.showModal()` 和 `Element.requestFullscreen()` 而被关闭。但请记住，对已显示的弹出框调用这些方法会导致失败，因为这些行为在已显示的弹出框上并不合理。不过，你可以对具有 `popover` 属性但当前未显示的元素调用它们。
+
+自动状态适用于你只想一次显示单个弹出框的场景。也许你有多个教学 UI 消息想要显示，但不希望界面开始变得杂乱和令人困惑；或者你在显示状态消息，而新状态会覆盖之前的状态。
+
+### 使用手动弹出框状态
+
+自动状态的替代方案是**手动状态**，通过在弹出框元素上设置 `popover="manual"` 来实现：
+
+在此状态下：
+
+- 弹出框不能被“轻触关闭”，不过声明式显示/隐藏/切换按钮（如前所述）仍然有效。
+- 可以同时显示多个独立的弹出框。
+
 ## SVGTextContentElement
 
 ### SVGTextContentElement: getComputedTextLength() method
@@ -673,6 +694,14 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/DOMRect
 
 - `element.outerHTML` 属性
   获取描述元素（包括其后代）的序列化 HTML 片段。它也可以设置为用从给定字符串解析的节点替换元素。
+
+### Element.matches()
+
+如果元素被指定的选择器字符串选择，返回 `true`; 否则返回 `false`。
+
+```js
+matches(selectors)
+```
 
 ### Element：mousedown 事件
 
@@ -1569,7 +1598,7 @@ showPopover()
 showPopover(options)
 ```
 
-### 🎯 HTMLElement：innerText 属性
+### HTMLElement：innerText 属性 🎯 
 
 `HTMLElement` 接口的 `innerText` 属性表示一个节点及其后代所渲染文本的内容。
 

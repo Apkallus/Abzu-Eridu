@@ -37,6 +37,35 @@ CSS 选择器是 CSS 规则中定位并选取特定元素以应用样式的模�
 }
 ```
 
+### :popover-open
+
+伪类用于表示一个处于显示状态的 `popover` 元素（即带有 `popover` 属性的元素）。
+
+> 查看元素的显示状态，并设置显示样式
+
+```css
+:popover-open {
+  /* ... */
+}
+```
+
+默认样式
+
+```css
+[popover] {
+  position: fixed;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  border: solid;
+  padding: 0.25em;
+  overflow: auto;
+  color: CanvasText;
+  background-color: Canvas;
+}
+```
+
 ### 后续兄弟选择器
 
 `~` 将两个选择器分开，并匹配第二个选择器的所有迭代元素，位置无须紧邻于第一个元素，只须有相同的父级元素。
@@ -280,6 +309,11 @@ font: ultra-condensed small-caps 1.2em "Fira Sans", sans-serif;
 /* 系统字体 */
 font: caption;
 ```
+
+如果 font 指定为字体相关的属性的简写：
+- 必须包含以下值：
+    - `<font-size>`
+    - `<font-family>`
 
 ### font-size
 
