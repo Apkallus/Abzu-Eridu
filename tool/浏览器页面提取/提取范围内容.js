@@ -516,8 +516,9 @@ function set_main_listener() {
 
 console.info([
     '点击拾取范围的首尾元素',
-    `按下 '${key_conf.exit}' 键退出`,
-    `'${key_conf.remove_start_el}' 键清空首元素`
+    `按下 '${key_conf.exit}' 退出`,
+    `'${key_conf.remove_start_el}' 清空首元素`,
+    `'${key_conf.switch}' 切换暂停与恢复`
 ].join('\n'));
 
 launch_overlay();
