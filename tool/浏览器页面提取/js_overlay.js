@@ -221,10 +221,12 @@ function update_overlay(top_el, overlay_svg, svg_conf) {
     const distance = svg_conf.label.distance;
     const label_height = parseFloat(svg_conf.label.attr_conf["font-size"])
         + pad.y * 2;
-    let label_y = m_pos.y - distance;
-    if (label_y - label_height < 0) {
-        label_y = m_pos.y + m_pos.height + distance + label_height;
-        if(label_y > window.innerHeight) {
+    
+    const label_y_top = m_pos.y - distance - label_height;
+    let label_y = label_y_top
+    if (label_y_top < 0) {
+        const label_y_bot = m_pos.y + m_pos.height + distance + label_height;
+        if(label_y_bot > window.innerHeight) {
             label_y = distance + label_height;
         }
     }
