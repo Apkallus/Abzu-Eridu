@@ -19,9 +19,9 @@
 // ==/UserScript==
 
 /**
- * 结构化容器型查找
- * 获取 HTML 字符串到 LLM 格式化并翻译
- * 若提供字典，则在基础元素内查找子孙元素
+ * 仅用于高度结构化站点，当视觉相似但容器风格变化时需修改选择器，或使用范围型提取
+ * - 情景：获取 HTML 字符串到 LLM 格式化并翻译
+ * - 功能：在基础元素或文档内 -> 查找目标元素 -> 应用排除列表
  */
 
 /**  
@@ -50,6 +50,17 @@
  * @type {Object<string, ConfItem[]>}
  */
 const conf_dict = {
+    /**
+     * <div class="jumbotron">
+     *      <h1>模块标题</h1>
+     * </div>
+     * <div class="container">
+     *      <div>模块描述（或为空）</div>
+     *      <div id="module-content" class="accordion">
+     *          模块挑战与描述
+     *      </div>
+     * </div>
+     */
     // 文档：选择模块标题与描述，挑战标题与描述
     "pwn.college 模块详情": {
         hostname: "pwn.college",
@@ -61,15 +72,17 @@ const conf_dict = {
                         element: 'h1', 
                         grep_prop: "outerHTML"
                     },
+                    // 导航 jumbotron 的后一个兄弟容器 container 
+                    // -> 选择第一个子元素、类型为 div 、非模块挑战
                     {
-                        element: 'div.container:nth-child(2) > div:nth-child(1)',
+                        element: 'div.jumbotron + div.container > div:first-child:not(#module-content)',
                         grep_prop: "outerHTML",
                         exclude_list: [".github-edit-link"]
                     }
                 ]
             },
             {
-                base_element: ".accordion-item",
+                base_element: "#module-content",
                 query_list: [
                     {
                         element: 'h4',
@@ -162,7 +175,9 @@ function grep_with_exclusions(element, query) {
 /** @param {Content[]} content_list */
 function do_task(content_list) {
     const res_list = [];
+    console.log('content_list: ', content_list);
     for (const content of content_list) {
+        console.log('content: ', content);
 
         // 选择基准元素列表：文档或自定义元素。格式统一为列表
         const base_elements = content.base_element != undefined

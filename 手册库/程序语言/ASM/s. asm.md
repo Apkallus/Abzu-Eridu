@@ -1,0 +1,243 @@
+[intel 软件开发指南](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html)
+- 各种版本拥有相同内容，仅拆分卷数量不同
+
+指令
+- [intel 软件开发指南的指令索引](https://intel.github.io/SDM/sdm.html)
+- [felixcloutier 社区指令索引 - 停止更新](https://www.felixcloutier.com/x86/)
+- [x86asm 社区指令与操作码 - 停止更新](http://ref.x86asm.net/)
+
+汇编器、链接器：伪指令、段
+- [gnu as 汇编器文档](https://sourceware.org/binutils/docs/as/index.html)
+- [nasm 汇编器文档](https://www.nasm.us/doc/)
+- [gnu ld 链接器文档](https://sourceware.org/binutils/docs/ld.html)
+
+系统调用
+- [syscall.sh 社区系统调用](https://syscall.sh/x64/) ⭐
+    - 几乎所有信息：包含参数、寄存器，以及手册与源码的导航，优先查询
+
+- [linux 系统调用编号](https://github.com/torvalds/linux/blob/master/arch/x86/entry/syscalls/syscall_64.tbl)
+- [syscalls.mebeim 社区系统调用](https://syscalls.mebeim.net/?table=x86/64/x64/latest)
+
+[microsoft ABI](https://learn.microsoft.com/zh-cn/cpp/build/x64-software-conventions?view=msvc-170)
+
+as 与 asm 重叠概念：
+- 纯 as 伪指令归到 as
+- 包含 asm 语法则归到 asm
+
+# asm
+
+## 普通可执行文件
+
+```asm
+.intel_syntax noprefix
+.global _start
+
+_start:
+
+    # 汇编代码
+
+    # 总是 exit 收尾
+    mov rdi, 0
+    mov rax, 60
+    syscall
+
+```
+- 英特尔风格语法，且无前缀
+- as 设置 ld 可见符号：作为入口的 `_start`。避免警告
+    - gcc 默认添加入口，导致双重 `_start` 异常。若保留手动入口，需添加参数禁用标准库
+- 文件末尾空行。避免警告
+
+**编译命令**
+
+```sh
+# 汇编 + 链接
+as asm_test.s -o asm_test.o
+ld asm_test.o -o asm_test.exe
+
+# 编译：gcc 默认位置无关，ld 默认 无位置无关
+gcc -nostdlib -lgcc -pie asm_test.s -o asm_test.exe
+```
+- 输入文件放在 `-o` 选择前，避免意外被静默覆盖
+
+## 架构
+
+调用约定，定义了函数如何在函数调用之间传递参数和共享寄存器：
+
+- caller-saved（调用者保存）  
+    一组由被调函数自由使用的寄存器，主调函数需在调用前保存值。通常，通过在调用被调用者之前将它们 `push` 到栈上，稍后再 `pop` 出来完成的。
+
+    在 x86-64 上，这些寄存器是 
+    - 函数返回寄存器 `rax`
+    - 函数参数寄存器 `rcx`、`rdx`、`rsi`、`rdi`、`r8`、`r9`、`r10`、`r11`。
+
+- callee-saved（被调用者保存） 
+    一组应当在被调函数过程中保持原值的寄存器。被调用者*可以*改动它们，但应将它们恢复为原始状态。
+    
+    在 x86-64 上，这些是 
+    - `rbx`、`rbp`、`r12`、`r13`、`r14`、`r15`。
+
+## 共享库函数
+
+共享库（在 Linux 上称为 `.so` 文件）是一块编译好的代码，由*其他*程序在运行时加载并调用。
+
+`call <target>` 函数调用指令：
+
+1. 将 `call` 指令之后的下一条指令的地址（*返回地址*）压入栈。
+2. 跳转到 `<target>`。
+
+执行会落到被调函数 `my_func` 函数顶部。
+
+**编写函数**  
+
+```asm
+.intel_syntax noprefix
+.global my_func
+my_func:
+    <你的代码>
+```
+
+- `.global my_func` 行告诉汇编器“公开这段代码，以便其他代码能找到它”
+- `my_func:` 标签实际指定代码的位置。
+
+**构建共享库**  
+生成共享库而不是可执行文件，向 `ld` 传递 `-shared`：
+
+```console
+# 链接共享库
+ld -shared lib_test.o -o lib_test.so
+
+# 使用 gcc
+gcc -shared -fPIC lib_test.s -o lib_test.so 
+```
+
+**调试**  
+由于你的代码是共享库中的函数，没有入口点可以直接在 `gdb` 下启动——但你可以*给*它一个入口点。向你的代码添加一个小的 `_start`：可在普通 `gdb` 中单步调试逻辑，不需要 flag，也不需要特权：
+
+```asm
+.global _start
+_start:
+    # 设置参数
+    int3              // 可选：gdb 在此中断，无需设置断点
+    call my_func        // 调用被测试的库函数
+```
+
+将其作为普通可执行文件汇编和链接（不使用 `-shared`——这个版本有入口点），然后在 `gdb` 中加载它：
+
+```console
+hacker@dojo:~$ as -o debug.o debug.s
+hacker@dojo:~$ ld -o debug debug.o
+hacker@dojo:~$ gdb ./debug
+(gdb) run
+```
+
+执行会在你的 `int3` 处停止；使用“Software Introspection”中的技术单步执行
+
+`ret` 是匹配的另一半：它从栈中弹出保存的返回地址并跳转到它。`call` 和 `ret` 共同构成 x86 中的基本函数调用/函数返回对——一个进入函数，一个退出函数。
+
+在 Linux x86-64 调用约定中，函数的返回值放在 `rax` 中。
+
+## 语法模式
+
+### 条件分支
+
+**条件跳转**并不将结果记录到寄存器中，而是使用指令如 `cmp` 更新 flag 标志，并使用结果*跳转*到代码的另一部分。条件跳转如 `jne`（**J**ump if **N**ot **E**qual，不相等则跳转）：
+
+```asm
+cmp BYTE PTR [rax], 'p'
+jne fail
+```
+
+在 `cmp` 之后，如果值*不*相等，CPU 会跳转到标记为 `fail` 的位置。用于描述这种情况的术语是它“走分支”（在道路/代码中）。如果值*确实*相等，CPU 就继续执行下一条指令。用于描述这种*不*走分支行为的术语是它“落入”下一条指令。
+
+在底层，`jne` 检查 `cmp` 设置的零标志（ZF）：当 ZF = 0（意味着减法结果非零，即值不同）时，`jne` 跳转。还有 `je`（**J**ump if **E**qual，相等则跳转），它做相反的事：当值*相等*时跳转。
+
+汇编器会把标签解析为地址，所以 `jne fail` 在实际机器码中会变成类似 `jne <address>` 的形式。
+
+有了条件跳转，程序现在有不同的执行**路径**：
+
+```asm
+main:
+  [加载并比较]
+  jne fail          ← 如果不相等则跳转到 fail
+
+success:
+  mov rdi, 0
+  mov rax, 60
+  syscall
+
+fail:
+  mov rdi, 1
+  mov rax, 60
+  syscall
+```
+
+### 跳转表
+
+跳转表是存储在内存中的地址数组，每个可能的目的地（称为**分支**）对应一个地址。程序不是将输入与每种可能性比较，而是将输入值用作表的*索引*，加载该位置存储的地址，然后跳转到它。这种模式称为**switch**，它是程序中的基本构建块。
+
+```asm
+mov    rax, 0                    ; 将 rax 清零
+mov    al, BYTE PTR [rcx]        ; 将字符加载到 rax 的低字节
+mov    rax, [rax*8+0x1234000]    ; 从 0x1234000 处的跳转表加载存储的地址
+jmp    rax                       ; 跳转到它
+```
+
+### 循环
+
+**循环** 并非沿直线执行的控制流模式：比较、分支、完成。而是多次重复同一操作：一串指令*向后*跳转以重复自身。
+
+使用循环将 `argv[1]` 与密码比较：
+
+```asm
+loop:
+  mov    al, BYTE PTR [rsi]       ; 加载下一个密码字符
+  cmp    al, BYTE PTR [rdi]       ; 与下一个 argv[1] 字符比较
+  jne    fail                     ; 不匹配 → 跳转到 fail
+  
+  cmp    al, 0x0                  ; 到达空终止符了吗？
+  je     success                  ; 是 → 所有字符都匹配！
+  
+  inc    rdi                      ; 递增 rdi 以推进到下一个 argv[1] 字符
+  inc    rsi                      ; 递增 rsi 以推进到下一个密码字符
+  jmp    loop                     ; 跳回顶部——重复！
+```
+
+关键指令是底部的 `jmp loop`。与 `jne`（仅在满足条件时跳转）不同，`jmp` **无条件地**总是跳转。通过向后跳转到 `loop` 标签，程序对*下一*对字符重新执行相同的比较逻辑。当发现不匹配（`jne fail`）或在其他字符成功匹配密码后到达字符串末尾的空终止符（`je success`）时，循环终止。
+
+这是编译代码中每个 `for` 循环、`while` 循环和字符串操作背后的基本模式。
+> 模式：
+> - `while` 开头判断循环条件，中段进行其他判断或更新计数，底部无条件跳转 `jmp` 到循环符号（更清晰且简单）
+
+### 结构体
+
+真实程序很少以单一统一大小读取缓冲区。它们读取*结构体*：若干*不同*大小的字段，在内存中一个接一个地排布（事实上，*struct* 就是 *structure* 的缩写）。
+
+示例结构体定义：
+
+```c
+struct { 
+    uint64_t a; 
+    uint32_t b; 
+    uint16_t c; 
+    uint8_t d; 
+    uint8_t e; 
+};
+```
+
+反汇编会以其各自的宽度和偏移加载每个字段：
+
+```x86asm
+movabs rbx, 0x................   ; a: 8 字节字段，位于 +0
+mov    rax, [rdi+0]
+cmp    rax, rbx
+mov    eax, [rdi+8]               ; b: 4 字节字段，位于 +8
+cmp    eax, 0x........
+mov    ax,  [rdi+12]              ; c: 2 字节字段，位于 +12
+cmp    ax,  0x....
+mov    al,  [rdi+14]              ; d: 1 字节字段，位于 +14
+cmp    al,  0x..
+mov    al,  [rdi+15]              ; e: 1 字节字段，位于 +15
+cmp    al,  0x..
+```
+
+对每个字段，从访问中读出三件事：其*宽度*（来自 `rax`/`eax`/`ax`/`al`）、其*偏移*（`[rdi+X]`）和其*值*（按字段宽度对立即数进行端序修正）

@@ -10,11 +10,6 @@ emoji:
 - 🔍 待查看
 - ❓ 未定
 - ⏸️ 长久搁置
-- 🎯 兴趣点
-- 🖇️ 关联到兴趣点
-- ⚔️ 载荷工具
-- 🛠️ 普通工具
-- 🥷 混淆工具
 
 文件目录名标记：
 - `o` 进行中
@@ -311,6 +306,7 @@ SQL
         - 公开课程[主页](https://gaia.cs.umass.edu/kurose_ross/index.php)  
             - 其中 [wireshark lab](https://gaia.cs.umass.edu/kurose_ross/wireshark.php)、[编程作业](https://gaia.cs.umass.edu/kurose_ross/programming.php) 在图书的对应章节中列出
             - 包含 [视频/幻灯片/章内小节知识检测](https://gaia.cs.umass.edu/kurose_ross/lectures.php) 、[交互式章末习题](https://gaia.cs.umass.edu/kurose_ross/interactive/) 
+            
         - 教材对应的[出版社页面](https://media.pearsoncmg.com/ph/esm/ecs_kurose_compnetwork_8/cw/content/self-assessment-mc/self-assessment-mc.php)包含 互动式动画、选择题/判断题
         - 公开课视频 [B站](https://www.bilibili.com/video/BV1mb4y1d7K7/)，在课程页面查看教材作者之后新增的视频
         - 学习方法：教材紧密结合课程网站的各项资源。    
@@ -328,6 +324,7 @@ SQL
 
     - `《黑客攻防技术宝典：Web实战篇（The Web Application Hacker’s Handbook）》 Dafydd Stuttard / Marcus Pinto`
         - 拥有知识架构以及部分过时的内容，但结合作者的 PortSwigger Academy 仍值得阅读。
+
     - [PortSwigger Web Security Academy](https://portswigger.net/web-security)  Web 文档与 lab
         - 包含
             - [主题文档与对应 lab](https://portswigger.net/web-security/all-topics) 
@@ -362,9 +359,11 @@ SQL
             - 定制的 cyber 特化 GPT “sensai”。   
             - 核心公开课道场：
                 - 模块视频 + 示例文档 + CTF 型靶机
-                    - 视频与幻灯片的部分概念不存在于文档中。    
+                    - 视频与幻灯片的部分概念不存在于文档中。
+
                 - 公开课进行 Twitch 直播，Youtube 拥有往期视频。（B站拥有 LLM 翻译）
                 - 往期课程无首页链接但可修改URL访问： `cse365-f2025` `cse365-s2025` `cse365-f2024`。或使用导航栏的搜索功能
+
             - 社区道场，上千个挑战
                 - CTF 存档
                 - 社区挑战
@@ -387,6 +386,7 @@ SQL
 
         - 使用所有的蓝带道场内容，以及额外的两个 Windows 模块
             - 略过两个 Windows 模块中旧版的 office hours 答疑以及课程直播视频
+
         - 当前公开课直播 Youtube 视频为 2025 spring 
 
     4. `《计算机安全导论：深度实践》`杜文亮 
@@ -394,11 +394,13 @@ SQL
             - 图书章节的对应实验环境（并非常规 lab）、幻灯片、无答案的问题集
             - 中文版对应英文版的第1/2版过渡，英文版出到第3版
                 - 中文版图书以及最新版二进制实验主要使用32位架构
+
             - 内容：
                 - 软件安全部分：简要的核心概念。
                 - web 安全部分：陈旧且简略。
                 - 网络安全部分：包含基础概念、工具命令与代码模板，作为本书的核心。
                 - 实验粗糙，仅阅读说明。略过问题集
+
             - 重点是网络安全部分，之后或许返回查看代码模板，或许查看英文第三版新章节
 
 - ⚠️ 后渗透中断 ⚠️
@@ -417,15 +419,19 @@ SQL
         - 文档 
             - [rapid7](https://docs.rapid7.com/metasploit/)
             - [metasploit](https://docs.metasploit.com/)
+
         - 图书 `Metasploit: The Penetration Tester’s Guide, 2nd Edition`
             - 无专用靶场，主要使用陈旧的 metasploitable3，除 MSSQL 外无配置说明
             - 内容
                 - 代码示例为32位架构
                 - 对渗透测试各阶段进行简要介绍，以及过程中在 MSF 对应的模块与少量额外工具
                 - 略过：10无线
+
             - 若尝试在某阶段使用 MSF 则结合其他材料进行特定章节阅读
+
         - [靶机](https://github.com/rapid7/metasploitable3) 
             - 并非开箱即用：陈旧的靶机与设置文档，链接失效，缺失环境设置说明
+
         - [模块与漏洞仓库](https://www.rapid7.com/db) 
 
     2. 《灰帽黑客 第六版》（Gray Hat Hacking）- HARPER
@@ -434,6 +440,7 @@ SQL
             - 前两部分包含简要的编程与系统概念，简略的工具介绍，对渗透测试与红队的概述。
             - 之后为核心内容，但仍然简略。
             - 略过章节：IDA Pro、威胁狩猎、虚拟机部分
+
         - 或需使用扩展阅读与同主题材料再次阅读
 
     3. 《Network Security Assessment (3rd Edition)》 – Chris McNab
@@ -478,18 +485,22 @@ SQL
             - [资源](https://learn.cylabacademy.org/resources)
                 - 视频
                 - 主题简略文档
+
             - [挑战库](https://learn.cylabacademy.org/library)
                 - 综合挑战库，包含web应用、加密、逆向工程、取证、二进制、LLM
                 - 仅包含根主题，缺乏子主题分类
                 - 挑战较新，使用现代技术栈。运行在 AWS EC2，每个挑战使用单独 docker
                 - 挑战拥有 hint
+
             - 使用方式：
                 - 学习路径并不涵盖所有挑战，也并非按照主题与子主题组织。直接在挑战库中按主题索引，当前专注于 web应用主题，按照难度进行
+
             - [picoctfsolutions 解决方案](https://picoctfsolutions.com/)
                 - 有缺陷的挑战教学文档：
                     - 独特风格：基于命令行、工具为 curl
                     - 逐步解题演示、关联概念介绍、工具使用说明
                     - 挑战文档仅限部分解法，已观察到未涵盖解。存在描述错误，以及无关概念扩展。
+
                 - 包括简略的主题文章，在线工具集
                 - 改变 picoCTF 的性质为拥有“挑战文档”的综合靶场（仍非“主题文档”）。
 
@@ -535,7 +546,7 @@ SQL
             - 随时进行
         
 - 📌 二进制  
-    web 的材料中同主题章节并发过程，基于6个材料本身的结构与内容高度相似；二进制主题分为跨度较大的若干子主题，进行少量核心材料的并发过程：
+    二进制子主题跨度较大，使用少量核心材料：
 
     - 漏洞基础（少量分析 + 漏洞）
         - 《黑客之道：漏洞发掘的艺术（Hacking: The Art of Exploitation, 2nd Edition ）》 Jon Erickson (2008)
@@ -560,15 +571,19 @@ SQL
             - 代码审计、逆向工程、模糊测试
 
     - 主题教学型
-        - [ost2.fyi](https://ost2.fyi/Learning-Paths.html) 
+        - [ost2 学习路径](https://ost2.fyi/Learning-Paths.html)
+            - 其中 [课程发现](https://p.ost2.fyi/courses) 不包含所有课程 
             - 分析
                 1. Debuggers 1001:  
                     Visual Studio
+
                 2. Architecture 1001:  
                     x86-64 Assembly
+
                 - 调试器
                     - Debuggers 1011:  
                         Introductory WinDbg
+
                     - Debuggers 1012:  
                         Introductory GDB
 

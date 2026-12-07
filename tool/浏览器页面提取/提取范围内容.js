@@ -67,7 +67,7 @@ const conf_dict = {
     /** 预配置模式可输入多个范围 */
     // man7 手册：从 name 到脚注分割线
     "man7": {
-        hostname: "man7.org",
+        hostname: ["man7.org"],
         conf: [
             {
                 selector_start: '#NAME', 
@@ -80,7 +80,7 @@ const conf_dict = {
 
     // intel asm 指令：仅描述
     "intel_sdm_ins": {
-        hostname: "intel.github.io",
+        hostname: ["intel.github.io"],
         conf: [
             {
                 selector_start: 'h1', 
@@ -97,20 +97,16 @@ const conf_dict = {
             },
         ]
     },
-    /*
-    <hr>
-        ...
-    <hr>
-    章节、小节、不同工具使用不同文档结构，共同点：首尾的 hr
-    */
-    "sourceware 分页" : {
-        hostname: "sourceware.org",
+    // gnu 文档结构不规则，排除导航
+    "sourceware 与 gnu 分页" : {
+        hostname: ["sourceware.org", "www.gnu.org"],
         conf: [
             {
-                selector_start: 'hr:nth-of-type(1)', 
-                selector_end: 'hr:nth-of-type(2)',
-                include_start: false,
-                include_end: false
+                selector_start: 'body', 
+                selector_end: 'body',
+                include_start: true,
+                include_end: true,
+                exclude_list: ['.nav-panel', 'hr']
             },
         ]
     },
@@ -544,10 +540,12 @@ if (typeof GM_registerMenuCommand === 'function') {
     // 配置项注册为菜单
     for (const [menu_name, menu_conf] of Object.entries(conf_dict)) {
         // 根据当前 hostname 是否包含配置项，判断是否设置到菜单。总是应用undefined 
-        if (menu_conf.hostname !== undefined
-            && !location.hostname.includes(menu_conf.hostname)) 
-            continue;
-
+            if (menu_conf.hostname !== undefined 
+                && ! menu_conf.hostname.includes(location.hostname)) 
+            {
+                continue;
+            }
+            
         GM_registerMenuCommand(menu_name, () => {
             main(menu_name);
         });

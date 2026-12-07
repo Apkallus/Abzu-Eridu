@@ -206,14 +206,20 @@ FULL_CHAR_LIST_IT = random_choice_chunk(FULL_CHAR_LIST, k=512)
 
 # 调试时的固定 random 种子
 # _seed('caffee')
-# 若提高帧间隔，应当降低跳帧值（低渲染速度下，高跳帧值导致下落缓慢）
-# 帧间隔
+
+# 帧间隔：每帧经过的时间
+# - 越小帧率越高
+# 跳帧值：每个 N 帧更新1次
+# - 越小更新越频繁
+# 刷新间隔 = 帧间隔 * 跳帧值
+# - 增加跳帧值范围时，需降低帧间隔以确保最低更新速率
 DELTA_TIME_S = timedelta(milliseconds=32).total_seconds()
-# 设置跳帧值（每 N 帧更新一次），越小更新越频繁（快）
 # 此处使用跳帧值的反比设置最大颜色显示次数，更快的头拥有更长的轨迹
 FRAME_SKIPPING_RANGE = range(1, 4) 
 FRAME_SKIPPING_IT = random_choice_chunk(FRAME_SKIPPING_RANGE, k=256)
-FRAME_COUNTER_INIT = 1 # 初始帧数
+
+FRAME_COUNTER_INIT = 1 # 初始帧数，固定为1
+
 HIGHLIGHT_SHOW_LIMIT = 1 # 高亮颜色的最大显示次数
 MUT_CHAR = 0.1 # 字符突变几率，转为其他字符
 MAX_HEAD = 2 # 每列最大头部数量
