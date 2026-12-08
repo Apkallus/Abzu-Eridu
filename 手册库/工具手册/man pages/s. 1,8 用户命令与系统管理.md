@@ -3794,7 +3794,7 @@ env [OPTION]... [-] [NAME=VALUE]... [COMMAND [ARG]...]
 
 
 ```sh
-# 在“干净环境”下，确保只从系统目录找到工具链组件
+# 在“干净环境”下，确保只从系统目录找到工具链组件，或栈对齐
 env -i PATH=/usr/bin:/bin`
 ```
 
@@ -3889,9 +3889,12 @@ libfoo.so -> libfoo.so.1 -> libfoo.so.1.12
 - `/etc/ld.so.cache`  
     包含在 `/etc/ld.so.conf` 指定目录以及受信任目录中找到的库的有序列表，以及 `/etc/tunables.conf` 中列出的任何可调项。
 
-### strings - 打印文件中可打印字符的字符串。
 
-https://www.man7.org/linux/man-pages/man1/strings.1.html
+### strings - 打印文件中可打印字符序列
+
+https://man7.org/linux/man-pages/man1/strings.1.html
+
+## 概要
 
 ```sh
 strings [-afovV] [-min-len]
@@ -3906,13 +3909,23 @@ strings [-afovV] [-min-len]
         [--help] [--version] file...
 ```
 
-strings 主要用于确定非文本文件的内容。
+## 描述
+
+对于给定的每个 `file`，GNU `strings` 打印至少 4 个字符长（或下方选项给定的长度）且后跟不可打印字符的可打印字符序列。
+
+取决于 `strings` 程序的配置方式，它默认显示在每个文件中能找到的所有可打印序列，或者只显示位于可加载、已初始化数据段中的序列。如果文件类型无法识别，或者 `strings` 从标准输入读取，则它始终显示能找到的所有可打印序列。
+
+`strings` 主要用于确定非文本文件的内容。
+
+```sh
+# 打印字符串及其十六进制偏移量
+strings -t x /challenge/reverse-me 
+```
 
 参数：
-- `-t radix`
- `--radix=radix`
-	在文件中每个字符串之前打印其偏移量。单个字符参数指定偏移量的基数:   
-	o 表示八进制，x 表示十六进制，或 d 表示十进制。
+
+- `-t radix`, `--radix=radix`  
+    在每个字符串之前打印文件内的偏移量。单字符参数指定偏移量的进制——`o` 表示八进制，`x` 表示十六进制，`d` 表示十进制。
 
 ### readelf - 显示 ELF 文件的信息
 
@@ -3921,6 +3934,7 @@ https://man7.org/linux/man-pages/man1/readelf.1.html
 ```sh
 readelf [OPTIONS] elffile...
 ```
+
 `readelf` 显示一个或多个 ELF 格式目标文件的信息。选项控制要显示哪些特定信息。
 
 `elffile`... 是要检查的目标文件。支持 32 位和 64 位 ELF 文件，也支持包含 ELF 文件的归档文件。
@@ -3957,7 +3971,7 @@ readelf /challenge/substitution-sorcery -sW | grep ' d$'
     
 - `-S`, `--sections`, `--section-headers`  
     显示文件节头中包含的信息（如果有）。
-	- `readelf -S /challenge/server | egrep '\.bss|\.data'`
+	> `readelf -S /challenge/server | egrep '\.bss|\.data'`
     
 - `-s`, `--symbols`, `--syms`  
     显示文件符号表节中的条目（如果有）。如果符号有关联的版本信息，也会显示。版本字符串显示为符号名的后缀，前面带有 `@` 字符。例如 `foo@VER_1`。如果该版本是解析未版本化符号引用时要使用的默认版本，则显示为后缀，前面带有两个 `@` 字符。例如 `foo@@VER_2`。
@@ -3992,6 +4006,37 @@ $ ldd /bin/ls;
 
 旧版 ldd 尝试直接执行以获取未知文件的依赖项，导致任意代码执行。
 
+### nm - 列出目标文件中的符号
+
+https://man7.org/linux/man-pages/man1/nm.1.html
+
+
+```sh
+nm [OPTIONS] [objfile]...
+```
+
+列出目标文件 `objfile`……中的符号。如果未将任何目标文件列为参数，`nm` 假定文件为 `a.out`。
+
+对于每个符号，`nm` 显示：
+
+- 符号值（地址），使用选项选择的进制，默认十六进制。
+- 符号类型。如果为小写，符号通常是局部符号；如果为大写，符号是全局（外部）符号。不过，少数小写符号用于表示特殊的全局符号（`u`、`v` 和 `w`）。
+    - `R`, `r`  
+        符号位于只读数据段。
+
+    - `T`, `t`  
+        符号位于文本（代码）段。
+
+- 符号名称。
+
+选项
+
+- `-a`, `--debug-syms`  
+    显示所有符号，甚至仅调试器符号；通常不列出这些符号。
+    
+- `-D`, `--dynamic`  
+    显示动态符号而不是普通符号。这仅对动态对象有意义，例如某些类型的共享库。
+
 ### objdump - 显示来自对象文件的信息
 
 https://man7.org/linux/man-pages/man1/objdump.1.html
@@ -4007,13 +4052,18 @@ objdump [OPTIONS] objfile...
 ```sh
 # 反汇编，使用 intel 风格语法
 objdump -d -M intel 目标文件
+
+# 转储 `.rodata` 段的原始内容
+objdump --full-contents --section=.rodata /challenge/reverse-me
 ```
 
 指令：
 - `-d, --disassemble[=symbol]`  
     显示输入文件中机器指令的汇编助记符。此选项仅反汇编预期包含指令的节。如果给出了可选的 `symbol` 参数（可能多次给出），则从（所有）`symbol` 开始显示汇编助记符。如果 `symbol` 是函数名，则反汇编将在函数末尾停止；否则将在遇到下一个符号时停止。如果没有任何 `symbol` 匹配，则不会显示任何内容。
     
-    注意，如果启用了 `--dwarf=follow-links` 选项，则链接的调试信息文件中的任何符号表都会被读入并在反汇编时使用。
+- `-D, --disassemble-all`  
+    类似 `-d`，但反汇编所有非空非 bss 节的内容，而不仅仅是预期包含指令的节。可以使用 `-j` 选择特定节。
+    > 所有内容均反汇编为指令
 
 - `-M options, --disassembler-options=options`  
     将目标特定信息传递给反汇编器。仅在某些目标上支持。如果需要指定多个反汇编器选项，则可以使用多个 `-M` 选项，或将它们放入逗号分隔的列表中。
@@ -4030,6 +4080,9 @@ objdump -d -M intel 目标文件
 
 - `-j name, --section=name`  
     显示节 `name` 的信息。此选项可以多次指定。
+
+- `-s, --full-contents`  
+    显示节的完整内容，通常与 `-j` 结合使用以请求特定节。默认情况下显示所有非空非 bss 节。默认情况下，任何压缩节都将以其压缩形式显示。为了查看解压缩形式的内容，请在命令行中添加 `-Z` 选项。
 
 ### objcopy - 复制和转换目标文件
 

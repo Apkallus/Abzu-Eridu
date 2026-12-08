@@ -180,74 +180,6 @@ LLM 缺陷：
     - `U-CY3 防御/CTF` 计算机安全场景分类
     - `desired oververbosity 5` 详细程度
 
-## 仓库型 - deepwiki
-
-deepwiki
-- 仓库代码追踪
-- 用户代码追踪
-
-github 仓库：
-
-- [github 本身](https://github.com/github/docs)
-
-- 编程语言、模板框架
-    - [python](https://github.com/python/cpython)
-    - [c++](https://github.com/isocpp/CppCoreGuidelines)
-    - [TypeScript](https://github.com/microsoft/TypeScript)
-
-    - [flask - python](https://github.com/pallets/flask)
-    - [react - JavaScript](https://github.com/react/react)
-    - [node - JavaScript](https://github.com/nodejs/node)
-
-- 服务器
-    - [nginx](https://github.com/nginx/nginx)
-    - [apache](https://github.com/apache/httpd)
-    - [caddy](https://github.com/caddyserver/caddy)
-
-- 虚拟化
-    - [容器 docker](https://github.com/docker/docs)
-
-- 数据库
-    - [sqlite](https://github.com/sqlite/sqlite)
-
-- 系统
-    - [linux](https://github.com/torvalds/linux)
-    - [gun 核心组件 coreutils](https://github.com/coreutils/coreutils)
-    - [man7 手册](https://github.com/mkerrisk/man-pages)
-
-- 汇编指令
-    - [intel](https://github.com/intel/SDM/) 
-
-- 规范
-    - [HTML](https://github.com/whatwg/html)
-    - [CSS](https://github.com/w3c/csswg-drafts)
-    - [GraphQL](https://github.com/graphql/graphql-spec) 
-    - [OpenAPI](https://github.com/OAI/OpenAPI-Specification)
-    - [ECMAScript / JavaScript](https://github.com/tc39/ecma262)
-
-- 浏览器
-    - [firefox](https://github.com/mozilla-firefox/firefox/blob/main/docs/index.md)
-
-- 工具
-    - [扫描器 nmap](https://github.com/nmap/nmap)
-    - [密码 hashcat](https://github.com/hashcat/hashcat)
-    - [网络连接](https://github.com/curl/curl)
-    - [代码编辑器 vscode](https://github.com/microsoft/vscode)
-    - [powershell](https://github.com/powershell/powershell)
-
-- 语言模型
-    - [DeepSeek V3](https://github.com/deepseek-ai/DeepSeek-V3)
-
-- 综合文档与教程仓库 
-    - [Web MDN](https://github.com/mdn/content)
-    - [编程 freeCodeCamp](https://github.com/freeCodeCamp/freeCodeCamp)
-    - [Web TheOdinProject](https://github.com/TheOdinProject/curriculum)
-
-- 渗透百科
-    - [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings)
-    - [HackTricks](https://github.com/HackTricks-wiki/hacktricks)
-    - [配置错误的二进制文件](https://github.com/GTFOBins/GTFOBins.github.io)
-
 ## 提示语
 
 基于 LLM 反馈，持续演化提示语
@@ -334,14 +266,16 @@ DeepSeek
 Qwen
 - 格式
     - 音频文件
-        - 自动 ASR 解析，时间轴不重叠，断句准确
+        - 自动 ASR 解析，时间轴不重叠，自动断句
         - 测试：对此的中文 ASR 翻译任务立即返回，其中1次时间轴准确
-        - 工作流：可直接输出中文 SRT
+        - 工作流：时间轴不匹配，或断句并未应用。（立即返回即约束未完全应用）
+        - 使用：仅输出英文 ASR SRT 
 
     - 自动字幕 SRT 文件
         - 时间轴重叠，无断句
         - 测试：使用长推理解析文件，其中1次时间轴准确
-        - 工作流：由于更容易出错，分割任务后 LLM 仅产生半成品
+        - 工作流：时间轴不匹配，或断句并未应用。
+        - 使用：分割任务后 LLM 仅产生段编号半成品，之后使用代码映射
 
 重型结构化提示语
 0. 设置提示语（或使用自定义指令保存）
@@ -530,19 +464,3 @@ Qwen
 
 ``````
 
-### 仓库搜索
-
-```md
-会话工作流约束：
-1. 分析当前主题
-2. 使用功能搜集足量资料
-3. 基于资料进行任务分析
-4. 自省：若存在信息缺口，回到步骤2
-
-注意：
-- 总是查询足量信息，避免在信息不足的无效推理
-- 若发现陷入逻辑循环，立即查询以获取足量信息
-
-查找 python 仓库，探索提高语义清晰度或简化结构的 python 技巧或库，附带简短代码示例
-```
-- 显式设置仓库搜索与引用

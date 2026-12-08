@@ -249,7 +249,7 @@ add rsp, 128 # 还原栈
 
 出错时，返回 -1，并设置 `errno` 以指示错误。
 
-## `open`、`openat`、`creat` - 打开并可能创建文件
+## open、openat、creat - 打开并可能创建文件
 
 ### SYNOPSIS
 

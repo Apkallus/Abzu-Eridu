@@ -251,12 +251,6 @@ tree [-adfghilnopqrstuvxACDFNS] [-L level [-R]] [-H baseHREF] [-T title] [-o fil
 	- 含义：间接分支追踪（Indirect Branch Tracking）。同样是 CET 的一部分，它要求所有的间接跳转（如 jmp rax、call rdx）必须跳转到一个以特殊指令（如 ENDBR64）开头的位置。
 	- 影响：这可以有效防御 JOP（Jump-Oriented Programming）和 COP（Call-Oriented Programming）等攻击，因为攻击者无法随意跳转到代码段的中间位置，只能跳转到合法的函数入口或指定的跳转板。
 
-#### nm - 列出来自目标文件中的符号
-
-- `-a, --debug-syms`
-	显示所有符号，包括仅供调试器使用的符号；通常这些符号不会被列出。
-- `-D, --dynamic`
-	显示动态符号而不是普通符号。这仅对动态对象有意义，例如某些类型的共享库。
 
 #### patchelf - 修改 ELF 文件
 

@@ -136,6 +136,54 @@ hacker@dojo:~$ gdb ./debug
 
 在 Linux x86-64 调用约定中，函数的返回值放在 `rax` 中。
 
+
+## 寄存器访问
+
+x86 架构能够独立访问寄存器的低位字节。
+
+x86_64 架构中每个寄存器的大小为 64 位，还可通过不同的寄存器名称来访问每个寄存器的低位字节。
+
+例如：`rax` 的低 32 位可通过 `eax` 访问，低 16 位通过 `ax` 访问，低 8 位通过 `al` 访问。
+
+```
+MSB                                    LSB
++----------------------------------------+
+|                   rax                  |
++--------------------+-------------------+
+                     |        eax        |
+                     +---------+---------+
+                               |   ax    |
+                               +----+----+
+                               | ah | al |
+                               +----+----+
+```
+
+寄存器名称：
+| 64-bit | 32-bit | 16-bit | 8-bit high | 8-bit low |
+|--------|--------|--------|------------|-----------|
+| rax    | eax    | ax     | ah         | al        |
+| rbx    | ebx    | bx     | bh         | bl        |
+| rcx    | ecx    | cx     | ch         | cl        |
+| rdx    | edx    | dx     | dh         | dl        |
+| rsi    | esi    | si     | —          | sil       |
+| rdi    | edi    | di     | —          | dil       |
+| rbp    | ebp    | bp     | —          | bpl       |
+| rsp    | esp    | sp     | —          | spl       |
+| r8     | r8d    | r8w    | —          | r8b       |
+| r9     | r9d    | r9w    | —          | r9b       |
+| r10    | r10d   | r10w   | —          | r10b      |
+| r11    | r11d   | r11w   | —          | r11b      |
+| r12    | r12d   | r12w   | —          | r12b      |
+| r13    | r13d   | r13w   | —          | r13b      |
+| r14    | r14d   | r14w   | —          | r14b      |
+| r15    | r15d   | r15w   | —          | r15b      |
+
+内存大小：
+- Quad Word = 8 Bytes = 64 bits
+- Double Word = 4 bytes = 32 bits
+- Word = 2 bytes = 16 bits
+- Byte = 1 byte = 8 bits
+
 ## 语法模式
 
 ### 条件分支
@@ -241,3 +289,175 @@ cmp    al,  0x..
 ```
 
 对每个字段，从访问中读出三件事：其*宽度*（来自 `rax`/`eax`/`ax`/`al`）、其*偏移*（`[rdi+X]`）和其*值*（按字段宽度对立即数进行端序修正）
+
+### and 位清除、掩码过滤
+
+```asm
+# 取最低位，可用来判断奇偶性
+and rdi, 1
+```
+```asm
+# 取最低字节
+and rdi, 0xFF
+```
+
+```asm
+# 转字母为大写，大写字母不变
+and al, 0xdf
+```
+
+### or 位设置
+
+```asm
+# 转字母为小写，小写字母不变
+# 'A' + 0x20 = 'a'
+or rdi, 0x20
+```
+
+### xor 交换
+
+```asm
+# 交换字符大小写
+xor al, 0x20
+```
+
+### 位移
+
+`SHL` `SHR`
+- 名称：逻辑（普通）位移，`SH` -> `Shift`
+- 功能：0 填充位移
+
+`SAL` `SAR`
+- 名称：算术位移，`SA` -> `Shift Arithmetic`
+- 功能：符号位移
+
+### req 重复指令
+
+#### 重复内存设置指令
+
+`REP` 前缀
+- 功能：重复一条字符串指令，直到寄存器中的计数递减为 0。
+- 寄存器：
+    - 计数寄存器 `CX`、`ECX` 或 `RCX`
+    - 源地址 `DS:SI`、`DS:ESI` 或 `DS:RSI` （若使用，若指令不使用 rsi 则无设置）
+    - 目标地址 `ES:DI`、`ES:EDI` 或 `ES:RDI`
+
+`STOS*`
+- 功能：寄存器值 -> 内存
+- 功能相同的两种形式：
+    - 显式操作数：显式指定目标操作数。目标位置已固定，仅大小设置生效。示例 4字：
+        - `rep stos QWORD PTR [rdi]` 有效
+        - `rep stos QWORD PTR [x]` 有效，使用限定符大小，而位置被忽略
+        - `rep stosq x` 有效，使用助记符大小，而位置被忽略
+        - `rep stosq BYTE PTR [rdi]` 注意无效，助记符与限定符大小不匹配的报错
+
+    - 无操作数：提供 `STOS` 指令的字节、字、双字和四字版本的“短形式”。目标操作数和源操作数的大小由助记符选择 `STOSB` `STOSW` `STOSD` `STOSQ`。示例，4字：
+        - `rep stosq`
+
+- 寄存器：
+    - 源寄存器 `AL`、`AX` 或 `EAX` 
+    - 目标内存位置地址 `ES:EDI` 或 `ES:DI`
+
+
+- 传输后 `(E)DI` 寄存器根据 `EFLAGS` 寄存器中 `DF` 标志的设置递增或递减。
+    - 如果 `DF` 标志为 0，寄存器递增
+    - 如果 `DF` 标志为 1，寄存器递减
+
+`CLD`
+- 清空方向寄存器 `DF`
+
+`STD`
+- 设置方向寄存器 `DF`
+
+```asm
+/**
+REP STOS(
+    addr: rdi
+    direction: DF
+    count: rcx
+    value: rax = 0
+)
+ */
+
+sub rsp, 256
+
+mov rdi, rsp # 设置初始内存位置
+cld # 内存指针递增
+mov rcx, 32 # 循环次数 = 256 / 8
+mov rax, 0 # 设置覆盖值
+rep stosq 
+
+add rsp, 256
+```
+
+```asm
+# 等效手动 while 循环
+/**
+foo(
+    addr: rdi
+    count: rcx
+    value: 0
+)
+ */
+
+sub rsp, 256
+mov rdi, rsp
+
+mov rcx, 0
+loop:
+    cmp rcx, 32
+    je done
+
+    mov QWORD PTR [rdi], 0
+    inc rcx
+    add rdi, 8
+
+    jmp loop
+
+done:
+
+add rsp, 256
+```
+
+#### 搜索字符串
+
+`REP*` 前缀
+- 功能：重复一条字符串指令，直到寄存器中的计数递减为 0 或 `ZF` 被设置或清除（为0或非0）。
+- 前缀
+    - `REPE` `REPZ`——为零
+    - `REPNE` `REPNZ`——非零
+
+- 寄存器：
+    - 计数寄存器 `CX`、`ECX` 或 `RCX`
+    - 源地址 `DS:SI`、`DS:ESI` 或 `DS:RSI`
+    - 目标地址 `ES:DI`、`ES:EDI` 或 `ES:RDI`
+    - 结束循环标志 `ZF`
+
+`SCAS*`
+- 功能：比较内存与寄存器值
+- 显式操作数形式和无操作数形式
+- 寄存器：
+    - 内存操作数地址 `ES:(E)DI`
+    - 寄存器值 `AL`、`AX` 或 `EAX`
+    - 状态标志 `EFLAGS`
+
+- 传输后 `(E)DI` 寄存器根据 `EFLAGS` 寄存器中 `DF` 标志的设置递增或递减。
+
+```asm
+/** 计算字符串长度
+repne scasb(
+    addr: rdi
+    direction: DF 
+    count: rcx = -1
+    value: rax = 0
+)
+ */
+
+mov rdi, [rsp + 0x10] # 被查找的目标字符串指针
+cld # 内存指针递增
+mov rcx, -1 # 0xff..ff 循环计数无长度限制，之后反转即得到执行次数
+mov rax, 0 # 查找 `\x00` 终止符
+repne scasb # 逐字节查找
+
+not rcx # 反转得到终止符偏移
+```

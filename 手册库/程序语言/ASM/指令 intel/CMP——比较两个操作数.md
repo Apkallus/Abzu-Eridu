@@ -1,3 +1,5 @@
+https://intel.github.io/SDM/instruction/CMP.html
+
 # CMP——比较两个操作数
 
 指令类别：scalar、integer/arithmetic/binary、integer/comparison

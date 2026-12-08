@@ -740,6 +740,45 @@ GDB 提供以下方法来控制数组、结构和符号的打印方式。
 - `info all-registers`  
     打印所有寄存器的名称和值，包括浮点寄存器和向量寄存器（在所选栈帧中）。
 
+## 16 检查符号表
+
+本章描述的命令允许查询程序中定义的符号（变量、函数和类型的名称）。
+
+### `info address symbol` - 输入符号名，得到地址
+
+```gdb
+info address symbol
+```
+> 输入 info address 或 symbol 后，两次 `Tab` 键即得到符号表
+
+描述 `symbol` 的数据存储位置。对于寄存器变量，这表示它保存在哪个寄存器中。对于非寄存器局部变量，这会打印该变量始终存储所在的栈帧偏移。
+
+注意与 `print &symbol` 的对比：后者对寄存器变量完全不起作用，而对于栈局部变量，它会打印变量当前实例的精确地址。
+
+### `info symbol addr` - 输入地址，得到符号名
+
+```gdb
+info symbol addr
+```
+
+打印存储在地址 `addr` 处的符号名称。如果没有符号恰好存储在 `addr` 处，GDB 会打印最近的符号及其偏移：
+
+```gdb
+(gdb) info symbol 0x54320
+_initialize_vx + 396 in section .text
+```
+
+这与 `info address` 命令相反。你可以用它根据地址找出变量或函数的名称。
+
+对于动态链接的可执行文件，还会打印包含该符号的可执行文件或共享库的名称：
+
+```gdb
+(gdb) info symbol 0x400225
+_start + 5 in section .text of /tmp/a.out
+(gdb) info symbol 0x2aaaac2811cf
+__read_nocancel + 6 in section .text of /usr/lib64/libc.so.6
+```
+
 ## 17 更改执行
 
 可将新值存入变量或内存位置，向程序发送信号，从不同地址重新开始执行，甚至提前从函数返回。

@@ -483,7 +483,7 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/DocumentFragment
 
 文档片段接口，表示一个没有父对象的最小文档对象。
 
-注意，无 `innerHTML` 属性，读取结构需添加到元素再使用元素的 `innerHTML`
+> 注意，无 `innerHTML` 属性，读取结构需添加到元素再使用元素的 `innerHTML`。使其相对直接添加到容器 `div` `template` 更为繁琐
 
 ## Document
 
@@ -494,6 +494,31 @@ const form = document.createElement('form');
 form.method = 'post';
 document.documentElement.append(form);
 ```
+
+### Document：createTreeWalker() 方法
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/Document/createTreeWalker
+
+创建器方法返回新创建的 `TreeWalker` 对象。
+
+```js
+createTreeWalker(root)
+createTreeWalker(root, whatToShow)
+createTreeWalker(root, whatToShow, filter)
+```
+
+- `root`  
+    表示 TreeWalker 对象的根节点的 Node
+
+- `whatToShow` 可选  
+    表示位掩码的 `unsigned long`。由 `NodeFilter` 的常属性组合而成。
+
+- `filter` 可选  
+    回调函数或含 `acceptNode()` 方法的对象。对于所接受的任意节点，将调用此函数或方法决定是否在迭代节点列表中包含此节点：
+
+    - `NodeFilter.FILTER_ACCEPT` 包含此节点。
+    - `NodeFilter.FILTER_REJECT` 不包含以此节点为根的子树中的任意节点。
+    - `NodeFilter.FILTER_SKIP` 不包含此节点。
 
 ### Document：caretRangeFromPoint() 方法
 
@@ -900,6 +925,18 @@ elementList = baseElement.querySelectorAll(selectors);
 
 - `selectors`  
     一组 CSS 选择器，使用 `,` 分隔  
+
+### Element.attributes
+
+属性返回一个注册到指定节点的所有属性节点的实时集合。
+
+### Element.getAttributeNames()
+
+返回一个`Array`，该数组包含指定元素 `Element` 的所有属性名称，如果该元素不包含任何属性，则返回一个空数组。
+
+```js
+let attributeNames = element.getAttributeNames();
+```
 
 ### Element.getAttribute()
 

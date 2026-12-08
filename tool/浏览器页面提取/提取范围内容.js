@@ -67,7 +67,7 @@ const conf_dict = {
     /** 预配置模式可输入多个范围 */
     // man7 手册：从 name 到脚注分割线
     "man7": {
-        hostname: ["man7.org"],
+        hostname: ["www.man7.org"],
         conf: [
             {
                 selector_start: '#NAME', 

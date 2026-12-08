@@ -161,3 +161,33 @@ https://man7.org/linux/man-pages/man3/_exit.3.html
 ### 返回值
 
 这些函数不返回。
+
+## `strcmp` - 字符串比较
+
+https://www.man7.org/linux/man-pages/man3/strcmp.3.html
+
+### 库
+
+标准 C 库（`libc`，`-lc`）
+
+### 概要
+
+```c
+#include <string.h>
+
+int strcmp(const char *s1, const char *s2);
+```
+
+### 描述
+
+`strcmp()` 函数比较两个字符串 `s1` 和 `s2`，如同调用 `memcmp(3)`。
+
+它等价于
+
+```c
+memcmp(s1, s2, MIN(strlen(s1),strlen(s2))+1)
+```
+
+### 返回值
+
+参见 `memcmp(3)`。

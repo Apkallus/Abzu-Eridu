@@ -67,6 +67,12 @@ gcc -masm=intel -O2 -fno-stack-protector -fno-asynchronous-unwind-tables -fno-un
 - 系统调用被设置为普通调用，需手动修改
 
 ```sh
+# 编译位置无关可执行文件
+gcc -nostdlib -lgcc -no-pie asm_test.s -o asm_test.exe
+```
+
+
+```sh
 # 编译共享库
 gcc -shared -fPIC lib_test.c -o lib_test.so 
 gcc -shared -fPIC lib_test.s -o lib_test.so 
