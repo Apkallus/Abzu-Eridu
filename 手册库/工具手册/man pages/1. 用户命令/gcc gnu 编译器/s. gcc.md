@@ -5,38 +5,7 @@
 
 [手册](https://man7.org/linux/man-pages/man1/gcc.1.html)
 
-## 简要目录
-
-https://gcc.gnu.org/onlinedocs/gcc/
-
-1. GCC 支持的编程语言
-2. GCC 支持的语言标准
-3. GCC 命令选项
-4. C 实现定义行为
-5. C++ 实现定义行为
-6. C 语言族的扩展
-7. GCC 提供的内建函数
-8. C++ 语言扩展
-9. GNU Objective-C 特性
-10. 二进制兼容性
-11. `gcov`——测试覆盖率程序
-12. `gcov-tool`——离线 gcda 配置文件处理工具
-13. `gcov-dump`——离线 gcda 与 gcno 配置文件转储工具
-14. `lto-dump`——用于转储 LTO 目标文件的工具
-15. GCC 已知问题与故障的常见原因
-16. 报告缺陷
-17. 如何获取 GCC 帮助
-18. 为 GCC 开发做贡献
-
-- [资助自由软件]
-- [GNU 工程与 GNU/Linux]
-- [GNU 通用公共许可证]
-- [GNU 自由文档许可证]
-- [GCC 贡献者]
-- [附录 A 索引]
-
-
-## 手册
+# gcc
 
 ```sh
 gcc [-c|-S|-E] [-std=standard]
@@ -48,12 +17,47 @@ gcc [-c|-S|-E] [-std=standard]
     [-o outfile] [@file] infile...
 ```
 
+## 使用
 
-例：
 ```sh
-# 无链接库、静态
-gcc -nostdlib -static -o shellcode-elf shellcode.s
+# 仅汇编为目标文件
+gcc -c asm_test.s -o asm_test.o
 ```
+
+```sh
+# 编译共享库
+gcc -shared -fPIC lib_test.c -o lib_test.so 
+gcc -shared -fPIC lib_test.s -o lib_test.so 
+
+# 待测试：手动编译 pam 共享库
+gcc -shared -fPIC -ldl -lpam pam_permit.c -o pam_permit.so 
+```
+- 常规库名格式 `lib*.so*`
+
+```sh
+# 编译位置无关可执行文件
+gcc -nostdlib -no-pie asm_test.s -lgcc -o asm_test.exe
+```
+
+```sh
+# 导入库
+
+# 目标文件型
+# 输入多个目标文件，导入库的目标文件格式
+gcc -nostdlib -no-pie asm_test.o lib_atoi.o lib_itoa.o -lgcc -o asm_test.exe
+
+# 共享库型
+# 导入 -L 绝对路径 lib*.so 共享库，由于链接步骤包含路径分隔符 `/`，解析依赖时直接定位，而不搜索目录
+gcc -nostdlib -no-pie asm_test.s -L $HOME -l_atoi -l_itoa -lgcc -o asm_test.exe
+
+# 导入 -L 相对路径 lib*.so 共享库，ld 设置可执行文件的运行时库搜索路径
+gcc -nostdlib -no-pie -Wl,-rpath,"$HOME" asm_test.s -L . -l_atoi -l_itoa -lgcc -o asm_test.exe
+```
+- 参数位置：主调在前，被调在后
+- 类似库名称格式，`lib[中间名称].so` 前后缀被忽略，仅设置 `-l` + 中间名称
+    - 对于库名称 ` lib_atoi.so` > 中间名称 `_atoi` > 参数名 `-l_atoi`
+
+
 
 ```sh
 # 查找函数/宏对应头文件
@@ -62,25 +66,11 @@ grep -R "_mm_clflush" "$(gcc -print-file-name=include)"
 
 ```sh
 # 对 c 进行汇编后修改为 shellcode
-gcc -masm=intel -O2 -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-pie -fno-ident -fno-inline -S -o microarch_prefetch.s microarch_prefetch.c
+gcc -masm=intel -O2 -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-pie -fno-ident -fno-inline -S microarch_prefetch.c -o microarch_prefetch.s
 ```	
 - 系统调用被设置为普通调用，需手动修改
 
-```sh
-# 编译位置无关可执行文件
-gcc -nostdlib -lgcc -no-pie asm_test.s -o asm_test.exe
-```
-
-
-```sh
-# 编译共享库
-gcc -shared -fPIC lib_test.c -o lib_test.so 
-gcc -shared -fPIC lib_test.s -o lib_test.so 
-
-# 待测试：手动编译 pam 共享库
-gcc -shared -fPIC -ldl -lpam -o pam_permit.so pam_permit.c
-```
-- 常规库名格式 `lib*.so*`
+### 滥用
 
 ```sh
 # 文件读取
@@ -99,6 +89,8 @@ gcc @/flag
 # `-s` 设置残留到参数，而非作为 bash 脚本
 gcc -wrapper /bin/bash,-s,-p test.c
 ```
+
+## 手册
 
 ### 3.2 控制输出种类的选项
 
@@ -132,6 +124,7 @@ gcc -wrapper /bin/bash,-s,-p test.c
     编译或汇编源文件，但不链接。链接阶段完全不执行。最终输出为每个源文件一个目标文件。
 
     默认情况下，源文件的目标文件名是将后缀 `.c`、`.i`、`.s` 等替换为 `.o`。
+    > 替代 `as` 汇编工具
 
 - `-S`, `--assemble`  
     在编译本身阶段后停止；不进行汇编。对于每个指定的非汇编器输入文件，输出为汇编器代码文件。
@@ -243,6 +236,13 @@ GCC 支持若干命令行选项，用于控制向通常生成的代码中添加�
 
     - `-ldl`：链接 libdl 库，在使用 dlsym 时添加
     > 库版本不一致或导致异常
+
+    GCC 将 `-l` 选项直接传递给链接器。
+
+    链接器在标准目录列表中搜索库。搜索的目录包括若干标准系统目录以及通过 `-L` 指定的任何目录。
+
+    链接器按指定顺序搜索和处理库与目标文件。主调在前，被调（库）在后
+
 - 
     ```
     -nostdlib
@@ -295,6 +295,15 @@ GCC 支持若干命令行选项，用于控制向通常生成的代码中添加�
     这些选项未经 GCC 解释直接传递给链接器。这些选项的含义请参阅链接器文档。
 
     > `-z execstack` 栈执行
+
+- 
+    ```
+    -Wl,option
+    --for-linker=option
+    --for-linker option
+    ```
+    将 `option` 作为选项传递给链接器。如果 `option` 包含逗号，则在逗号处拆分为多个选项。可使用此语法向选项传递参数。例如，`-Wl,-Map,output.map` 将 `-Map output.map` 传递给链接器。使用 GNU 链接器时，也可以使用 `-Wl,-Map=output.map` 获得相同效果。
+
 
 ### 3.18 代码生成约定选项
 

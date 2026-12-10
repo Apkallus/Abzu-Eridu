@@ -23,7 +23,8 @@
  * 2. 查找目标元素
  * 3. 应用排除列表
  * 
- * 若站点格式不规则，仅在主容器中顺序查找
+ * 通常使用单一主节点，天然按文档顺序访问节点
+ * 仅在文档与视觉顺序不匹配时，手动设置多根节点
  */
 
 /**  
@@ -31,14 +32,15 @@
  * @typedef {Object} Query
  * @property {string} element - 元素 css 选择器
  * @property {'outerHTML' | 'innerText' | undefined} [ser_type] - 提取序列化类型
- * @property {string[] | undefined} [exclude_list] - 排除元素 css 选择器列表
+ * @property {string[] | undefined} [remove_list] - 排除元素 css 选择器列表
  */  
 
 /**  
  * 根节点与查询列表
  * @typedef {Object} Item
- * @property {string | undefined} root_node - 查询的根节点
- * @property {Query[]} query_list - 查询列表
+ * @property {string | undefined} [root_node] - walker 的根节点
+ * @property {Query[]} query_list - walker 查询列表
+ * @property {string[] | undefined} [reject_list] - walker 子树拒绝列表
  */ 
 
 /**  
@@ -74,45 +76,39 @@ const conf_dict = {
     "pwn.college 模块详情": {
         hostname: ["pwn.college"],
         item_list: [
-            /* 模块名 */
             {
-                root_node: "main > div.jumbotron",
+                root_node: "main",
                 query_list: [
+                    /* 模块名 */
                     {   
                         element: 'h1', 
                     },
-                ]
-            },
-            /* 模块描述 */
-            {
-                root_node: "main > div.container",
-                query_list: [
+                    /* 模块描述 */
                     // 导航 jumbotron 的后一个兄弟容器 container 
                     // -> 选择第一个子元素、类型为 div 、非模块挑战
                     { 
-                        element: 'div.container > div:first-child:not(#module-content)',
-                        exclude_list: ["a.github-edit-link"],
+                        element: 'div.jumbotron + div.container > div:first-child:not(#module-content)',
+                        remove_list: ["a.github-edit-link"],
                     },
-                ]
-            },
-            /** 模块内容 */
-            {
-                root_node: "#module-content",
-                query_list: [
+                    /** 模块内容 */
                     { 
                         element: 'h2:not(.button-wrapper)',
                     },
                     { 
                         element: 'div.description-content',
-                        exclude_list: ["a.github-edit-link"],
+                        remove_list: ["a.github-edit-link"],
                     },
                     { 
                         element: 'h4',
                     },
                     { 
                         element: 'div.embed-responsive',
-                        exclude_list: ["a.github-edit-link"],
+                        remove_list: ["a.github-edit-link"],
                     },
+                ],
+                reject_list: [
+                    // class .row 均非标题或描述
+                    '.row'
                 ]
             }
         ]   
@@ -156,19 +152,19 @@ const DEFAULT_SER_TYPE = 'outerHTML';
  * @param {Query} query 
  */
 function grep_with_exclusions(node, query) {  
-    const exclude_list = query.exclude_list;
+    const remove_list = query.remove_list;
     // 使用配置的序列类型提取，或默认值
     const ser_type = query.ser_type ?? DEFAULT_SER_TYPE;
     let target = node;
 
     // 若存在排除列表
-    if (exclude_list !== undefined) {
+    if (remove_list !== undefined) {
         // 创建克隆节点
         target = node.cloneNode(true);
         // 批量查询，并移除
-        const selectors = exclude_list.join(',');
-        console.log('selectors', selectors);
-        target.querySelectorAll(selectors).forEach(el => el.remove());
+        const remove_selectors = remove_list.join(',');
+        console.log('移除', remove_selectors);
+        target.querySelectorAll(remove_selectors).forEach(el => el.remove());
     } 
 
     // 提取内容
@@ -191,12 +187,22 @@ function get_item(item, res_list) {
         ? document.querySelector(item.root_node)
         : window.document;
     const query_list = item.query_list;
+    // 批量拒绝选择器
+    const reject_selecters = item.reject_list?.join(',');
 
     /** 
-     * 回调函数：若匹配 css 选择器，调用排除与提取函数
+     * 回调函数：
+     * 1. 跳过拒绝列表
+     * 2. 若匹配 css 选择器，调用排除与提取函数
      * @param {Node} node 
      */
     function get_node(node) {
+        // 使用批量拒绝选择器
+        if(reject_selecters && node.matches(reject_selecters)){
+            console.log("拒绝节点子树", node);
+            return NodeFilter.FILTER_REJECT;
+        }
+        // 逐个查询并应用对应的拒绝列表
         for(const query of query_list){
             if(node.matches(query.element)){
                 console.log("节点匹配", node);

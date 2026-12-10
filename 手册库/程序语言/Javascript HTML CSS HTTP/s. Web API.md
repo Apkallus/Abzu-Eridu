@@ -723,6 +723,7 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/DOMRect
 ### Element.matches()
 
 如果元素被指定的选择器字符串选择，返回 `true`; 否则返回 `false`。
+> 支持批量查询，使用 `,` 分隔
 
 ```js
 matches(selectors)
