@@ -868,7 +868,9 @@ def build_header(pos: Pos, col: col_obj, next_head_id: int):
 def set_header(col: col_obj):
     """
     新生字符
-    - 若无任何字符时，初始化列
+    - 若无任何字符时，初始化列，所有头部使用列配置
+        - 此处使用相同速度，若尝试列内速度差异，应在头部保存速度配置
+
     - 初始化或继续下落，均创建一个新生字符
     """
 

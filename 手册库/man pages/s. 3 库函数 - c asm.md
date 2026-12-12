@@ -191,3 +191,4 @@ memcmp(s1, s2, MIN(strlen(s1),strlen(s2))+1)
 ### 返回值
 
 参见 `memcmp(3)`。
+

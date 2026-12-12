@@ -3,13 +3,17 @@
 markdown
 
 emoji:
-- 🌟 核心资源
-- ♾️ 持续使用的资源
-- 📌 当前
-- 📅 之后
-- 🔍 待查看
-- ❓ 未定
-- ⏸️ 长久搁置
+- 资源
+    - 🌟 核心
+    - ✨ 可用
+    - ♾️ 持续使用
+
+- 状态
+    - 📌 当前
+    - 📅 之后
+    - 🔍 待查看
+    - ❓ 未定
+    - ⏸️ 长久搁置
 
 文件目录名标记：
 - `o` 进行中
@@ -61,17 +65,16 @@ emoji:
 
 - 速查手册、载荷示例
     - [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) ♾️
-    - [HackTricks wiki](https://book.hacktricks.wiki/) 📌
-        - 实战化攻防技巧百科，覆盖渗透全流程各类服务与场景。
+    - [HackTricks wiki](https://book.hacktricks.wiki/) ♾️
     - [Hacker Recipes](https://www.thehacker.recipes/) 📌
-        - 按“配方”组织的攻击路径手册，侧重红队与内网渗透流程。
     - [OWASP 速查表系列](https://cheatsheetseries.owasp.org/)
-        - 开发/防御向的 Web 安全最佳实践速查文档。
     - [OWASP Community](https://owasp.org/www-community/)
-        - 社区维护的 Web 安全知识与漏洞分类参考库。
-
         - 按漏洞分类的常用 payload 与技巧合集。
-    - [二进制挑战文档](https://guyinatuxedo.github.io/index.html)
+
+- 概念
+    - [ctf-wiki](https://ctf-wiki.org/) 📌
+    - [Nightmare](https://guyinatuxedo.github.io/index.html)
+    - [ike - 停止更新](https://ike.mahaloz.re/)
 
 - 漏洞库
     - Exploit-DB
@@ -185,6 +188,8 @@ emoji:
 
     - https://datanoisetv.github.io/practical-reverse-engineering/front/preface
 
+    - [逆向工程教程](https://github.com/mytechnotalent/Reverse-Engineering)
+
 - 恶意软件分析
     - 《Rootkit 和 Bootkit 现代恶意软件逆向分析和下一代威胁（Rootkits and Bootkits: Reversing Modern Malware and Next Generation Threats）》 Alex Matrosov (2019)
 
@@ -222,8 +227,10 @@ windows
 
 - https://ieeexplore.ieee.org/Xplore/home.jsp
 
+- YouTube LiveOverflow
 
 汇编
+- [x86-64 Assembly Language Programming with Ubuntu](https://open.umn.edu/opentextbooks/textbooks/733)
 - The Art of 64-Bit Assembly, Volume 1
 - Modern X86 Assembly Language Programming
 - [Reverse Engineering for Beginners](https://beginners.re/)
@@ -268,6 +275,10 @@ SQL
 
 - [RPISEC Modern Binary Exploitation](https://github.com/RPISEC/MBE) ❓
     二进制漏洞利用课程的材料，旨在教授漏洞研究、逆向工程和二进制漏洞利用方面的技能。
+
+### 大型资源库
+
+[公开教材](https://open.umn.edu/opentextbooks/)
 
 ## 线路
 
@@ -570,39 +581,9 @@ SQL
         - 《From Day Zero to Zero Day: A Hands-On Guide to Vulnerability Research》 Eugene Lim (2025)
             - 代码审计、逆向工程、模糊测试
 
-    - 主题教学型
+    - 主题教学型 ❓
         - [ost2 学习路径](https://ost2.fyi/Learning-Paths.html)
             - 其中 [课程发现](https://p.ost2.fyi/courses) 不包含所有课程 
-            - 分析
-                1. Debuggers 1001:  
-                    Visual Studio
-
-                2. Architecture 1001:  
-                    x86-64 Assembly
-
-                - 调试器
-                    - Debuggers 1011:  
-                        Introductory WinDbg
-
-                    - Debuggers 1012:  
-                        Introductory GDB
-
-                - 反汇编工具
-                    - Debuggers 1102:  
-                        Introductory Ghidra
-
-                - Reverse Engineering 3201:  
-                    Symbolic Analysis
-
-            - 漏洞
-                1. Vulnerabilities 1001:  
-                    C-Family Implementation Vulnerabilities
-
-                2. Vulnerabilities 1002:  
-                    C-Family Implementation Vulnerabilities
-
-                3. Fuzzing 1001:  
-                    Introductory white-box fuzzing with AFL++
 
     - 审计 ❓
         - 《The Art of Software Security Assessment》(2006)
@@ -613,8 +594,6 @@ SQL
 
 
     - 主题技巧型
-        - https://guyinatuxedo.github.io/index.html
-        - https://ctf-wiki.org/pwn/linux/user-mode/environment/
         - https://github.com/ir0nstone/cybersec-notes/tree/master
 
     - 专项技巧型
@@ -622,7 +601,6 @@ SQL
         - https://github.com/DhavalKapil/heap-exploitation
 
     - 手册/速查
-        - [GDB](https://sourceware.org/gdb/current/onlinedocs/gdb.html/)
         - [ROPgadget 作者的 shellcode 库](https://shell-storm.org/shellcode/index.html)
         - [afl++](https://aflplus.plus/docs/)
 

@@ -2424,62 +2424,6 @@ echo 'test' | tee file.txt
 ps auxww | tee >(head -n1) >(grep /challenge) > /dev/null
 ```
 
-### grep
-
-https://www.man7.org/linux/man-pages/man1/grep.1.html
-
-```sh
-grep [OPTION]... PATTERNS [FILE]...
-grep [OPTION]... -e PATTERNS ... [FILE]...
-grep [OPTION]... -f PATTERN_FILE ... [FILE]...
-```
-
-`grep` 在每个`FILE`中搜索模式。  
-在第一个形式中（如果没有 -e 或 -f 选项），第一个操作数模式是由换行符分隔的一个或多个模式，grep 会打印出与模式匹配的每一行。
-
-此外，还提供了两个变体程序 egrep 和 fgrep。egrep 等同于 grep -E。fgrep 等同于 grep -F。直接以 egrep 或 fgrep 的形式调用已被弃用，但提供这些选项是为了允许依赖它们的旧应用程序无需修改即可运行。
-
-参数
-- `-n`  
-	显式匹配行的行号
-- `-r, --recursive`  
-	递归搜索目录
-- `-R, --dereference-recursive`
-    递归读取每个目录下的所有文件。跟随所有符号链接，与 -r 不同。
-- `-E, --extended-regexp` 
-	将模式解释为扩展正则表达式。
-- `-P, --perl-regexp`
-	将模式解释为 perl 正则表达式。
-	- `(?<=foo)`
-		匹配 foo 但不包含在结果中
-- `-m NUM, --max-count=NUM`
-	在读取 NUM 行匹配内容后停止读取文件。
-- `-o, --only-matching`
-	仅打印匹配（非空）的行部分，每个这样的部分单独输出在一行上。
-
-匹配控制：
-- `-v, --invert-match`  
-	反转匹配的意义，选择不匹配的行。(-v 由 POSIX 指定。)
-- `-i, --ignore-case`
-    忽略模式和输入数据中的大小写差异，使仅在大小写上不同的字符能够匹配。
-
-上下文行控制：
-- `-A NUM, --after-context=NUM`
-    在匹配行后打印 NUM 行的后续上下文。
-
-- `-B NUM, --before-context=NUM`
-    在匹配行前打印 NUM 行的前导上下文。
-
-- `-C NUM, -NUM, --context=NUM`
-    打印 NUM 行的输出上下文。
-
-General Output Control:
-- `-q, --quiet, --silent` 安静模式；不将任何内容写入标准输出。如果找到任何匹配项，即使检测到错误，也会立即以零状态退出。另请参阅 -s 或 --no-messages 选项。  
-	可用来在脚本的条件表达式中根据返回值判断是否找到。
-
-File and Directory Selection
-`-a, --text`
-    跨原始字节强制进行文本模式扫描
 
 ### diff
 

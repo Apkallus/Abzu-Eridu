@@ -53,15 +53,13 @@ const MOUSE_SELECT_MULTI = "鼠标连续拾取";
  * 保存常用网站的提取模式
  * @type { Object<string, ConfItem> }
  * 
- * @todo 或添加排除列表，但注意与已有的容器型提取脚本的功能重叠
+ * 默认提取边界为闭区间 `[]`，包含首尾元素
  */
 const conf_dict = {
-    /** 鼠标模式的边界应为闭区间 `[]`，此时连续两次点击相同元素即得到此元素 */
+    /** 鼠标模式的边界为闭区间，连续两次点击相同元素即得到此元素 */
     [MOUSE_SELECT_MULTI]: {
         hostname: undefined,
         conf: {
-            include_start: true,
-            include_end: true
         }
     },
     /** 预配置模式可输入多个范围 */
@@ -72,8 +70,6 @@ const conf_dict = {
             {
                 selector_start: '#NAME', 
                 selector_end: '.footline',
-                include_start: true,
-                include_end: true
             }
         ]
     },
@@ -99,13 +95,11 @@ const conf_dict = {
     },
     // gnu 文档结构不规则，排除导航
     "sourceware 与 gnu 分页" : {
-        hostname: ["sourceware.org", "www.gnu.org"],
+        hostname: ["sourceware.org", "www.gnu.org", "gcc.gnu.org"],
         conf: [
             {
                 selector_start: 'body', 
                 selector_end: 'body',
-                include_start: true,
-                include_end: true,
                 exclude_list: ['.nav-panel', 'hr']
             },
         ]
@@ -135,15 +129,18 @@ function extract_between_element(element_start, element_end, conf) {
     // 传入开头、结尾
     // 创建范围元素，得到类文档结构
     const range = document.createRange();
+    // 默认提取边界闭区间 `[]`，包含首尾元素
+    const include_start = conf.include_start ?? true;
+    const include_end = conf.include_end ?? true;
 
     // 是否包含当前元素，使用区间标记
-    if (conf.include_start){
+    if (include_start){
         range.setStartBefore(element_start);  
     } else {
         range.setStartAfter(element_start);  
     }
 
-    if (conf.include_end){
+    if (include_end){
         range.setEndAfter(element_end);    
     } else {
         range.setEndBefore(element_end);    

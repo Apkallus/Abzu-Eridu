@@ -4,8 +4,9 @@ case $- in
 esac
 
 
-# 设置命令的颜色选项别名
+# 总是设置命令的颜色选项别名
 alias ls='ls --color=auto'
+alias grep='grep --color=auto'
 
 
 # 检查标记文件，tmp 每次清空，确保仅执行一次
@@ -17,6 +18,9 @@ if [ -f $BASHRC_FLAG_PATH ]; then
     return
 fi
 
+# 创建标记文件
+touch $BASHRC_FLAG_PATH
+
 # 设置 set 命令的前缀
 PS4='${BASH_SOURCE} >>> '
 
@@ -24,9 +28,6 @@ PS4='${BASH_SOURCE} >>> '
 # 之前作为复制目录时，每次将被移除重建。作为软链接目录仅需设置1次
 CHALLENGE_DIR='/challenge'
 MY_COPY_DIR=~/challenge-dir
-
-# 创建标记文件
-touch $BASHRC_FLAG_PATH
 
 # 使用 set 命令显示执行的命令
 set -x
