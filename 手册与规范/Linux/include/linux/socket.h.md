@@ -24,4 +24,4 @@ struct sockaddr_unsized {
 	char			sa_data[];	/* 柔性地址数据 */
 };
 ```
-- `__kernel_sa_family_t` 仅为2字节类型，并非实现
+- `__kernel_sa_family_t` 2字节无符号 short

@@ -43,8 +43,8 @@ gcc -nostdlib -no-pie asm_test.s -lgcc -o asm_test.exe
 # 导入库
 
 # 目标文件型
-# 输入多个目标文件，导入库的目标文件格式
-gcc -nostdlib -no-pie asm_test.o lib_atoi.o lib_itoa.o -lgcc -o asm_test.exe
+# 导入库的目标文件格式
+gcc -nostdlib -no-pie asm_test.s lib_atoi.o lib_itoa.o -lgcc -o asm_test.exe
 
 # 共享库型
 # 导入 -L 绝对路径 lib*.so 共享库，由于链接步骤包含路径分隔符 `/`，解析依赖时直接定位，而不搜索目录
@@ -57,6 +57,8 @@ gcc -nostdlib -no-pie -Wl,-rpath,"$HOME" asm_test.s -L . -l_atoi -l_itoa -lgcc -
 - 类似库名称格式，`lib[中间名称].so` 前后缀被忽略，仅设置 `-l` + 中间名称
     - 对于库名称 ` lib_atoi.so` > 中间名称 `_atoi` > 参数名 `-l_atoi`
 
+- ⚠️ 注意：
+    - `.so` 方案触发 `brk`，当挑战程序拦截此调用时，导致失败。而 `.o` 方案通常成功
 
 
 ```sh
@@ -273,6 +275,7 @@ GCC 支持若干命令行选项，用于控制向通常生成的代码中添加�
     --static
     ```
     在支持动态链接的系统上，这会覆盖 `-pie` 并阻止与共享库链接。在其他系统上，此选项无效。
+    > 注意，阻止链接共享库 `.so`
 
 - 
     ```

@@ -68,6 +68,10 @@ const conf_dict = {
         hostname: ["www.man7.org", "man7.org"],
         conf: [
             {
+                selector_start: 'h1', 
+                selector_end: 'h1',
+            },
+            {
                 selector_start: '#NAME', 
                 selector_end: '.footline',
             }

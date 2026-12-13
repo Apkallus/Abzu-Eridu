@@ -934,6 +934,8 @@ strace -e write -c testa.py
 
     如果指定 `delay_enter=delay` 或 `delay_exit=delay` 选项，则执行延迟注入：被跟踪进程分别在进入或退出系统调用时被延迟 `delay` 指定的时间段。`delay` 规格的格式在“时间规格格式说明”一节中描述。
 
+    > 挑战程序 `inject=brk:signal=SIGKILL` 导致共享库加载时被终止
+
 ### watch - 定期执行程序，全屏显示输出
 
 https://man7.org/linux/man-pages/man1/watch.1.html
@@ -1866,6 +1868,14 @@ du [OPTION]... --files0-from=F
     仅显示每个参数的总数
     
 ## 系统控制与信息
+
+### `lscpu` - 显示 CPU 架构信息
+
+```sh
+lscpu [options]
+```
+
+`lscpu` 从 `sysfs`、`/proc/cpuinfo` 以及任何适用的架构特定库（例如 Powerpc 上的 `librtas`）收集 CPU 架构信息。命令输出可以针对解析进行优化，也可以针对人类易读性进行优化。这些信息包括例如 CPU、线程、核心、插槽以及非统一内存访问（NUMA）节点的数量。还有关于 CPU 缓存和缓存共享、家族、型号、bogoMIPS、字节序、步进和微码版本的信息。
 
 ### dmesg - 打印或控制内核环形缓冲区
 
@@ -3893,6 +3903,11 @@ readelf /challenge/substitution-sorcery -sW | grep ' d$'
   40: 0000000000002140   128 OBJECT  LOCAL  DEFAULT   18 d
 ```
 - 128 字节对象，第18段
+
+```sh
+# 查看可执行文件的共享库依赖与搜索路径
+readelf -d 路径
+```
 
 选项
 

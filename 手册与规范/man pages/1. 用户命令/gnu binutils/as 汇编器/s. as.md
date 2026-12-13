@@ -46,12 +46,23 @@ buf:
 ```
 
 ```asm
-# 构造字符串字面量，自动使用 0结尾
-_start:
-    lea rdi, [rip + path] # # 动态计算符号地址
+# 传递字符串指针：构造字符串字面量，自动使用 0结尾
+
+lea rdi, [rip + path] # 动态计算符号地址
 
 path:
     .asciz "/flag"
+```
+
+```asm
+# 传递 buf 指针与字符串长度：构造字符串字面量
+
+lea rdi, [rip + path]
+mov rsi, path_end - path # 编译器计算字符串长度
+
+path:
+    .ascii "/flag"
+path_end
 ```
 
 ## 1 概述
@@ -287,6 +298,11 @@ as -omy-object-file.o mumble.s
 
 该指令发出 `size` 个字节，每个字节的值为 `fill`。`size` 和 `fill` 都是绝对表达式。如果省略逗号和 `fill`，则假定 `fill` 为零。这与 `.space` 相同。
 > 填充
+
+### 7.102 `.text subsection`
+
+告诉 `as` 将以下语句汇编到编号为 `subsection` 的文本子段末尾，该子段是一个绝对表达式。如果省略 `subsection`，则使用子段号零。
+> 代码文本段
 
 ### 7.114 `.zero size`
 
