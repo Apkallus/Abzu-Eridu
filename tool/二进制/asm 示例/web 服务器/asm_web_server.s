@@ -3,12 +3,7 @@
 /*
 
 目标文件型
-gcc -nostdlib -no-pie asm_web_server.s lib_atoi.o lib_memory.o -lgcc -o asm_web_server.exe &&
-/challenge/run asm_web_server.exe
-
-共享库型
-gcc -nostdlib -no-pie asm_web_server.s -L $HOME -l_atoi -l_memory -lgcc -o asm_web_server.exe &&
-/challenge/run asm_web_server.exe
+gcc -nostdlib -no-pie asm_web_server.s lib_atoi.o lib_memory.o -lgcc -o asm_web_server.exe
 
 */
 
@@ -303,8 +298,8 @@ msg_handle:
     /* 向连接 fd 写入响应头部，再写入文件内容 */
     /** 
     write (
-        int fd : rdi = 1 # fd
-        void *buf : rsi # 栈或可读段
+        int fd : rdi # 写入 fd，stdout = 1
+        void *buf : rsi # 代码段、其他可读段、栈
         size_t count : rdx # 固定或编译器标签计算
         syscall : rax = 1
     ) -> 写入字节数 : rax
@@ -508,6 +503,7 @@ write_file_from_buf:
     open(
         char *path : rdi # 文件路径，argv[1] = rsp + 16
         int flags : rsi # 打开模式
+        [mode_t mode] : rdx # 仅设置 `O_CREAT` 或 `O_TMPFILE` 时，提供参数
         syscall : rax = 2
     ) -> fd
     */

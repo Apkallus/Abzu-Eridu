@@ -470,8 +470,10 @@ toString()
 ### Range.cloneContents()
 
 返回一个 `DocumentFragment`，它是 `Range` 中所有的 `Node` 对象的副本。
-
 > 添加到容器元素内提取，或 XML 序列化
+
+部分选中的节点包括使文档片段有效所需的父级标签。
+> 自动包含先祖元素的闭合标签
 
 ```js
 documentFragment = range.cloneContents();

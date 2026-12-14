@@ -41,7 +41,7 @@
 """
 
 from dataclasses import dataclass, field
-from random import random as _random, choices as _choices, seed as _seed
+from random import getrandbits as getrandbits, choices as _choices, seed as _seed
 from typing import NamedTuple  
 from unicodedata import east_asian_width  
 from shutil import get_terminal_size
@@ -177,6 +177,40 @@ def random_choice_chunk(*args, **kwargs):
         yield from _choices(*args, **kwargs)
 
 
+def linear_gradient(layer, color_list):
+    """
+    在颜色范围的颜色渐变，等距采样
+    至少为最亮的1个颜色  
+    2个时，额外包含最暗的1个颜色  
+    更多时，取中间  
+    """
+    # 最大索引 max_e
+    max_e = len(color_list) - 1
+    # 切割分母 max_i
+    max_i = layer - 1
+    # 若不切割，直接返回首个元素
+    if max_i == 0:  
+        return [color_list[0]]     
+    # 模型1：i/max_i * max_e 分数切割比例递增，固定长度
+    # 模型2: i*max_e / max_i 整数长度倍增，切割比例固定
+    return [color_list[round((i / max_i * max_e))] 
+            for i in range(layer)]
+
+def package_skipping_and_color(frame_skipping_range, color_persist_range, k):
+    """
+    打包跳帧与颜色次数为元组列表，返回随机迭代器。使用时直接解包
+    - 速度越快，拖尾越长
+    """
+    item_num = len(frame_skipping_range)
+    # 得到渐变列表后反转：之后打包时速度越快，拖尾越长
+    color_persist_list = linear_gradient(item_num, color_persist_range)[::-1]
+
+    package_list = [
+        (frame_skipping_range[i], color_persist_list[i])
+        for i in range(item_num)
+        ]
+    return random_choice_chunk(package_list, k=k)
+
 # 序列对象
 CONSOLE_CODE = codes_obj()
 
@@ -214,18 +248,29 @@ FULL_CHAR_LIST_IT = random_choice_chunk(FULL_CHAR_LIST, k=512)
 # 刷新间隔 = 帧间隔 * 跳帧值
 # - 增加跳帧值范围时，需降低帧间隔以确保最低更新速率
 DELTA_TIME_S = timedelta(milliseconds=32).total_seconds()
-# 此处使用跳帧值的反比设置最大颜色显示次数，更快的头拥有更长的轨迹
+# 此处使用跳帧值的反比设置最大颜色显示次数，更快的头将拥有更长的轨迹
 FRAME_SKIPPING_RANGE = range(1, 4) 
-FRAME_SKIPPING_IT = random_choice_chunk(FRAME_SKIPPING_RANGE, k=256)
+# 颜色显示次数范围（轨迹），仅用来调整次数边界，如：1-4 -> 2-5
+# 元素数量 颜色显示次数 >= 速度，避免不同速度拥有相同长度
+COLOR_PERSIST_RANGE = range(1, 4)
+# 打包速度与显示次数为元组
+SKIPPING_COLOR_IT = package_skipping_and_color(
+    FRAME_SKIPPING_RANGE, 
+    COLOR_PERSIST_RANGE,
+    k=256
+)
 
 FRAME_COUNTER_INIT = 1 # 初始帧数，固定为1
-
+INVIS_NUM = 2 # 不可见颜色数量，位于尾部，仅被头部照亮。同样基于速度缩放
 HIGHLIGHT_SHOW_LIMIT = 1 # 高亮颜色的最大显示次数
-MUT_CHAR = 0.1 # 字符突变几率，转为其他字符
 MAX_HEAD = 2 # 每列最大头部数量
-LAUNCH_RAT = 0.01 # 每列发动几率
 
-INVIS_NUM = 3 # 不可见颜色数量，位于尾部，仅被头部照亮。同样基于速度缩放
+MUT_CHAR_RATE = 0.10 # 字符突变几率，转为其他字符
+COL_LAUNCH_RATE = 0.01 #  每列发动几率
+RANDOM_BITS_LEN = 32 # 随机数的位长度，用于 getrandbits()
+MUT_CHAR_TH = int(MUT_CHAR_RATE * 2**RANDOM_BITS_LEN) # 字符突变阈值
+COL_LAUNCH_TH = int(COL_LAUNCH_RATE * 2**RANDOM_BITS_LEN) # 列发动阈值
+
 GLOW_RING_COUNT = 3 # 衰减半径，头部照亮范围
 MAX_BRIGHT = 1 # 最大辐射亮度，nocurses 1为次高光头部。
 HEADER_DIST = 5 # 头部之间最小距离
@@ -236,8 +281,6 @@ STDOUT_FD = sys.stdout.fileno()
 STDIN_FD = sys.stdin.fileno()
 
 QUIT_KEY = b'q' # 退出键
-
-COL_ATTR_SHIFT = 8 # 颜色与属性组合 key 的位移
 
 """
 双平台设置
@@ -519,6 +562,7 @@ class color_obj:
     # 预构建属性+颜色组合序列
     # {属性{颜色}}
     attr_color_dict: dict = field(default_factory=dict) 
+    attr_color_shift: int = 0 # 颜色与属性组合字典 key 的位移
     max_visible_color_index: int = 0
     max_pair_index: int = 0
     highlight_index: int = 0
@@ -569,10 +613,14 @@ def init_colors():
     style_normal_code = CONSOLE_CODE.normal_code
     color_temp = CONSOLE_CODE.sgr_cube6_template
 
+    # 构造颜色列表
     color_conf = color_obj()
     highlight_green = [(3,5,3), (1,5,1)]
     linear_green = [(0, green, 0) for green in range(5, 0, -1)]
     color_rgb_list = highlight_green + linear_green
+    # 计算颜色索引与属性的组合 key 位移
+    attr_color_shift = len(color_rgb_list).bit_length()
+    color_conf.attr_color_shift = attr_color_shift
 
     for color_idx, rgb in enumerate(color_rgb_list):  
         # 普通颜色序列
@@ -580,8 +628,8 @@ def init_colors():
         color_conf.color_256_list.append(color_temp % rgb_256_str.encode())
         
         # 预构建属性+颜色组合序列,位移拼接作为 key
-        color_conf.attr_color_dict[(color_idx << COL_ATTR_SHIFT) | style_bold_code] = color_temp % (f'{rgb_256_str};{style_bold_code}'.encode())
-        color_conf.attr_color_dict[(color_idx << COL_ATTR_SHIFT) | style_normal_code] = color_temp % (f'{rgb_256_str};{style_normal_code}'.encode())
+        color_conf.attr_color_dict[(style_bold_code << attr_color_shift) | color_idx] = color_temp % (f'{rgb_256_str};{style_bold_code}'.encode())
+        color_conf.attr_color_dict[(style_normal_code << attr_color_shift) | color_idx] = color_temp % (f'{rgb_256_str};{style_normal_code}'.encode())
 
     # 更新颜色计数
     color_conf.max_visible_color_index = len(color_conf.color_256_list) - 1
@@ -763,6 +811,7 @@ def refresh(color_conf: color_obj, render_buff, pos_seq: list[list[bytes]]):
     color_list = color_conf.color_256_list
     max_visible_color_idx = color_conf.max_visible_color_index
     style_dict = CONSOLE_CODE.style_dict
+    attr_color_shift = color_conf.attr_color_shift
 
     cur_y, cur_x = None, None
     # 字符总是发送，不参与比较
@@ -785,7 +834,7 @@ def refresh(color_conf: color_obj, render_buff, pos_seq: list[list[bytes]]):
 
             # 当状态与颜色都不连续时发送合并序列
             if attr_flag and color_flag:
-                write_list.append(attr_color_dict[(color << COL_ATTR_SHIFT) | attr])
+                write_list.append(attr_color_dict[(attr << attr_color_shift) | color])
 
             # 当状态不连续时发送状态序列
             elif attr_flag:
@@ -835,7 +884,7 @@ def update_char(col: col_obj, color_conf):
     for e in char_dict.values():
         
         # 设置随机字符突变。空格不参与突变，一旦突变为空格则持续到消亡
-        if e.char != SPACE and _random() < MUT_CHAR:
+        if e.char != SPACE and getrandbits(RANDOM_BITS_LEN) < MUT_CHAR_TH:
             e.char, e.char_len = next(FULL_CHAR_LIST_IT)
 
         # 更新元素颜色次数
@@ -877,10 +926,8 @@ def set_header(col: col_obj):
     # 若初始化列
     if not col.char_dict: # if len(col.char_dict) == 0:
 
-        # 设置列速度，初始化帧数
-        col.frame_skip = next(FRAME_SKIPPING_IT)
-        # 速度越快，拖尾越长
-        col.color_show_limit = len(FRAME_SKIPPING_RANGE) - col.frame_skip + 1 
+        # 设置列速度与颜色显示次数
+        col.frame_skip, col.color_show_limit = next(SKIPPING_COLOR_IT)
         # 初始化帧
         col.cur_frame = FRAME_COUNTER_INIT
 
@@ -910,25 +957,6 @@ def update_header(col: col_obj, t_lines):
         # 否则移除
         else:
             del header_dict[key]
-
-def linear_gradient(layer, color_list):
-    """
-    在颜色范围的颜色渐变，等距采样
-    至少为最亮的1个颜色  
-    2个时，额外包含最暗的1个颜色  
-    更多时，取中间  
-    """
-    # 最大索引 max_e
-    max_e = len(color_list) - 1
-    # 切割分母 max_i
-    max_i = layer - 1
-    # 若不切割，直接返回首个元素
-    if max_i == 0:  
-        return [color_list[0]]     
-    # 模型1：i/max_i * max_e 分数切割比例递增，固定长度
-    # 模型2: i*max_e / max_i 整数长度倍增，切割比例固定
-    return [color_list[round((i / max_i * max_e))] 
-            for i in range(layer)]
 
 def build_linear_bright_list(max_visible_color_index):
     # 可用辐射亮度列表 -> 渐变辐射亮度列表
@@ -1180,7 +1208,7 @@ def main():
                     col.cur_frame += 1
 
             # 若列头部数量未达上限，且之前的头不在初始位置附近，则随机创建新头
-            if len(col.header_dict) < MAX_HEAD and has_header_dist(col) and _random() < LAUNCH_RAT:
+            if len(col.header_dict) < MAX_HEAD and has_header_dist(col) and getrandbits(RANDOM_BITS_LEN) < COL_LAUNCH_TH:
                 set_header(col)
 
         # 多处被使用的头部列表

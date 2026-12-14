@@ -160,6 +160,15 @@ str.encode(encoding='utf-8', errors='strict')
 
 ### 整数类型的附加方法
 
+#### int.bit_length()
+
+```py
+int.bit_length()
+```
+
+返回以二进制表示一个整数所需要的位数，不包括符号位和前面的零
+> 可得到拼接用的位移数
+
 #### int.bit_count()
 
 ```py

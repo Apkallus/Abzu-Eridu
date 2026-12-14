@@ -351,6 +351,34 @@ GCC 支持若干命令行选项，用于控制向通常生成的代码中添加�
     打印链接时将使用的库文件 `library` 的完整绝对名称——并且不做其他任何事情。使用此选项时，GCC 不编译也不链接任何内容；它只打印文件名。
     > 查看 lib 路径
 
+### 6.4.1 常见属性
+
+以下 GNU 特有属性在大多数目标上同时支持 C 和 C++。使用标准语法时，必须在名称前加上 `gnu::`，例如 `gnu::section`。
+
+有关 C++ 特有的其他 GNU 属性，请参见“C++ 特定的变量、函数和类型属性”。
+
+
+#### constructor, destructor, constructor(), destructor()
+
+```
+constructor
+destructor
+constructor (priority)
+destructor (priority)
+```
+
+这些属性适用于函数。
+
+`constructor` 属性使函数在进入 `main ()` 之前自动调用。类似地，`destructor` 属性使函数在 `main ()` 完成或调用 `exit ()` 后自动调用。具有这些属性的函数可用于初始化程序执行期间隐式使用的数据。
+> 可用于设置共享库路径后预先执行
+
+在大多数目标上，这些属性还接受一个整数参数来指定优先级，以控制 constructor 和 destructor 函数的运行顺序。`priority` 参数是常量整数表达式，范围从 101 到 65535（含）；优先级 0-100 保留给编译器及其运行时库使用。优先级数字较小的 constructor 在优先级数字较大的 constructor 之前运行；destructor 的关系相反。因此，如果有一个分配资源的 constructor 和一个释放同一资源的 destructor，两个函数通常具有相同优先级。注意，不带参数时，`priority` 参数等价于 65535。
+
+C++ 静态存储期对象的 constructor 相对于用 `constructor` 属性装饰的函数的调用顺序通常未指定。可以在命名空间作用域 C++ 对象的声明上使用 `init_priority` 属性（参见“C++ 特定的变量、函数和类型属性”）来强制特定顺序；`init_priority` 属性的 `priority` 与 `constructor` 属性的 `priority` 效果相同。
+
+在不支持该特性的目标上使用 `constructor` 和 `destructor` 属性的参数形式会被拒绝并报错。只有少数目标（通常是不使用 ELF 目标格式或 GNU 链接器的目标）拒绝此用法。
+
+提供多个此类属性时，最后一个设置优先级。
 
 ### 29.2 选项指南
 

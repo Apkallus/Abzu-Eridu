@@ -41,6 +41,15 @@ random.randint(a, b)
 
 返回随机整数 `N` 满足 `a <= N <= b`。相当于 `randrange(a, b+1)`。
 
+### random.getrandbits()
+
+```py
+random.getrandbits(k)
+```
+
+返回具有 `k` 个随机比特位的非负 Python 整数。此方法随 Mersenne Twister 生成器一起提供，其他一些生成器也可能将其作为 API 的可选部分提供。在可能的情况下，`getrandbits()` 会启用 `randrange()` 来处理任意大的区间。
+> 随机整数核心 API
+
 ## 序列用函数
 
 ### random.choice(seq) - 序列随机取一个元素

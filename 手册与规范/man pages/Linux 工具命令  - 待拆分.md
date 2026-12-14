@@ -252,18 +252,6 @@ tree [-adfghilnopqrstuvxACDFNS] [-L level [-R]] [-H baseHREF] [-T title] [-o fil
 	- 影响：这可以有效防御 JOP（Jump-Oriented Programming）和 COP（Call-Oriented Programming）等攻击，因为攻击者无法随意跳转到代码段的中间位置，只能跳转到合法的函数入口或指定的跳转板。
 
 
-#### patchelf - 修改 ELF 文件
-
-`patchelf OPTION FILE ...`
-
-PatchELF 是一个用于修改现有 ELF 可执行文件和库的简单工具。它可以更改可执行文件的动态加载器（"ELF 解释器"），以及更改可执行文件和库的 RPATH。
-
-#### strip - 从对象文件中丢弃符号
-
-strip 从对象文件 objfile 中丢弃所有符号。对象文件列表可以包含归档文件。至少必须给出一个对象文件。
-strip 修改其参数中指定的文件，而不是以不同的名称写入修改后的副本。
-
-
 
 #### ROPgadget - 批量搜 gadget
 

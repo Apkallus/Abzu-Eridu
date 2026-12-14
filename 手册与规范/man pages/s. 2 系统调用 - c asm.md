@@ -114,24 +114,11 @@ read (
 ) -> 读取字节数 : rax
  */
 
-read_buf_size == 5120
-
-read_loop:
-    # 重置 read_buf 指针，仅消耗缓存
-    lea read_buf_ptr, [rip + read_buf]
-
-    mov rdi, fd
-    mov rsi, read_buf_ptr
-    mov rdx, read_buf_size
-    mov rax, 0
-    syscall
-
-    # 移动 read_buf 指针
-    add read_buf_ptr, rax
-
-    # 若满读，继续读取。若短读，完成循环
-    cmp rax, read_buf_size
-    je read_loop
+mov rdi, fd
+lea rsi, [rip + read_buf]
+mov rdx, read_buf_size
+mov rax, 0
+syscall
 
 .section .bss
 .align 16
@@ -149,6 +136,7 @@ read_buf:
 > 对于网络套接字
 > - 当 fd 拥有待读取缓存时，立即短读返回
 > - 当缓存为空时，阻塞等待数据
+> - 检查返回值：若满读，继续读取；若短读，完成循环
 
 #### RETURN VALUE
 

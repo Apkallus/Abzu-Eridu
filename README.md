@@ -594,11 +594,11 @@ SQL
 
 
     - 主题技巧型
-        - https://github.com/ir0nstone/cybersec-notes/tree/master
+        - [Cybersecurity Notes](https://github.com/ir0nstone/cybersec-notes/tree/master)
 
     - 专项技巧型
-        - https://github.com/shellphish/how2heap
-        - https://github.com/DhavalKapil/heap-exploitation
+        - [how2heap](https://github.com/shellphish/how2heap)
+        - [heap-exploitation](https://github.com/DhavalKapil/heap-exploitation)
 
     - 手册/速查
         - [ROPgadget 作者的 shellcode 库](https://shell-storm.org/shellcode/index.html)

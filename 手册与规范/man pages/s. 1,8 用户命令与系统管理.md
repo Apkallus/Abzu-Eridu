@@ -1847,27 +1847,99 @@ ls [OPTION]... [FILE]...
 - `2`
   如果存在严重问题（例如无法访问命令行参数）。
 
-### du - 估计文件空间使用情况
+### du - 估算文件空间使用量
 
 https://www.man7.org/linux/man-pages/man1/du.1.html
+
+https://www.gnu.org/software/coreutils/manual/html_node/du-invocation.html
 
 ```sh
 du [OPTION]... [FILE]...
 du [OPTION]... --files0-from=F
 ```
 
-递归汇总一组文件的设备使用情况，包括目录。
+不带参数时，`du` 报告表示当前目录处或当前目录下的文件所需的空间。通常以 1024 字节为单位打印空间，但可以覆盖（参见“块大小”）。
 
 - `-c`, `--total`  
     整合为总大小
 	
 - `-h, --human-readable`  
-	以人类可读的格式打印大小（例如，1K 234M 2G）
+	为每个大小附加大小单位字母（例如，1K 234M 2G）
 
-- `-s, --summarize`
-    仅显示每个参数的总数
+- `-s`, `--summarize`  
+    仅显示每个参数的总计。
+
+- `-k`  
+    以 1024 字节块打印大小，覆盖默认块大小（参见“块大小”）。此选项等价于 `--block-size=1K`。
     
 ## 系统控制与信息
+
+### free - 显示系统中空闲和已用内存量
+
+https://www.man7.org/linux/man-pages/man1/free.1.html
+
+```sh
+free [option ...]
+```
+
+`free` 显示系统中物理内存和交换内存的总空闲量与已用量，以及内核使用的缓冲区和缓存。信息通过解析 `/proc/meminfo` 收集。显示的列包括：
+
+- `total`  
+    总可用内存（`/proc/meminfo` 中的 `MemTotal` 和 `SwapTotal`）。这包括物理内存和交换内存减去一些保留位和内核二进制代码。
+
+- `used`  
+    已使用或不可用内存（计算为 `total - available`）。
+
+- `free`  
+    未使用内存（`/proc/meminfo` 中的 `MemFree` 和 `SwapFree`）。
+
+- `shared`  
+    主要由 tmpfs 使用的内存（`/proc/meminfo` 中的 `Shmem`）。
+
+- `buffers`  
+    内核缓冲区使用的内存（`/proc/meminfo` 中的 `Buffers`）。
+
+- `cache`  
+    页缓存和 slab 使用的内存（`/proc/meminfo` 中的 `Cached` 和 `SReclaimable`）。
+
+- `buff/cache`  
+    `buffers` 与 `cache` 之和。
+
+- `available`  
+    估计可用于启动新应用程序而无需交换的内存量。与 `cache` 或 `free` 字段提供的数据不同，此字段考虑页缓存，并且并非所有可回收内存 slab 都会因项目正在使用而被回收（`/proc/meminfo` 中的 `MemAvailable`，在 3.14 内核上可用，在 2.6.27+ 内核上模拟，否则与 `free` 相同）。
+
+选项
+
+- `-b`, `--bytes`  
+    以字节显示内存量。
+
+- `-k`, `--kibi`  
+    以 kibibyte 显示内存量。这是默认值。
+
+- `-m`, `--mebi`  
+    以 mebibyte 显示内存量。
+
+- `-g`, `--gibi`  
+    以 gibibyte 显示内存量。
+
+- `--tebi`  
+    以 tebibyte 显示内存量。
+
+- `-h`, `--human`  
+    显示所有输出字段，自动缩放到最短的三位单位，并显示打印输出的单位。使用以下单位：`B` = 字节，`Ki` = kibibyte，`Mi` = mebibyte，`Gi` = gibibyte，`Ti` = tebibyte，`Pi` = pebibyte。如果缺少单位，并且你有 exbibyte 的 RAM 或交换空间，则数字以 tebibyte 为单位，列可能与标题不对齐。
+    
+- `-s`, `--seconds delay`  
+    连续显示结果，间隔 `delay` 秒。实际上可以为 `delay` 指定任何浮点数，使用 `.` 或 `,` 作为小数点。`usleep(3)` 用于微秒分辨率延迟时间。
+
+### shutdown - 停止、关机或重启机器
+
+https://www.man7.org/linux/man-pages/man8/shutdown.8.html
+
+```sh
+shutdown [OPTIONS...] [TIME] [WALL...]
+```
+
+`shutdown` 可用于停止、关机或重启机器。
 
 ### `lscpu` - 显示 CPU 架构信息
 
@@ -3768,6 +3840,34 @@ env /bin/sh -p
 
 ## 汇编、编译、二进制文件信息
 
+### patchelf - 修改 ELF 文件
+
+https://man.archlinux.org/man/extra/patchelf/patchelf.1.en
+
+```sh
+patchelf OPTION FILE ...
+```
+
+PatchELF 是一个用于修改现有 ELF 可执行文件和库的简单工具。它可以更改可执行文件的动态加载器（“ELF 解释器”），并更改可执行文件和库的 RPATH。
+
+给定的单个选项作用于每个 `FILE`，原地编辑。
+
+任何接受字符串参数的选项也可以通过给参数加上 `@` 前缀来从文件读取参数。参见“示例”。
+
+- `--set-rpath RUNPATH`  
+    将可执行文件或库的 `DT_RUNPATH` 更改为 `RUNPATH`。
+
+### strip - 从对象文件中丢弃符号
+
+https://sourceware.org/binutils/docs/binutils/strip.html
+
+```sh
+strip [OPTIONS] objfile...
+```
+
+`GNU` `strip` 会丢弃目标文件 `objfile` 中的所有符号。目标文件列表可以包括归档文件。必须至少给出一个目标文件。
+
+`strip` 修改其参数中指定的文件，而不是以不同名称写入修改后的副本。
 
 ### ldconfig - 配置动态链接器运行时绑定
 
@@ -4056,8 +4156,11 @@ objcopy [options] infile [outfile]
 将一个目标文件的内容复制到另一个目标文件。注意，`objcopy` 应该能够在任意两种格式之间复制完全链接的文件。然而，在任意两种格式之间复制可重定位目标文件可能无法按预期工作。
 
 ```sh
-# 从输入文件 `shellcode-elf` 导出 `.text` 字段到 `shellcode-raw`
-objcopy --dump-section .text=shellcode-raw shellcode-elf
+# 从输入文件 elf_file 导出 .text 字段到 raw_file
+objcopy --dump-section .text=raw_file elf_file
+
+# 修改节 .rodata 的内容
+objcopy --update-section .rodata=数据 文件
 ```
 	
 - `infile`、`outfile`  
@@ -4070,6 +4173,13 @@ objcopy --dump-section .text=shellcode-raw shellcode-elf
 - `--dump-section sectionname=filename`  
     将名为 `sectionname` 的节的内容放入文件 `filename`，覆盖之前可能存在的任何内容。此选项是 `--add-section` 的反操作。此选项类似于 `--only-section` 选项，不同之处在于它不创建格式化文件，只是将内容作为原始二进制数据转储，不应用任何重定位。此选项可以多次指定。
     > 导出节到参数值的 `filename` 文件中，`infile` -> `filename`
+
+- `--update-section sectionname=filename`  
+    用文件 `filename` 的内容替换名为 `sectionname` 的节的现有内容。节的大小将调整为文件大小。`sectionname` 的节标志将保持不变。对于 ELF 格式文件，节到段的映射也将保持不变，这是使用 `--remove-section` 后跟 `--add-section` 无法做到的。此选项可以多次指定。
+    > 修改节
+
+    注意——可以在同一命令行中同时使用 `--rename-section` 和 `--update-section` 来更新并重命名一个节。在这种情况下，将原始节名传递给 `--update-section`，将原始节名和新节名传递给 `--rename-section`。
+
 
 ## 未分类
 

@@ -3,12 +3,13 @@
  * - 不在子框架执行
  * - 脚本名称
  * - GM API 声明
- *  - 篡改猴菜单注册功能
- *  - 通知
+ *      - 篡改猴菜单注册功能
+ *      - 通知
+ * 
  * - 匹配站点
  * - 加载 misc 库
- *  - 使用 popover 显示 console.info
- *  - 使用 overlay 显示光标对于元素的 css 
+ *      - 使用 popover 显示 console.info
+ *      - 使用 overlay 显示光标对于元素的 css 
  */
 
 // ==UserScript==
@@ -22,13 +23,16 @@
 
 
 /**
- * 不规则范围型查找
+ * 范围型查找，分别选中起始与结束元素
+ * - 开发者工具栏右键复制 CSS 选择器
+ *      - 设置到预设配置
+ * 
+ * - 鼠标拾取模式
+ *      - 可按下暂停键，使用鼠标导航后恢复
+ *      - 键盘的 `Home` `End` 可移动窗口到顶部、底部
  */
 
 /**  
- * 分别选中起始与结束元素
- * - 浏览器右键复制 CSS 选择器
- * - 鼠标拾取模式
  * 
  * 类属性注解的自定义类型
  * @typedef {Object} SelectConf
@@ -108,6 +112,16 @@ const conf_dict = {
             },
         ]
     },
+    // gnu 文档结构不规则，排除导航
+    "archlinux" : {
+        hostname: ["man.archlinux.org"],
+        conf: [
+            {
+                selector_start: 'h1#NAME + p.Pp', 
+                selector_end: 'td.foot-date',
+            },
+        ]
+    },
 };
 
 /**
@@ -133,7 +147,7 @@ function extract_between_element(element_start, element_end, conf) {
     // 传入开头、结尾
     // 创建范围元素，得到类文档结构
     const range = document.createRange();
-    // 默认提取边界闭区间 `[]`，包含首尾元素
+    // 默认闭区间提取边界 `[]`，包含首尾元素
     const include_start = conf.include_start ?? true;
     const include_end = conf.include_end ?? true;
 

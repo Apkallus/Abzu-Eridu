@@ -108,7 +108,9 @@ const conf_dict = {
                 ],
                 reject_list: [
                     // class .row 均非标题或描述
-                    '.row'
+                    '.row',
+                    // 模块详情中移除道场名称
+                    'h2.module-dojo'
                 ]
             }
         ]   
