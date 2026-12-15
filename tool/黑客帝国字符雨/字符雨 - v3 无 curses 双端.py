@@ -261,7 +261,7 @@ SKIPPING_COLOR_IT = package_skipping_and_color(
 )
 
 FRAME_COUNTER_INIT = 1 # 初始帧数，固定为1
-INVIS_NUM = 2 # 不可见颜色数量，位于尾部，仅被头部照亮。同样基于速度缩放
+INVIS_NUM = 3 # 不可见颜色数量，位于尾部，仅被头部照亮。同样基于速度缩放
 HIGHLIGHT_SHOW_LIMIT = 1 # 高亮颜色的最大显示次数
 MAX_HEAD = 2 # 每列最大头部数量
 

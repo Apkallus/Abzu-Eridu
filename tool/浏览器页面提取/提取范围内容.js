@@ -45,7 +45,7 @@
 
 /**  
  * @typedef {Object} ConfItem
- * @property {string} [hostname] - 模式应用目标站点，undefined 为所有
+ * @property {RegExp[]} hostname - 目标站点
  * @property {SelectConf | SelectConf[]} conf - 站点配置
  */ 
 
@@ -62,14 +62,14 @@ const MOUSE_SELECT_MULTI = "鼠标连续拾取";
 const conf_dict = {
     /** 鼠标模式的边界为闭区间，连续两次点击相同元素即得到此元素 */
     [MOUSE_SELECT_MULTI]: {
-        hostname: undefined,
+        hostname: [/./],
         conf: {
         }
     },
     /** 预配置模式可输入多个范围 */
     // man7 手册：从 name 到脚注分割线
     "man7": {
-        hostname: ["www.man7.org", "man7.org"],
+        hostname: [/(?<=^|\.)man7\.org$/],
         conf: [
             {
                 selector_start: 'h1', 
@@ -84,7 +84,7 @@ const conf_dict = {
 
     // intel asm 指令：仅描述
     "intel_sdm_ins": {
-        hostname: ["intel.github.io"],
+        hostname: [/^intel\.github\.io$/],
         conf: [
             {
                 selector_start: 'h1', 
@@ -103,7 +103,10 @@ const conf_dict = {
     },
     // gnu 文档结构不规则，排除导航
     "sourceware 与 gnu 分页" : {
-        hostname: ["sourceware.org", "www.gnu.org", "gcc.gnu.org"],
+        hostname: [
+            /^sourceware\.org$/, 
+            /(?<=^|\.)gnu\.org$/
+        ],
         conf: [
             {
                 selector_start: 'body', 
@@ -114,7 +117,7 @@ const conf_dict = {
     },
     // gnu 文档结构不规则，排除导航
     "archlinux" : {
-        hostname: ["man.archlinux.org"],
+        hostname: [/^man\.archlinux\.org$/],
         conf: [
             {
                 selector_start: 'h1#NAME + p.Pp', 
@@ -552,18 +555,19 @@ if (typeof GM_registerMenuCommand === 'function') {
      * 配置项注册为菜单
      * 设置回调函数，差异仅在于配置不同
      */
+    const cur_hostname = location.hostname;
+
     // 配置项注册为菜单
     for (const [menu_name, menu_conf] of Object.entries(conf_dict)) {
-        // 根据当前 hostname 是否包含配置项，判断是否设置到菜单。总是应用undefined 
-            if (menu_conf.hostname !== undefined 
-                && ! menu_conf.hostname.includes(location.hostname)) 
-            {
-                continue;
+        // 若 hostname 匹配预设，则设置到菜单。
+        for (const hostname_regx of menu_conf.hostname){
+            // 字符串搜索正则字面量
+            if (cur_hostname.search(hostname_regx) !== -1){
+                GM_registerMenuCommand(menu_name, () => {
+                    main(menu_name);
+                });
             }
-            
-        GM_registerMenuCommand(menu_name, () => {
-            main(menu_name);
-        });
+        }
     }
 
 } else {

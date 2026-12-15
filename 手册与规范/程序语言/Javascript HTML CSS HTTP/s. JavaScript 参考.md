@@ -284,6 +284,7 @@ try {
 ### for...of
 
 for...of 语句执行一个循环，该循环处理来自可迭代对象的值序列。
+> 值，或属性值
 
 语法：
 ```js 
@@ -306,11 +307,29 @@ for (const element of array1) {
 
 ### for...in
 
+https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Statements/for...in
+
 `for...in` 语句迭代一个对象的**所有**可枚举字符串属性（除 `Symbol` 以外），包括继承的可枚举属性。
+> 属性名
 
 ```js
 for (variable in object)
   statement
+```
+
+示例：
+
+```js
+const object = { a: 1, b: 2, c: 3 };
+
+for (const property in object) {
+  console.log(`${property}: ${object[property]}`);
+}
+
+// Expected output:
+// "a: 1"
+// "b: 2"
+// "c: 3"
 ```
 
 ## 模板字符串
@@ -620,6 +639,14 @@ decodeURIComponent(encodedURI)
 
 ### String
 
+#### String.prototype.search()
+
+```js
+search(regexp)
+```
+方法用于在 String 对象中执行正则表达式的搜索，寻找匹配项。
+> 字符串内寻找正则，注意与正则对象方法的差异
+
 #### String.prototype.split()
 
 接受一个模式，通过搜索模式将字符串分割成一个有序的子串列表，将这些子串放入一个数组，并返回该数组。
@@ -733,6 +760,7 @@ includes(searchString, position)
 #### String.prototype.match()
 
 `match()` 方法检索字符串与正则表达式进行匹配的结果。
+> 检查正则表达式对象，而非正则表达式字面量
 
 ```js
 match(regexp)
@@ -757,6 +785,15 @@ https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects
 new RegExp("ab+c", "i"); // 首个参数为字符串模式的构造函数
 new RegExp(/ab+c/, "i"); // 首个参数为常规字面量的构造函数
 ```
+
+#### RegExp.prototype.test()
+
+```js
+regexObj.test(str)
+```
+
+方法使用正则表达式在指定字符串中执行搜索。如果存在匹配，则返回 `true`, 否则返回 `false`。
+> 应用正则到字符串，注意与字符串对象方法的差异
 
 ### Error
 

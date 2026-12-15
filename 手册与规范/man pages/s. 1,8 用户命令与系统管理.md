@@ -857,6 +857,23 @@ rmmod 是一个简单的程序，用于从内核中移除一个模块或多个�
 
 ## 进程
 
+### ltrace - 库调用跟踪器
+
+https://www.man7.org/linux/man-pages/man1/ltrace.1.html
+
+```sh
+ltrace [-CdfhiLrStttV] [-a column] [-e expr] [-l filename] [-n nr] [-o filename] [-p pid] ... [-s strsize] [-u username] [-X extern] [-x extern] ... [--align=column] [--debug] [--demangle] [--help] [--indent=nr] [--library=filename] [--output=filename] [--version] [command [arg ...]]
+```
+
+`ltrace` 是一个程序，它简单地运行指定的 `command` 直到其退出。它截获并记录被执行进程调用的动态库调用，以及该进程接收到的信号。它还可以截获并打印程序执行的系统调用。
+
+- `-c`  
+    统计每个库调用的时间和调用次数，并在程序退出时报告摘要。
+
+- `-e` `filter`  
+    一个限定表达式，用于修改要跟踪哪些库调用（即通过 `PLT` 槽进行的调用，通常是从主二进制文件到库的调用，或库间调用）。
+
+
 ### strace — 跟踪系统调用和信号
 
 https://www.man7.org/linux/man-pages/man1/strace.1.html

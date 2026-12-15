@@ -46,7 +46,7 @@
 /**  
  * 网站配置
  * @typedef {Object} Config
- * @property {string[]} hostname - 网站名列表
+ * @property {RegExp[]} url_list - 网站名列表
  * @property {Item[]} item_list - 查询条目
  */ 
 
@@ -74,7 +74,10 @@ const conf_dict = {
      * 文档：选择模块标题与描述，挑战标题与描述
      */
     "pwn.college 模块详情": {
-        hostname: ["pwn.college"],
+        // 匹配 `/道场/模块/` 路径
+        url_list: [
+            new RegExp("pwn\.college/[^/]+/[^/]+/$"),
+        ],
         item_list: [
             {
                 root_node: "main",
@@ -123,7 +126,10 @@ const conf_dict = {
     - 数字序号从1开始
     */
     "pwn.college 道场内模块名称" : {
-        hostname: ["pwn.college"],
+        // 匹配 `/道场` 路径
+        url_list: [
+            new RegExp("pwn\.college/[^/]+/$"),
+        ],
         item_list: [
             {
                 root_node: undefined,
@@ -270,15 +276,20 @@ if (typeof GM_registerMenuCommand === 'function') {
     }
 
     // 配置项注册为菜单
-    for (const [menu_name, menu_conf] of Object.entries(conf_dict)) {
-        // 根据当前 hostname 是否包含配置项，判断是否设置到菜单
-        if (!location.hostname.includes(menu_conf.hostname)) 
-            continue;
+    const cur_url = location.href;
 
-        GM_registerMenuCommand(menu_name, () => {
-            main(menu_name);
-        });
+    for (const [menu_name, menu_conf] of Object.entries(conf_dict)) {
+        // 若 url 匹配预设，则设置到菜单。
+        for (const url_regx of menu_conf.url_list){
+            // 正则对象测试字符串
+            if (url_regx.test(cur_url)){
+                GM_registerMenuCommand(menu_name, () => {
+                    main(menu_name);
+                });
+            }
+        }
     }
+
 } else {
     main("pwn.college 模块详情");
 }

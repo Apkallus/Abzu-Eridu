@@ -1,0 +1,1 @@
+// https://github.com/torvalds/linux/blob/master/fs/binfmt_elf.c
