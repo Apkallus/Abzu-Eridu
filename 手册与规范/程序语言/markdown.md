@@ -72,8 +72,7 @@ https://docs.github.com/zh/get-started/writing-on-github/working-with-advanced-f
 ```md
 > 普通标记
 
-> [!note] 
-> note 标记
+> [!note] note 标记
 
 > [!TIP] 
 > TIP 标记
