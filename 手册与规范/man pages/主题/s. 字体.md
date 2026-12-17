@@ -16,7 +16,7 @@
 
     ```sh
     mkdir -p ~/.config/fontconfig
-    touch .config/fontconfig/fonts.conf
+    touch ~/.config/fontconfig/fonts.conf
     ```
 
 6. 设置新字体为通用等宽字体族 `monospace` 的优先项

@@ -16,18 +16,22 @@
 ## 安装与故障排除
 
 ```sh
+# 添加 python 历史版本仓库
+add-apt-repository -P ppa:deadsnakes/ppa
+
 # 安装最新 python 的类库包 `full` + 头包 `dev`
 sudo apt install python3.15-full python3.15-dev
 
 # 由于很多库使用 pip，而 pip 安装库到虚拟环境，设置一个日常使用的最新版虚拟环境。
 ## 对于仅支持特定版本的库，则创建专项虚拟环境
-python3.15 -m venv .venv_3_15
+python3.15 -m venv ~/python/venv_3_15
 
-# 设置 pip 到镜像源
+# 安装 pip，并设置镜像源
+sudo apt install python3-pip
 pip config set global.index-url https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple
 
 # 终端激活虚拟环境
-source .venv_3_15/bin/activate 
+source ~/.python/venv_3_15/bin/activate 
 
 # 在虚拟环境内使用 pip 安装库
 pip install --upgrade pwntools
@@ -151,6 +155,18 @@ https://pipx.pypa.io/stable/
 # 全局安装
 sudo pipx install pwntools --global
 ```
+
+### OSError 异常
+
+在虚拟空间安装 OSError 超出磁盘配额
+
+```log
+ERROR: Could not install packages due to an OSError: [Errno 122] 超出磁盘配额
+```
+- https://zhuanlan.zhihu.com/p/702897348
+    - `df -h` 查看挂载点空间
+    - `--no-cache-dir` 禁用缓存
+
 
 ## 待归档
 

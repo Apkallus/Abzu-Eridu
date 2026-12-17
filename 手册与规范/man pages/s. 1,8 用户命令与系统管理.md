@@ -2,6 +2,30 @@ https://www.man7.org/linux/man-pages/man1/intro.1.html
 
 ## 包管理
 
+
+### `add-apt-repository` - 添加或移除仓库
+
+https://manpages.debian.org/unstable/software-properties-common/add-apt-repository.1.en.html
+
+```sh
+add-apt-repository [OPTIONS] [LINE]
+```
+
+```sh
+# 添加 python 历史版本仓库
+add-apt-repository -P ppa:deadsnakes/ppa
+```
+
+`add-apt-repository` 是一个脚本，它将外部 APT 仓库添加到 `/etc/apt/sources.list` 或 `/etc/apt/sources.list.d/` 中的文件，或移除已存在的仓库。
+
+- `-r, --remove`  
+    移除指定仓库。
+
+- `-P, --ppa`  
+    添加 Ubuntu Launchpad 个人软件包档案（PPA）。
+
+    必须采用 `ppa:USER/PPA`、`USER/PPA` 或 `USER` 格式。
+
 ### dpkg - Debian 的包管理器
 
 #### 概要
@@ -1402,6 +1426,16 @@ find   [-H] [-L] [-P] [-D debugopts] [-Olevel] [starting-point...]
 示例
 
 ```sh
+# 分区恢复时查找 home 目录
+
+# 查找特异文件
+sudo find /mnt/lost+found/ -name 特异文件名 -type f
+
+# 查找用户名
+sudo find /mnt/lost+found/ -name 用户名 -type d
+```
+
+```sh
 # 在根目录下查找，忽略竞争条件文件
 # 若不可读，则跳过文件与目录
 # 否则对于文件名为 flag 且类型不为目录的文件：输出文件名，并调用 grep 打印目标字符串。若 grep 成功则退出（ grep 成功时返回0，对应 -exec 返回 true，于是继续 -quit）
@@ -1890,6 +1924,48 @@ du [OPTION]... --files0-from=F
     以 1024 字节块打印大小，覆盖默认块大小（参见“块大小”）。此选项等价于 `--block-size=1K`。
     
 ## 系统控制与信息
+
+### `lsblk` - 列出块设备
+
+https://www.man7.org/linux/man-pages/man8/lsblk.8.html
+
+```sh
+lsblk [options] [device...]
+```
+
+`lsblk` 列出所有可用或指定块设备的信息。`lsblk` 命令读取 `sysfs` 文件系统和 `udev db` 以收集信息。如果 `udev db` 不可用，或 `lsblk` 编译时未包含 udev 支持，则它会尝试从块设备读取 `LABEL`、`UUID` 和文件系统类型。在这种情况下需要 root 权限。
+
+- `-f`, `--fs`  
+    输出文件系统信息。此选项等效于 `-o NAME,FSTYPE,FSVER,LABEL,UUID,FSAVAIL,FSUSE%,MOUNTPOINTS`。关于文件系统和 RAID 的权威信息由 `blkid(8)` 命令提供。
+
+
+
+### e2fsck - 检查 Linux `ext2/ext3/ext4` 文件系统
+
+https://man.archlinux.org/man/fsck.ext4
+
+```sh
+e2fsck [ -pacnyrdfkvtDFV ] [ -b superblock ] [ -B blocksize ]
+        [ -l|-L bad_blocks_file ] [ -C fd ] [ -j external-journal ]
+        [ -E extended_options ] [ -z undo_file ] device
+```
+
+`e2fsck` 用于检查 `ext2/ext3/ext4` 系列文件系统。对于使用日志的 `ext3` 和 `ext4` 文件系统，如果系统在没有错误的情况下非正常关闭，通常，在重放日志中已提交的事务后，文件系统应被标记为干净。因此，对于使用日志的文件系统，`e2fsck` 通常会重放日志并退出，除非其超级块指示需要进一步检查。
+
+`device` 是块设备（例如 `/dev/sdc1`）或包含文件系统的文件。
+
+请注意，通常对已挂载的文件系统运行 `e2fsck` 是不安全的。唯一的例外是指定了 `-n` 选项，且未指定 `-c`、`-l` 或 `-L` 选项。然而，即使这样做是安全的，如果文件系统已挂载，`e2fsck` 打印的结果也无效。
+
+如果以交互模式运行 `e2fsck`（即未指定 `-y`、`-n` 或 `-p` 中的任何一个），程序将要求用户修复文件系统中发现的每个问题。回答 `y` 将修复错误；回答 `n` 将保留错误不修复；回答 `a` 将修复该问题及所有后续问题；按 `Enter` 将采用默认响应（在问号前打印）。按 `Control-C` 会立即终止 `e2fsck`。
+
+- `-f`  
+    即使文件系统看起来干净，也强制检查。
+
+- `-n`  
+    以只读方式打开文件系统，并对所有问题假定答案为“否”。允许非交互式使用 `e2fsck`。此选项不得与 `-p` 或 `-y` 选项同时指定。
+
+- `-y`  
+    对所有问题假定答案为“是”；允许非交互式使用 `e2fsck`。此选项不得与 `-n` 或 `-p` 选项同时指定。
 
 ### free - 显示系统中空闲和已用内存量
 

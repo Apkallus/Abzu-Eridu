@@ -115,13 +115,21 @@ const conf_dict = {
             },
         ]
     },
-    // gnu 文档结构不规则，排除导航
     "archlinux" : {
         hostname: [/^man\.archlinux\.org$/],
         conf: [
             {
                 selector_start: 'h1#NAME + p.Pp', 
                 selector_end: 'td.foot-date',
+            },
+        ]
+    },
+    "debian" : {
+        hostname: [/^manpages\.debian\.org$/],
+        conf: [
+            {
+                selector_start: 'h1#NAME + p.Pp', 
+                selector_end: 'div#footer > table',
             },
         ]
     },
