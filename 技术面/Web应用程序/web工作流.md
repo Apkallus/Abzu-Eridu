@@ -354,6 +354,14 @@ hash
 - 预测载荷的解码顺序，对载荷执行多重/多类编码，或使用编码不敏感的载荷
 - 单次命令的 web shell 需避免交互式操作
 
+XSS 使用 polyglot 多上下文载荷测试快速识别
+- [Unleashing an Ultimate XSS Polyglot](https://github.com/0xsobky/HackVault/wiki/Unleashing-an-Ultimate-XSS-Polyglot)
+
+DOM XSS 使用 Burp DOM Invader 快速识别
+
+[portswigger XSS 速查表](https://portswigger.net/web-security/cross-site-scripting/cheat-sheet) 几乎拥有所有 XSS 以及 JS 语法内容
+
+
 ## 编码模式，之后合并
 
 - deflate_compress / zlib.compress 压缩编码
@@ -410,26 +418,8 @@ hash
         - DNS 在查询后缓存，之后的连续查询需修改域名以确保发出请求 
             `带外数据.§任意内容§.id.oastify.com`
 
-- 混淆
-    - 编码
-    - 动态代码构建
-        - 切片
-        - 转换
-    - 大小写
-    - 空白符
-    - Unicode
-        - 空白
-        - 相近字符
-        - 命名名称的转义序列
-            ```py
-            # '$' 的 Unicode 转义名称
-            '\N{DOLLAR SIGN}'
-            ```
-    - 注释、成对引号
-    - 在无害位置插入伪闭合字符
-- 字段访问
-    - 点 `.`
-    - 索引 `[]`
+
+
 - 参数
     - 列表型 `foo[]=bar`
 - 上下文
@@ -447,6 +437,58 @@ hash
         -- LIKE 与 `=` 拥有相同优先级，从左到右结合，创造布尔型盲注
         (LIKE '%') = (1=1)--%'
         ```
+
+### 绕过过滤器
+
+https://github.com/HackTricks-wiki/hacktricks/blob/zh/src/generic-methodologies-and-resources/python/bypass-python-sandboxes/README.md
+
+动态字符串构建
+- 转义序列
+- 字符串拼接
+- 字符串常量切片取字符
+- 字符转换
+    - ASCII <-> 字符  
+        - `chr()`
+
+- 动态解码：调用编程语言编码解码函数
+    - `b64decode()`
+
+访问库
+- 访问替代库 `os` -> `subprocess`
+- 访问导入目标库的间接库 `platform` -> `platform.os`
+- 动态导入 `__import__`, `sys.modules`
+- 向上遍历原型、类获取方法（模板注入常用）
+
+if-else 替代
+- 运算符 `条件 ? 真 : 假`
+- 0、1 索引 `[假, 真](条件)`
+
+字段访问
+- 点 `.`
+- 索引 `[]`
+- `getattr()`
+
+混淆
+- 转义序列
+- 大小写
+- 空白符
+- 注释、成对引号
+- 在无害位置插入伪闭合字符
+- Unicode
+    - 空白
+    - 相近字符
+    - 名称转义序列
+        ```py
+        # '$' 的 Unicode 转义名称
+        '\N{DOLLAR SIGN}'
+
+覆盖
+- 移除过滤器
+    - 清空列表 `BLOCKLIST_KEYWORDS.clear()`
+    - 正则表达式永不匹配 `globals().__setitem__('BLOCKLIST_REGEX', '(?!)')`
+
+- 覆盖模块
+- 覆盖方法
 
 ## 版本依赖
 

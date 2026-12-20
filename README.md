@@ -24,6 +24,7 @@ emoji:
 格式
 - `p.暂停类型.原序号. 原文件名`
     - 恢复并完成后删除开头标记
+    
 - 文件标记传递到目录
 - 挑战变体记录为子序号
 - 文档翻译保持原名
@@ -47,133 +48,183 @@ emoji:
 - Web 应用程序渗透测试
     - [PortSwigger Web Security Academy](https://portswigger.net/web-security/all-topics) 🌟 ♾️
         - 主题文档 + 靶机 + 研究文章
+
     - [OWASP WebGoat](https://owasp.org/www-project-webgoat/)
     - [yeswehack dojo](https://dojo-yeswehack.com/)
 
 - 二进制漏洞
     - [pwn.college](https://pwn.college/) 🌟 ♾️
         - 模块文档 + 模块视频 + 靶机（+ ASU 直播公开视频）
-    - [ost2.fyi](https://ost2.fyi/) 
-    - [Malwareunicorn.org](https://malwareunicorn.org/#/) ❓
+
+    - [ost2.fyi](https://ost2.fyi/) ❓
+    - [Malwareunicorn.org](https://malwareunicorn.org/#/) 📌
         - 恶意代码逆向
 
 - 综合靶场
-    - [picoCTF -> CyLab Security Academy](https://cylabacademy.org) ♾️
+    - [picoCTF -> CyLab Security Academy](https://cylabacademy.org) ✨ ♾️
         - [picoctfsolutions 解决方案](https://picoctfsolutions.com/)
 
 ### 文档
 
-- 速查手册、载荷示例
-    - [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) ♾️
-    - [HackTricks wiki](https://book.hacktricks.wiki/) ♾️
-    - [Hacker Recipes](https://www.thehacker.recipes/) 📌
-    - [OWASP 速查表系列](https://cheatsheetseries.owasp.org/)
-    - [OWASP Community](https://owasp.org/www-community/)
-        - 按漏洞分类的常用 payload 与技巧合集。
+综合速查手册、载荷示例。大量链接，可作为导航
+- [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) ✨ ♾️
+- [HackTricks wiki](https://github.com/HackTricks-wiki/hacktricks) ✨ ♾️
+- [Hacker Recipes](https://github.com/The-Hacker-Recipes/The-Hacker-Recipes) 📌
+- [ired.team](https://github.com/mantvydasb/RedTeaming-Tactics-and-Techniques) 📌
+- [OWASP 速查表系列](https://cheatsheetseries.owasp.org/)
+- [OWASP Community](https://owasp.org/www-community/)
+    - 按漏洞分类的常用 payload 与技巧合集。
 
-- 概念
-    - [ctf-wiki](https://ctf-wiki.org/) 📌
-    - [Nightmare](https://guyinatuxedo.github.io/index.html)
-    - [ike - 停止更新](https://ike.mahaloz.re/)
+- [ctf-wiki](https://github.com/ctf-wiki/ctf-wiki) 📌
 
-- 漏洞库
-    - Exploit-DB
-- 攻防框架
-    - [OWASP WSTG Web 安全测试指南](https://owasp.org/www-project-web-security-testing-guide/) ♾️
-        - Web 应用程序黑盒测试框架与细节
+漏洞库
+- Exploit-DB
 
-    - [PTES 渗透测试执行标准](http://www.pentest-standard.org/index.php/PTES_Technical_Guidelines) 📌
-    - ~~[OWASP 移动安全测试指南](https://github.com/OWASP/mastg)~~
-    - [OWASP 固件安全测试方法](https://github.com/scriptingxss/owasp-fstm)
-    - MITRE ATT&CK
-    - NIST SP 800-115 
-    - OSSTMM v3
+攻防框架
+- [OWASP WSTG Web 安全测试指南](https://owasp.org/www-project-web-security-testing-guide/) ✨
+    - Web 应用程序黑盒测试框架与细节
 
-- 学术研究
-    - [arxiv](https://arxiv.org/list/cs.CR/recent)
+- [PTES 渗透测试执行标准](http://www.pentest-standard.org/index.php/PTES_Technical_Guidelines) 
+- [OWASP 固件安全测试方法](https://github.com/scriptingxss/owasp-fstm)
+- MITRE ATT&CK 📌
+- NIST SP 800-115 
+- OSSTMM v3
+
+学术研究
+- [arxiv](https://arxiv.org/list/cs.CR/recent)
+
+writeups
+- [ctftime](https://ctftime.org/writeups)
+- [Vulnhub-CTF-Writeups](https://github.com/Ignitetechnologies/Vulnhub-CTF-Writeups)
+
+综合二进制利用
+- [Nightmare](https://github.com/guyinatuxedo/nightmare) 📌
+- [ike - 停止更新](https://ike.mahaloz.re/)
+
+二进制利用 - 堆利用
+- [how2heap](https://github.com/shellphish/how2heap) 📌
+- [heap-exploitation](https://github.com/DhavalKapil/heap-exploitation) 📌
+
+逆向工程
+- [Reverse Engineering for Beginners](https://beginners.re/) 📌
+
+后渗透提权
+- [GTFOBins](https://github.com/GTFOBins/GTFOBins.github.io) 📌
+- [LOLBAS](https://github.com/LOLBAS-Project/LOLBAS)
+- [Privilege-Escalation](https://github.com/Ignitetechnologies/Privilege-Escalation)
+
 
 ### 靶场
 
-- web应用程序
-    - [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/)
-        - 本地靶场，单应用集成多挑战，前后端都基于 JavaScript 开发。
-    - [Hacker101 CTF](https://ctf.hacker101.com/)
+综合靶场
+- [Root Me](https://www.root-me.org/?lang=en) ✨ ♾️
+- [hackropole](https://hackropole.fr/en/) 本地 docker 靶场 ✨ ♾️
+- http://vulnstack.qiyuanxuetang.net/vuln/
+- https://github.com/zhuifengshaonianhanlu/pikachu
+- [RingZer0 Team Online CTF](https://ringzer0ctf.com/) 本地/在线靶场 ⏸️
+- [echoctf](https://echoctf.red) openvpn 网络靶场 ⏸️
 
-    - OWASP Node.js Goat
-    - PentesterLab
-    - OWASP Damn Vulnerable Serverless
-    - [Damn Vulnerable GraphQL Application](https://github.com/digininja/DVWA)
-    
-    
+web应用程序
+- [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/)
+    - 本地靶场，单应用集成多挑战，前后端都基于 JavaScript 开发。
 
-- 综合
-    - [Root Me](https://www.root-me.org/?lang=en) ♾️
+- [Hacker101 CTF](https://ctf.hacker101.com/)
 
-    - [hackropole](https://hackropole.fr/en/) 本地 docker 靶场 ♾️
+- OWASP Node.js Goat
+- PentesterLab
+- OWASP Damn Vulnerable Serverless
+- [Damn Vulnerable GraphQL Application](https://github.com/digininja/DVWA)
 
-    - http://vulnstack.qiyuanxuetang.net/vuln/
-    - https://github.com/zhuifengshaonianhanlu/pikachu
 
-    - [thehackerslabs](https://labs.thehackerslabs.com/) 本地靶场 ⏸️
-        - 三分之一靶机使用会员
-    - [RingZer0 Team Online CTF](https://ringzer0ctf.com/) 本地/在线靶场 ⏸️
-        - 部分挑战缺乏分类
-    - [echoctf](https://echoctf.red) openvpn 网络靶场 ⏸️
-     
-- 网络主机
-    - [VulnHub](https://www.vulnhub.com/) 本地靶场
-    - [Metasploitable3](https://github.com/rapid7/metasploitable3) 本地靶机 
-    - [vulhub](https://github.com/vulhub/vulhub) docker 本地靶场
-    - [hackmyvm.eu](https://hackmyvm.eu/) 本地靶场
-    - [PwnTillDawn Online](https://online.pwntilldawn.com/) openvpn 网络靶场 ⏸️       
+网络主机
+- [VulnHub](https://www.vulnhub.com/) 本地靶场
+- [Metasploitable3](https://github.com/rapid7/metasploitable3) 本地靶机 
+- [vulhub](https://github.com/vulhub/vulhub) docker 本地靶场
+- [hackmyvm.eu](https://hackmyvm.eu/) 本地靶场
+- [PwnTillDawn Online](https://online.pwntilldawn.com/) openvpn 网络靶场 ⏸️       
 
-- 系统与二进制
-    - [Exploit Education](https://exploit.education/)
-    - OverTheWire 
-    - ropemporium
-    - https://crackmes.one/
-    - https://pwnable.tw/challenge/
-    - https://pwnable.kr/index.php
-    - https://pwnable.xyz/
+系统与二进制
+- [Exploit Education](https://exploit.education/)
+- OverTheWire 
+- ropemporium
+- https://crackmes.one/
+- https://pwnable.tw/challenge/
+- https://pwnable.kr/index.php
+- https://pwnable.xyz/
 
-- 密码
-    - [Cryptopals](https://cryptopals.com/) ❓
-    - https://mysterytwister.org/
-    
-- 集群：
-    - [vulnerable-AD](https://github.com/safebuffer/vulnerable-AD)
-    - [BadBlood](https://github.com/davidprowe/BadBlood)
-    - [GOAD](https://github.com/Orange-Cyberdefense/GOAD) 
-    - NetExec
-        - lab https://github.com/Pennyw0rth/NetExec-Lab
-        - 工具 https://github.com/Pennyw0rth/NetExec
-            - 使用说明 https://www.netexec.wiki/
-    - https://github.com/madhuakula/kubernetes-goat
+密码
+- [Cryptopals](https://cryptopals.com/) ❓
+- https://mysterytwister.org/
 
-- 云
-    - [导航](https://github.com/iknowjason/Awesome-CloudSec-Labs)
-    - http://flaws.cloud/ 与 http://flaws2.cloud 
-    - [wiz](https://www.wiz.io/ctf) 云复合靶场
+集群：
+- [vulnerable-AD](https://github.com/safebuffer/vulnerable-AD)
+- [BadBlood](https://github.com/davidprowe/BadBlood)
+- [GOAD](https://github.com/Orange-Cyberdefense/GOAD) 
+- NetExec
+    - lab https://github.com/Pennyw0rth/NetExec-Lab
+    - 工具 https://github.com/Pennyw0rth/NetExec
+        - 使用说明 https://www.netexec.wiki/
+- https://github.com/madhuakula/kubernetes-goat
 
-- 开源情报侦察
-    - [gralhix](https://gralhix.com/list-of-osint-exercises/)
-    - [diverctf](https://diverctf.org/en.html)
-    - [Bellingcat](https://challenge.bellingcat.com/) 
+云
+- [导航](https://github.com/iknowjason/Awesome-CloudSec-Labs)
+- http://flaws.cloud/ 与 http://flaws2.cloud 
+- [wiz](https://www.wiz.io/ctf) 云复合靶场
+
+开源情报侦察
+- [gralhix](https://gralhix.com/list-of-osint-exercises/)
+- [diverctf](https://diverctf.org/en.html)
+- [Bellingcat](https://challenge.bellingcat.com/) 
 
 
 ### 工具
 
 模糊测试
-- https://github.com/google/clusterfuzz
-- https://github.com/AFLplusplus/AFLplusplus
+- [clusterfuzz](https://github.com/google/clusterfuzz)
+- [afl++](https://github.com/AFLplusplus/AFLplusplus)
 
-二进制分析
-- https://github.com/angr/angr
-- https://github.com/JonathanSalwan/Triton
-- https://github.com/Z3Prover/z3
+二进制分析 - 静态
+- 反汇编、反编译
+    - [ghidra](https://github.com/NationalSecurityAgency/ghidra) ✨
+    - [cutter](https://github.com/rizinorg/cutter)
+
+- 符号分析
+    - [angr](https://github.com/angr/angr) 📌
+    - [z3](https://github.com/Z3Prover/z3)
+
+二进制分析 - 动态
+- GDB - GEF ✨
+- [frida](https://frida.re/)
+- [Triton](https://github.com/JonathanSalwan/Triton)
+
+二进制利用
+- pwntools ✨
+
+AD
+- [BloodHound](https://github.com/SpecterOps/BloodHound) 📌
+
+网络侦察
+- nmap ✨
+
+### 开发文档
+
+Web
+- [MDN Web 文档](https://developer.mozilla.org/en-US/docs/Web) ✨
+
+Windows
+- [Microsoft Learn](https://learn.microsoft.com/zh-cn/security/) ✨
+    
+### 开发教程
+
+综合教程
+- [typeerror](https://www.typeerror.org/docs)
+- [freeCodeCamp](https://github.com/freeCodeCamp/freeCodeCamp)
+- [TheOdinProject](https://github.com/TheOdinProject/curriculum)
+
+SQL
+- [sqlcourse](http://www.sqlcourse.com/)
 
 ### 可用
-
 
 二进制
 - 模糊测试
@@ -233,7 +284,7 @@ windows
 - [x86-64 Assembly Language Programming with Ubuntu](https://open.umn.edu/opentextbooks/textbooks/733)
 - The Art of 64-Bit Assembly, Volume 1
 - Modern X86 Assembly Language Programming
-- [Reverse Engineering for Beginners](https://beginners.re/)
+
 
 elf
 - Learning Linux Binary Analysis
@@ -247,20 +298,6 @@ elf
 - Game Hacking: Developing Autonomous Bots for Online Games 
 - Practical IoT Hacking
 
-### 开发文档
-
-- [MDN Web 文档](https://developer.mozilla.org/en-US/docs/Web) （不同于 MDN 开发者教程）
-- [Microsoft Learn](https://learn.microsoft.com/zh-cn/security/)
-    
-### 教程
-
-综合教程
-- [typeerror](https://www.typeerror.org/docs)
-- [freecodecamp](https://www.freecodecamp.org/)
-- [theodinproject](https://www.theodinproject.com/)
-
-SQL
-- [sqlcourse](http://www.sqlcourse.com/)
 
 ### 公开课
 
@@ -596,13 +633,10 @@ SQL
     - 主题技巧型
         - [Cybersecurity Notes](https://github.com/ir0nstone/cybersec-notes/tree/master)
 
-    - 专项技巧型
-        - [how2heap](https://github.com/shellphish/how2heap)
-        - [heap-exploitation](https://github.com/DhavalKapil/heap-exploitation)
 
     - 手册/速查
         - [ROPgadget 作者的 shellcode 库](https://shell-storm.org/shellcode/index.html)
-        - [afl++](https://aflplus.plus/docs/)
+
 
 - 📅 TBD 
 

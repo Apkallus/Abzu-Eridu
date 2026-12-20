@@ -14,6 +14,9 @@ https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Regular_expression
 - `$`  
     匹配输入的结束。
 
+- `?`  
+    匹配前面一个表达式 0 次或者 1 次。等价于 `{0,1}`
+
 - `x(?=y)`  
     先行断言：匹配 `x` 仅当 `x` 后面跟着 `y`
 

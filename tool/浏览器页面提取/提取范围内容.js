@@ -45,7 +45,7 @@
 
 /**  
  * @typedef {Object} ConfItem
- * @property {RegExp[]} hostname - 目标站点
+ * @property {string[]} url_list - 网站名列表，正则表达式匹配字符串
  * @property {SelectConf | SelectConf[]} conf - 站点配置
  */ 
 
@@ -62,14 +62,14 @@ const MOUSE_SELECT_MULTI = "鼠标连续拾取";
 const conf_dict = {
     /** 鼠标模式的边界为闭区间，连续两次点击相同元素即得到此元素 */
     [MOUSE_SELECT_MULTI]: {
-        hostname: [/./],
+        url_list: ["."],
         conf: {
         }
     },
     /** 预配置模式可输入多个范围 */
     // man7 手册：从 name 到脚注分割线
     "man7": {
-        hostname: [/(?<=^|\.)man7\.org$/],
+        url_list: ["(?<=^|\.)man7\.org$"],
         conf: [
             {
                 selector_start: 'h1', 
@@ -84,7 +84,7 @@ const conf_dict = {
 
     // intel asm 指令：仅描述
     "intel_sdm_ins": {
-        hostname: [/^intel\.github\.io$/],
+        url_list: ["^intel\.github\.io$"],
         conf: [
             {
                 selector_start: 'h1', 
@@ -103,9 +103,9 @@ const conf_dict = {
     },
     // gnu 文档结构不规则，排除导航
     "sourceware 与 gnu 分页" : {
-        hostname: [
-            /^sourceware\.org$/, 
-            /(?<=^|\.)gnu\.org$/
+        url_list: [
+            "^sourceware\.org$", 
+            "(?<=^|\.)gnu\.org$"
         ],
         conf: [
             {
@@ -116,20 +116,29 @@ const conf_dict = {
         ]
     },
     "archlinux" : {
-        hostname: [/^man\.archlinux\.org$/],
+        url_list: ["^man\.archlinux\.org$"],
         conf: [
             {
                 selector_start: 'h1#NAME + p.Pp', 
-                selector_end: 'td.foot-date',
+                selector_end: 'table.foot',
             },
         ]
     },
     "debian" : {
-        hostname: [/^manpages\.debian\.org$/],
+        url_list: ["^manpages\.debian\.org$"],
         conf: [
             {
                 selector_start: 'h1#NAME + p.Pp', 
                 selector_end: 'div#footer > table',
+            },
+        ]
+    },
+    "openbsd" : {
+        url_list: ["^man\.openbsd\.org$"],
+        conf: [
+            {
+                selector_start: 'main.manual-text', 
+                selector_end: 'div.foot',
             },
         ]
     },
@@ -205,7 +214,10 @@ function write_clipboard() {
         const res_string = res_string_list.join('\n')
         navigator.clipboard.writeText(res_string)
             .then(() => console.info(`完成拾取 ${res_string_list.length}段到粘贴板`))
-            .catch(error => console.error("复制失败", error));
+            .catch(error => {
+                final_clean();
+                console.error("复制失败", error);
+            });
 
     } else {
         console.info("拾取列表为空");
@@ -223,8 +235,9 @@ function check_and_extract(element_start, element_end, conf) {
 
     /** 若存在空元素，则失败 */
     if(!element_start || !element_end){
+        final_clean();
         console.error("元素选择失败", element_start, element_end, conf);
-        return undefined;
+        throw new Error(`元素选择失败`);
     }
 
     /** 若首尾元素的顺序颠倒，则交换 */
@@ -241,6 +254,7 @@ function check_and_extract(element_start, element_end, conf) {
 
     // 空、未定义则提取失败
     if(!res_string){
+        final_clean();
         throw new Error(`文本提取失败 ${element_start} ${element_end}`);
     }
     return res_string;
@@ -563,14 +577,15 @@ if (typeof GM_registerMenuCommand === 'function') {
      * 配置项注册为菜单
      * 设置回调函数，差异仅在于配置不同
      */
-    const cur_hostname = location.hostname;
 
-    // 配置项注册为菜单
+    // 匹配域名
+    const cur_url = location.hostname;
+
     for (const [menu_name, menu_conf] of Object.entries(conf_dict)) {
-        // 若 hostname 匹配预设，则设置到菜单。
-        for (const hostname_regx of menu_conf.hostname){
-            // 字符串搜索正则字面量
-            if (cur_hostname.search(hostname_regx) !== -1){
+        // 若 url 匹配预设，则设置到菜单。
+        for (const url_regx of menu_conf.url_list){
+            // 正则对象测试字符串
+            if (new RegExp(url_regx).test(cur_url)){
                 GM_registerMenuCommand(menu_name, () => {
                     main(menu_name);
                 });

@@ -69,6 +69,16 @@ app.run("localhost", 1337)
 - `(body, status_code)`：带状态码
 - `jsonify(dict)`：返回 JSON，自动 `Content-Type: application/json`
 
+## 使用
+
+### 异常
+
+#### 第一次请求后所有 setup 方法无效
+
+```log
+Error: The setup method 'add_url_rule' can no longer be called on the application. It has already handled its first request, any changes will not be applied consistently.
+Make sure all imports, decorators, functions, etc. needed to set up the application are done before running it.
+```
 
 ## 应用程序对象
 
@@ -193,7 +203,88 @@ def index():
 - `options` (`Any`)  
     传递给 `Rule` 对象的额外选项。
 
-#### 🎯 secret_key
+
+#### add_url_rule()
+
+```py
+add_url_rule(
+    rule,
+    endpoint=None,
+    view_func=None,
+    provide_automatic_options=None,
+    **options,
+)
+```
+
+注册用于路由传入请求和构建 URL 的规则。`route()` 装饰器是使用 `view_func` 参数调用此方法的快捷方式。以下等价：
+
+```py
+@app.route("/")
+def index():
+    ...
+```
+
+```py
+def index():
+    ...
+
+app.add_url_rule("/", view_func=index)
+```
+
+参见“URL 路由注册”。
+
+如果未传入 `endpoint` 参数，路由的端点名称默认为视图函数名称。如果已为端点注册函数，将引发错误。
+
+`methods` 参数默认为 `["GET"]`。`HEAD` 始终自动添加，`OPTIONS` 默认自动添加。
+
+`view_func` 不一定需要传入，但如果规则应参与路由，必须在某个时候通过 `endpoint()` 装饰器将端点名称与视图函数关联。
+
+```py
+app.add_url_rule("/", endpoint="index")
+
+@app.endpoint("index")
+def index():
+    ...
+```
+
+如果 `view_func` 具有 `required_methods` 属性，这些方法会添加到传入和自动方法中。如果它具有 `provide_automatic_methods` 属性，则在未传入参数时用作默认值。
+
+**参数**
+
+- `rule` (`str`)  
+    URL 规则字符串。
+
+- `endpoint` (`str | None`)  
+    与规则和视图函数关联的端点名称。用于路由和构建 URL。默认为 `view_func.__name__`。
+
+- `view_func` (`ft.RouteCallable | None`)  
+    与端点名称关联的视图函数。
+
+- `provide_automatic_options` (`bool | None`)  
+    添加 `OPTIONS` 方法并自动响应 `OPTIONS` 请求。
+
+- `options` (`t.Any`)  
+    传递给 `Rule` 对象的额外选项。
+
+**返回类型**
+
+`None`
+
+
+#### view_functions
+
+```py
+view_functions: dict[str, ft.RouteCallable]
+```
+
+将端点名称映射到视图函数的字典。
+
+要注册视图函数，请使用 `route()` 装饰器。
+
+此数据结构是内部的。不应直接修改，其格式可能随时更改。
+> 编程语言代码执行时劫持已有端点 `app.view_functions.__setitem__('已有端点', lambad: 新函数)`
+
+#### secret_key 🎯 
 
 如果设置了密钥，加密组件可以使用它来签名 cookie 和其他内容。例如，当你想使用安全 cookie 时，将其设置为复杂的随机值。
 
@@ -220,6 +311,19 @@ after_request(f)
 函数以响应对象调用，并且必须返回响应对象。这允许函数在发送之前修改或替换响应。
 
 如果函数引发异常，任何剩余的 `after_request` 函数将不会被调用。
+
+## before_request_funcs
+
+```py
+before_request_funcs: dict[ft.AppOrBlueprintKey, list[ft.BeforeRequestCallable]]
+```
+
+在每个请求开始时调用的函数的数据结构，格式为 `{scope: [functions]}`。`scope` 键是函数活动的蓝图名称，或 `None` 表示所有请求。
+
+要注册函数，请使用 `before_request()` 装饰器。
+
+此数据结构是内部的。不应直接修改，其格式可能随时更改。
+> 当 `before_request` 不可用时，手动添加到结构
 
 #### redirect() —— 创建重定向响应对象
 

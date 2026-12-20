@@ -67,6 +67,16 @@ dpkg -i package-file...
 
 ##### dpkg-query 命令
 
+有关以下命令以及 `dpkg` 前端未暴露的其他命令和选项的更多信息，请参见 `“dpkg-query(1)”`。
+
+###### `-l, --list package-name-pattern...`
+
+```text
+-l, --list package-name-pattern...
+```
+
+列出匹配给定模式的软件包。
+
 ###### `-S, --search filename-search-pattern...`
 
 ```text
@@ -594,34 +604,6 @@ gzip -c /flag | gzip -d
 rsh [OPTION...] [USER@]HOST [COMMAND [ARG...]]
 ```
 
-### ssh
-
-https://www.openssh.org/manual.html
-
-#### ssh - OpenSSH 远程登录客户端
-
-https://www.man7.org/linux/man-pages/man1/ssh.1.html
-- https://man.openbsd.org/ssh
-
-```sh
-ssh 	[-46AaCfGgKkMNnqsTtVvXxYyZ] [-B bind_interface] [-b bind_address] [-c cipher_spec] [-D [bind_address:]port] [-E log_file] [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file] [-J destination] [-L address] [-l login_name] [-m mac_spec] [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address] [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]] destination [command [argument ...]]
-
-ssh 	[-Q query_option]
-```
-
-`ssh`（SSH客户端）是一种用于登录远程机器并执行远程命令的程序。
-
-参数
-- `-i identity_file`
-    指定用于公钥认证的身份文件（私钥）路径。若本地不存在私钥文件，也可指定公钥文件，以使用 `ssh-agent(1)` 中已加载的对应私钥。默认值为 `~/.ssh/id_rsa`、`~/.ssh/id_ecdsa`、`~/.ssh/id_ecdsa_sk`、`~/.ssh/id_ed25519` 和 `~/.ssh/id_ed25519_sk`。身份文件亦可在配置文件中按主机单独指定。支持使用多个 `-i` 选项（或在配置文件中指定多个身份）。若未通过 `CertificateFile` 指令显式指定证书，`ssh` 还将尝试从身份文件名追加 `-cert.pub` 后所得的文件名中加载证书信息。
-
-
-示例：
-```sh
-# 使用名为 `key` 的私钥认证，用户名@主机名
-ssh -i key hacker@dojo.pwn.college
-``` 
-
 ## 打印文本
 
 ### echo - 显示一行文本
@@ -792,6 +774,25 @@ base64 [OPTION]... [FILE]
 	设置换行字符数量，默认76。设置0禁用换行
 
 ## 架构
+
+
+### glxinfo - 显示 GLX 实现的信息
+
+https://manpages.debian.org/unstable/mesa-utils/glxinfo.1.en.html
+
+```sh
+glxinfo [options]
+```
+
+```sh
+# 虚拟机查看 OpenGL 渲染方式
+glxinfo | grep "OpenGL renderer"
+```
+
+`glxinfo` 程序显示在给定 X 显示上运行的 OpenGL 和 GLX 实现的信息。
+
+这些信息包括服务器端和客户端 GLX 实现的详细信息、OpenGL 和 GLU 实现，以及可用 GLX visual 的列表。
+
 
 ### setarch 在新程序环境中更改报告的架构和/或设置个性标志
 
@@ -3413,6 +3414,29 @@ foo%20bar
 ```
 
 ## 网络
+
+### sshuttle - sshuttle 文档
+
+```sh
+sshuttle [options] -r [username@]sshserver[:port] <subnets ...>
+```
+
+```sh
+# 待测试：SSH 代理
+sshuttle -r [username@]sshserver[:port] <subnets ...>
+```
+
+`sshuttle` 可从本机创建到任意可通过 SSH 连接的远程服务器的 VPN 连接，前提是该服务器安装了足够新的 Python。
+
+本地机器必须具有 root 访问权限，服务器上可使用普通账户。
+
+可以在单台客户端机器上同时多次运行 `sshuttle`，每次连接不同服务器，因此可同时处于多个 VPN 中。
+
+若在路由器上运行，`sshuttle` 可为整个子网将流量转发到 VPN。
+
+- `-r <[username@]sshserver[:port]>, --remote=<[username@]sshserver[:port]>`  
+    远程主机名以及可选的用户名和 SSH 端口号，用于连接远程服务器。例如 `example.com`、`<testuser@example.com>`、`<testuser@example.com>:2222` 或 `example.com:2244`。此主机名传给 `ssh`，因此会识别 `~/.ssh/config` 中配置的别名和设置。
+
 
 ### wget - 非交互式网络下载器
 

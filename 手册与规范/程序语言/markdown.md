@@ -4,7 +4,9 @@ https://docs.github.com/zh/get-started/writing-on-github/working-with-advanced-f
 - wikilink `[[文件路径|显示内容]]`
     - 点击链接则自动创建目录与文件
 
-## 文字
+## 文本样式
+
+https://docs.github.com/zh/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#styling-text
 
 **粗体**
 ~~删除~~
@@ -17,6 +19,8 @@ https://docs.github.com/zh/get-started/writing-on-github/working-with-advanced-f
 ```
 
 ## 任务列表
+
+https://docs.github.com/zh/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#task-lists
 
 - [ ] 未完成
 - [x] 已完成
@@ -55,6 +59,8 @@ https://docs.github.com/zh/get-started/writing-on-github/working-with-advanced-f
 ```
 
 ## 标记
+
+https://docs.github.com/zh/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts
 
 > 普通标记
 
@@ -193,6 +199,8 @@ https://githubdocs.cn/en/get-started/writing-on-github/getting-started-with-writ
 
 ## details 折叠区块
 
+https://docs.github.com/zh/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections
+
 <details>
 <summary>内容默认隐藏的折叠区块标记</summary>
 
@@ -242,3 +250,21 @@ https://githubdocs.cn/en/get-started/writing-on-github/getting-started-with-writ
 
 </details>
 ``````
+
+## 表格
+
+https://docs.github.com/zh/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-tables
+
+| 普通 | 左对齐 | 居中 | 右对齐 |
+| --- | :--- | :---: | ---: |
+| 列 | 列 | 列 | 列 |
+| 列 | 列 | 列 | 列 |
+
+```md
+<!-- 空白行 -->
+
+| 普通 | 左对齐 | 居中 | 右对齐 |
+| --- | :--- | :---: | ---: |
+| 列 | 列 | 列 | 列 |
+| 列 | 列 | 列 | 列 |
+```

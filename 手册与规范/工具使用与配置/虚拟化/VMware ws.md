@@ -245,3 +245,8 @@ sudo find /mnt/lost+found/ -name 用户名 -type d
 - 使用各种网络工具创建服务器-客户端带外
 - VMware 添加 USB 控制器
     - 菜单栏 `Removable Devices` 或右下角 - `Connect (Disconnect from Host)` 以连接 USB 到虚拟机
+
+### 休眠后虚拟机挂起导致无响应
+
+虚拟机屏幕超时休眠，在输入密码状态时，虚拟机内点击挂起导致无响应
+- 强制关闭电源

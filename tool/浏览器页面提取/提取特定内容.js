@@ -14,6 +14,7 @@
 // @name    提取特定内容
 // @grant   GM_registerMenuCommand
 // @match   https://pwn.college/*
+// @match   https://learn.cylabacademy.org/*
 // @require https://raw.githubusercontent.com/Apkallus/Abzu-Eridu/refs/heads/main/tool/%E6%B5%8F%E8%A7%88%E5%99%A8%E9%A1%B5%E9%9D%A2%E6%8F%90%E5%8F%96/js_popover.js
 // ==/UserScript==
 
@@ -46,7 +47,7 @@
 /**  
  * 网站配置
  * @typedef {Object} Config
- * @property {RegExp[]} url_list - 网站名列表
+ * @property {string[]} url_list - 网站名列表，正则表达式匹配字符串
  * @property {Item[]} item_list - 查询条目
  */ 
 
@@ -71,12 +72,12 @@ const conf_dict = {
      *           </div>
      *      </div>
      * </main>
-     * 文档：选择模块标题与描述，挑战标题与描述
+     * 文档：模块标题与描述，挑战标题与描述
      */
     "pwn.college 模块详情": {
-        // 匹配 `/道场/模块/` 路径
+        // 匹配 `pwn.college/道场/模块/` 路径
         url_list: [
-            new RegExp("pwn\.college/[^/]+/[^/]+/$"),
+            "^pwn\.college/[^/]+/[^/]+/$",
         ],
         item_list: [
             {
@@ -118,7 +119,7 @@ const conf_dict = {
             }
         ]   
     },
-    // 目录：选择道场内的模块名
+    // 目录：道场内的模块名
     /* 翻译提示语
 
     模块名目录翻译任务：输出格式为 `{递增数字序号}.o {中文翻译} {原英文}.md`
@@ -126,9 +127,9 @@ const conf_dict = {
     - 数字序号从1开始
     */
     "pwn.college 道场内模块名称" : {
-        // 匹配 `/道场` 路径
+        // 匹配 `pwn.college/道场` 路径
         url_list: [
-            new RegExp("pwn\.college/[^/]+/$"),
+            "^pwn\.college/[^/]+/$",
         ],
         item_list: [
             {
@@ -137,6 +138,25 @@ const conf_dict = {
                     {
                         element: "h4.card-title", 
                         ser_type: "innerText"
+                    }
+                ]
+            },
+        ],
+    },
+    // 挑战名称与描述
+    "CyLab Academy" : {
+        url_list: [
+            "^learn\.cylabacademy\.org",
+        ],
+        item_list: [
+            {
+                root_node: "div#center",
+                query_list: [
+                    {
+                        element: "h2", 
+                    },
+                    {
+                        element: "div.prose",
                     }
                 ]
             },
@@ -275,14 +295,16 @@ if (typeof GM_registerMenuCommand === 'function') {
         hook_console_popover();
     }
 
-    // 配置项注册为菜单
-    const cur_url = location.href;
+    /* 配置项注册为菜单 */
+
+    // 匹配域名 + 路径
+    const cur_url = location.hostname + location.pathname;
 
     for (const [menu_name, menu_conf] of Object.entries(conf_dict)) {
         // 若 url 匹配预设，则设置到菜单。
         for (const url_regx of menu_conf.url_list){
             // 正则对象测试字符串
-            if (url_regx.test(cur_url)){
+            if (new RegExp(url_regx).test(cur_url)){
                 GM_registerMenuCommand(menu_name, () => {
                     main(menu_name);
                 });

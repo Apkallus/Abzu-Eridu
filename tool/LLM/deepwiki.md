@@ -7,18 +7,11 @@ deepwiki
 ## github 仓库
 
 - [github 本身](https://github.com/github/docs)
-- 综合文档与教程仓库 
-    - [Web MDN](https://github.com/mdn/content)
-    - [编程 freeCodeCamp](https://github.com/freeCodeCamp/freeCodeCamp)
-    - [Web TheOdinProject](https://github.com/TheOdinProject/curriculum)
 
-- 渗透百科
-    - [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings)
-    - [HackTricks](https://github.com/HackTricks-wiki/hacktricks)
-    - [配置错误的二进制文件](https://github.com/GTFOBins/GTFOBins.github.io)
+
     
 - 编程语言、模板框架
-    - [python](https://github.com/python/cpython)
+    - [python](https://github.com/python/cpython) ✨
     - [c++](https://github.com/isocpp/CppCoreGuidelines)
     - [TypeScript](https://github.com/microsoft/TypeScript)
 
@@ -38,7 +31,7 @@ deepwiki
     - [sqlite](https://github.com/sqlite/sqlite)
 
 - 系统
-    - [linux](https://github.com/torvalds/linux)
+    - [linux](https://github.com/torvalds/linux) ✨
     - [gun 核心组件 coreutils](https://github.com/coreutils/coreutils)
     - [man7 手册](https://github.com/mkerrisk/man-pages)
 

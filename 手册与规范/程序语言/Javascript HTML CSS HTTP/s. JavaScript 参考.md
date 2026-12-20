@@ -766,6 +766,11 @@ includes(searchString, position)
 match(regexp)
 ```
 
+- `regexp`  
+  一个正则表达式对象或者任何具有 `Symbol.match` 方法的对象。
+
+  如果 `regexp` 不是 `RegExp` 对象并且对象上无 `Symbol.match` 方法，则会使用 `new RegExp(regexp)` 将其隐式地转换为 `RegExp`。
+
 返回值
 - 一个 `Array`，其内容取决于全局标志 (`g`) 的存在与否，如果没有找到匹配项，则返回 `null`。
 

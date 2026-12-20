@@ -1215,6 +1215,8 @@ newWebSocket.onmessage = function(evt) {
 
 ## URL
 
+https://developer.mozilla.org/zh-CN/docs/Web/API/URL
+
 ### URL()
 
 构造函数返回一个新创建的 `URL` 对象，该对象表示由参数定义的 URL。
@@ -1231,6 +1233,11 @@ new URL(url, base)
 ### URL：hostname 属性
 
 一个包含 URL 的域名的字符串。
+
+### URL：pathname 属性
+
+属性表示层次结构中的位置。它是一个由一系列路径段构成的字符串，每个路径段都以 `/` 字符作为前缀。如果 URL 没有路径段，其 `pathname` 属性的值将为空字符串。
+> 若为空，自动添加 `/`
 
 ## URLSearchParams
 

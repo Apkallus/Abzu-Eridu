@@ -1,19 +1,6 @@
-# 字幕任务约束
+# ASR 字幕修正与润色翻译任务约束
 
-## 英文 ASR SRT 字幕任务
-
-英文 ASR SRT 任务
-- 语句拆分：
-    - 拆分位置：优先在句号、分号、逗号等位置拆分，其次在语义转折词处拆分。
-    - 时间跨度：每段 3-7 秒
-    - 单词数量：每段不超过 20个单词
-
-- 时间轴匹配音频
-- 输出：英文 ASR SRT
-
-## 英文 SRT 字幕文件 ASR 修正与润色翻译任务
-
-### 原始格式示例
+## 原始格式示例
 
 ```srt
 1
@@ -142,7 +129,7 @@ implement it so B we can attack it so
 
 - `all right hey folks in this video we're` 字幕文本
 
-### 工作流
+## 工作流
 
 中文半成品任务
 - 输入：英文 SRT
@@ -150,39 +137,39 @@ implement it so B we can attack it so
 
 步骤：
 1. 内部逻辑步骤1：
-    - 原字幕为 ASR 识别：允许修正错误文本。例：  
-        - `pone tools` → `pwntools`
-        - `ASKI chart` → `ASCII chart`
+    - 原字幕为 ASR 识别：允许修正错误文本  
+        - `pone tools` -> `pwntools`
+        - `ASKI chart` -> `ASCII chart`
         - `percent to zero` -> `percent 20`
 
     - 有限省略：
-        - 填充词。例：  
+        - 填充词  
             - `um`, `uh`, `you know`
 
-        - 重复词、卡顿，去重保留一次。例：  
+        - 重复词、卡顿，去重保留一次  
             - `the the` -> `the`
             - `we we` -> `we`
 
-        - 交互标记。例：  
+        - 交互标记  
             - `right?`, `okay?`, `you see?`
 
-        - 话语连接词、话题切换。例：
+        - 话语连接词、话题切换
             - `anyway`, `basically`, `now`
 
 2. 内部逻辑步骤2：润色翻译到中文
-    - 专有名词保留英文不翻译。例：  
+    - 专有名词保留英文不翻译  
         - `flag`、`tcache`、`ROP`
 
-    - 对于元话语框架标记，允许转换语法范畴
-        - 假设、例示框架标记（按语境选择）。例：  
-            - `let's say` -> `假设`
-            - `what if` -> `如果`, `例如`
-            - `for example`, `say` → `比如`
-
-        - 指代-重述框架标记。例：  
-            - `what I mean by that is` → `即`
-            - `the thing that's different is` → `区别是`
-            - `there's this notion of` → `这就是`
+    - 转换元话语框架标记
+        - 例示
+            - `for example`, `for instance` -> `例如`
+            - `say` -> `比如`, `假设`
+            - `let's say` -> `假设`            
+            
+        - 指代-重述
+            - `what I mean by that is` -> `即`
+            - `the thing that's different is` -> `区别是`
+            - `there's this notion of` -> `这就是`
 
 3. 最终输出步骤：将逻辑步骤2的中文文本拆分为中文段
     - 拆分位置：优先在句号、分号、逗号等点号处切分，其次在语义转折词（例，`但`、`例如`、`另一方面`）处切分。
@@ -216,7 +203,7 @@ implement it so B we can attack it so
         - `EN` 范围连续覆盖、不漏段
         - 若存在中文段与英文范围的1对1映射，例如：中文段 9，英文范围仅单段 17；标记为 `SEG9 EN17-17`
 
-### 中文半成品格式示例
+## 中文半成品格式示例
 
 ```text
 SEG1 EN1-4

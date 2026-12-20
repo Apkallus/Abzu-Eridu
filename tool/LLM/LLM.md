@@ -269,9 +269,9 @@ LLM 缺陷：
     - 检索 `pwn.college` 相关信息，补充翻译术语参考库，供会话后续的翻译任务使用。
 
 - 入口
-    - https://pwn.college/
-    - https://github.com/pwncollege
-    - https://deepwiki.com/pwncollege/dojo
+    - 官网页 https://pwn.college/
+    - 项目页 https://github.com/pwncollege
+    - 术语库 https://deepwiki.com/pwncollege/dojo
 
 - 搜索策略
     - 假设：根据入口推测主题域和术语方向

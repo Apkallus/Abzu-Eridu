@@ -58,6 +58,46 @@ class C:
     x = property(getx, setx, delx, "I'm the 'x' property.")
 ```
 
+## compile()
+
+```py
+compile(source, filename, mode, flags=0, dont_inherit=False, optimize=-1, *, module=None)
+```
+
+将 `source` 编译成代码或 `AST` 对象。
+
+代码对象可以被 `exec()` 或 `eval()` 执行。`source` 可以是常规的字符串、字节字符串，或者 AST 对象。
+
+
+## eval()
+
+```py
+eval(source, /, globals=None, locals=None)
+```
+
+`source` 参数将作为一个 Python 表达式 (从技术上说，是一个 “表达式列表”) 使用 `globals` 和 `locals` 映射作为全局和局部命名空间被解析并求值。
+
+> 表达式内可直接覆盖变量
+
+该函数还可用于执行任意代码对象（比如由 `compile()` 创建的对象）。这时传入的是代码对象，而非一个字符串。
+
+## globals()
+
+```py
+globals()
+```
+
+返回实现当前模块命名空间的字典。
+
+## getattr()
+
+```py
+getattr(object, name, /)
+getattr(object, name, default, /)
+```
+
+返回 `object` 中指定名称的属性的值。 `name` 必须是字符串。如果该字符串是对象的某一属性的名称，则结果将为该属性的值。 例如，`getattr(x, 'foobar')` 等同于 `x.foobar`。
+
 ## filter()
 
 ```py

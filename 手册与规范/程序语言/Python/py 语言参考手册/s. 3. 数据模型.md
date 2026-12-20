@@ -64,3 +64,11 @@ object.__getitem__(self, subscript)
 被调用以实现抽取条目，即 `self[subscript]`。用于内支对象：
 - 序列
 - 映射（键值对）
+
+#### `object.__setitem__()`
+
+```py
+object.__setitem__(self, key, value)
+```
+
+调用此方法以实现向 `self[key]` 赋值。
