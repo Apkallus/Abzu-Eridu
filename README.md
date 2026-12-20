@@ -612,7 +612,7 @@ elf
 
         - 《The Ghidra Book, 2nd Edition: The Definitive Guide》 Kara Nance, Chris Eagle (2026)
             - [图书示例文件](https://www.ghidrabook.com/)
-            - 反汇编工具工作流
+            - 反汇编基础 + 使用示例，仅作为 Ghidra 速查手册
 
     - 二进制工作流（分析 + 漏洞）
         - 《From Day Zero to Zero Day: A Hands-On Guide to Vulnerability Research》 Eugene Lim (2025)
