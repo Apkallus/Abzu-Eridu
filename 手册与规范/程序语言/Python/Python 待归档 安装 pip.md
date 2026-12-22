@@ -507,18 +507,7 @@ https://docs.python.org/3/library/itertools.html
 - `itertools.product(*iterables, repeat=1)`
     生成迭代器的所有组合，懒加载
 
-### ipaddress
 
-https://docs.python.org/3/library/ipaddress.html#ipaddress.collapse_addresses
-
-- `ipaddress.ip_network(, strict=False)`
-    转化为库对象，当主机位不对齐时取消默认的严格模式 `strict` 
-
-- `ipobj.hosts()`
-    返回排除头尾后的可用 IP。遍历 ipobj 得到全部 IP
-
-- `ipaddress.collapse_addresses(addresses)`
-    设置 IP 对象后去重复
 
 ### match...case...
 

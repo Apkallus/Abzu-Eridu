@@ -31,3 +31,6 @@ https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Regular_expression
 
 - `[^xyz]`  
     一个反向字符集。
+
+- `\b`  
+    匹配一个词的边界。

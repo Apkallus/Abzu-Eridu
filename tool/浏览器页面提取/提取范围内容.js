@@ -105,7 +105,7 @@ const conf_dict = {
     "sourceware 与 gnu 分页" : {
         url_list: [
             "^sourceware\.org$", 
-            "(?<=^|\.)gnu\.org$"
+            "(?<=^|\.)gnu.*\.org$"
         ],
         conf: [
             {

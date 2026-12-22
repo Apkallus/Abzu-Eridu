@@ -10,7 +10,7 @@ linux 迁移：
     - 调试方式 ptrace 系统调用 - OpenProcess/VirtualAllocEx/WriteProcessMemory/CreateRemoteThread 线程注入
     - 调试权限 管理员 - 当前用户运行的所有进程
 - 终端 Bash - Powershell
-- 追踪 Strace - Procmon 
+- 追踪 Strace - [Procmon](https://learn.microsoft.com/zh-cn/sysinternals/downloads/procmon)
 - 二进制文件 ELF - PE
 - 共享库 .so - .DLL
 - 管理员权限 root - SYSTEM

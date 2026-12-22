@@ -100,3 +100,94 @@ curl --data-urlencode 'authcode=code_value' \
 ### `-L, --location`
 
 (HTTP) 如果服务器报告请求的页面已移动到不同位置（由 `Location:` 标头和 3XX 响应码指示），此选项会让 curl 向新位置重新发起请求。默认不追踪重定向
+
+
+### `-x, --proxy <[protocol://]host[:port]>` - 使用指定的代理
+
+```
+-x, --proxy <[protocol://]host[:port]>
+```
+
+代理字符串可带 `"protocol://"` 前缀。未指定协议或使用 `http://` 时，视为 HTTP 代理。使用 `"socks4://"`、`"socks4a://"`、`"socks5://"` 或 `"socks5h://"` 可请求使用特定的 SOCKS 版本。
+
+SOCKS 代理支持 Unix 域套接字。将主机部分设为 `localhost`。例如 `socks5h://localhost/path/to/socket.sock`。
+
+对于 OpenSSL 和 GnuTLS，HTTPS 代理支持 `"https://"` 协议前缀。mbedTLS、Rustls、Schannel 和 wolfSSL 也同样支持（`7.87.0` 中新增）。
+
+无法识别或不受支持的代理协议方案会导致错误。
+
+若代理字符串中未指定端口号，则 HTTPS 代理默认使用 `443`，所有其他代理默认使用 `1080`。
+
+此选项会覆盖用于设置代理的现有环境变量。若环境变量设置了代理，可将代理设为 `""` 来覆盖它。
+
+通过 HTTP 代理执行的所有操作都会透明地转换为 HTTP。这意味着某些协议特定的操作可能不可用。若能通过代理建立隧道（例如使用 `--proxytunnel` 选项），则不会出现这种情况。
+
+`curl` 会对代理字符串中可能提供的用户名和密码进行 URL 解码。因此可用 `%40` 传入 `@` 等特殊字符，或用 `%3a` 传入冒号。
+
+代理主机的指定方式与代理环境变量相同，包括协议前缀（`"http://"`）和内嵌的用户名 + 密码。
+
+使用代理时，无法使用通过 `--ftp-port` 设置的主动 FTP 模式。
+
+若不使用 `--proxytunnel` 而通过 HTTP 代理进行 FTP 传输，`curl` 会通过代理以 HTTP 方式处理 FTP URL。对于此类传输，常见的 FTP 特定选项不起作用，包括 `--ssl-reqd` 和 `--ftp-ssl-control`。
+
+若多次提供 `--proxy`，则使用最后设置的值。
+
+示例：
+
+```sh
+curl --proxy http://proxy.example https://example.com
+```
+
+另见 `--socks5` 和 `--proxy-basic`。
+
+
+### `--socks5 <host[:port]>` - SOCKS5 代理，本地解析 DNS
+
+```
+--socks5 <host[:port]>
+```
+
+使用指定的 SOCKS5 代理，但在本地解析主机名。若未指定端口号，则默认使用端口 1080。
+
+此选项覆盖先前使用的 `--proxy`，二者互斥。
+
+此选项已冗余，因为可通过 `--proxy` 配合 `socks5://` 协议前缀指定 socks5 代理。
+
+`--preproxy` 可在 `--proxy` 使用 HTTP/HTTPS 代理的同时指定 SOCKS 代理。此时，curl 先连接 SOCKS 代理，再通过 SOCKS 连接 HTTP 或 HTTPS 代理。
+
+此选项不适用于 FTPS 或 LDAP。
+
+若多次提供 `--socks5`，则使用最后设置的值。
+
+示例：
+
+```sh
+curl --socks5 proxy.example:7000 https://example.com
+curl --socks5 localhost/path/unix-domain https://example.com
+```
+
+此选项与 `--proxy`、`--socks4`、`--socks4a` 和 `--socks5-hostname` 互斥。另请参阅 `--socks5-hostname` 和 `--socks4a`。
+
+### `--socks5-hostname <host[:port]>` - SOCKS5 代理，代理解析 DNS
+
+```
+--socks5-hostname <host[:port]>
+```
+
+使用指定的 SOCKS5 代理（由代理解析主机名）。若未指定端口号，则默认使用端口 1080。
+
+此选项覆盖先前使用的 `--proxy`，二者互斥。
+
+此选项已冗余，因为可通过 `--proxy` 配合 `socks5h://` 协议前缀指定 socks5 主机名代理。
+
+`--preproxy` 可在 `--proxy` 使用 HTTP/HTTPS 代理的同时指定 SOCKS 代理。此时，curl 先连接 SOCKS 代理，再通过 SOCKS 连接 HTTP 或 HTTPS 代理。
+
+若多次提供 `--socks5-hostname`，则使用最后设置的值。
+
+示例：
+
+```sh
+curl --socks5-hostname proxy.example:7000 https://example.com
+```
+
+此选项与 `--proxy`、`--socks4`、`--socks4a` 和 `--socks5` 互斥。另请参阅"详细章节"中的 `--proxy`、`--socks4`、`--socks4a` 和 `--socks5`。

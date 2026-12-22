@@ -97,10 +97,9 @@ https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/workstation-p
 
 ### 网络
 
-启用 ipv6
-- 监视器 `Edit` - 虚拟网络编辑器 - 特定条目的设置
-    - NAT - 启用 ipv6
-    - 桥接 - 若自动网卡选择异常则手动指定
+监视器 `Edit` -> 虚拟网络编辑器 -> 特定条目的设置
+- NAT - 启用 ipv6
+- 桥接 - 若自动网卡选择异常，则手动指定为宿主机网卡
 
 > [!warning] 
 > vmware 的 NAT 模式下，虚拟机使用 NMap 时，无法收到 RST 响应（无论 -sS 还是 -sT）。而桥接模式可收到

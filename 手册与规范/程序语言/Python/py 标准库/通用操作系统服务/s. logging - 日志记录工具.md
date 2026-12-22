@@ -94,7 +94,7 @@ logging.getLogger(name=None)
 返回一个由 `name` 指定名称的日志记录器，或者如果 `name` 为 `None` 则返回层级结构中的根日志记录器。
 
 
-###  logging.basicConfig()
+###  logging.basicConfig() - 初始配置
 
 ```py
 logging.basicConfig(**kwargs)

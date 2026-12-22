@@ -13,9 +13,11 @@
 // @noframes
 // @name    提取特定内容
 // @grant   GM_registerMenuCommand
+// @require https://raw.githubusercontent.com/Apkallus/Abzu-Eridu/refs/heads/main/tool/%E6%B5%8F%E8%A7%88%E5%99%A8%E9%A1%B5%E9%9D%A2%E6%8F%90%E5%8F%96/js_popover.js
+// 
 // @match   https://pwn.college/*
 // @match   https://learn.cylabacademy.org/*
-// @require https://raw.githubusercontent.com/Apkallus/Abzu-Eridu/refs/heads/main/tool/%E6%B5%8F%E8%A7%88%E5%99%A8%E9%A1%B5%E9%9D%A2%E6%8F%90%E5%8F%96/js_popover.js
+// @match   https://developers.cloudflare.com/*
 // ==/UserScript==
 
 /**
@@ -42,6 +44,7 @@
  * @property {string | undefined} [root_node] - walker 的根节点
  * @property {Query[]} query_list - walker 查询列表
  * @property {string[] | undefined} [reject_list] - walker 子树拒绝列表
+ * @property {string[] | undefined} [skip_list] - walker 元素跳过列表
  */ 
 
 /**  
@@ -162,6 +165,34 @@ const conf_dict = {
             },
         ],
     },
+    // 文档：标题、日期、正文
+    "cloudflare" : {
+        url_list: ["^developers\.cloudflare\.com"],
+        item_list: [
+            {
+                root_node: "div#_top",
+                query_list: [
+                    {
+                        element: "h1", 
+                    },
+                    // 导航中的最后更新日期
+                    {
+                        element: "nav.not-prose > span:nth-child(1)",
+                        ser_type: "innerHTML",
+                        remove_list: ["svg"],
+                    },
+                    {
+                        element: "article.docs-content",
+                        remove_list: [
+                            "svg",
+                            ".anchor-link",
+                            ".nb-code-copy"
+                        ],
+                    }
+                ]
+            }
+        ]
+    },
 }
 
 /**
@@ -217,6 +248,8 @@ function get_item(item, res_list) {
     const query_list = item.query_list;
     // 批量拒绝选择器
     const reject_selecters = item.reject_list?.join(',');
+    // 批量跳过选择器
+    const skip_selecters = item.skip_list?.join(',');
 
     /** 
      * 回调函数：
@@ -227,8 +260,13 @@ function get_item(item, res_list) {
     function get_node(node) {
         // 使用批量拒绝选择器
         if(reject_selecters && node.matches(reject_selecters)){
-            console.log("拒绝节点子树", node);
+            console.log("拒绝子树", node);
             return NodeFilter.FILTER_REJECT;
+        }
+        // 使用批量跳过选择器
+        if(skip_selecters && node.matches(skip_selecters)){
+            console.log("跳过节点", node);
+            return NodeFilter.FILTER_SKIP;
         }
         // 逐个查询并应用对应的拒绝列表
         for(const query of query_list){
@@ -239,6 +277,7 @@ function get_item(item, res_list) {
                 return NodeFilter.FILTER_ACCEPT;
             } 
         }
+        // 默认跳过
         return NodeFilter.FILTER_SKIP;
     }
 
