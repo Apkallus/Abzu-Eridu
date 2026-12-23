@@ -89,10 +89,17 @@ function do_popover(popover_el, ...args) {
 
     // 若元素被移除
     if(!popover_el.isConnected) {
+        const is_host_connected = globalThis.__shadow_container_popover?.isConnected;
+
         console.warn(
-            "popover_el 被移除", 
-            "宿主连接状态： ", globalThis.__shadow_container_popover?.isConnected
+            "popover_el 被移除\n", 
+            `宿主连接状态： ${is_host_connected}`, 
         );
+
+        if(is_host_connected === false){
+            console.warn("重新挂载宿主");
+            document.documentElement.append(shadow_container_popover);
+        }
     }
 
     popover_el.innerText = str;
