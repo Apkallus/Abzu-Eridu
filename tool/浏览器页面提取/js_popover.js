@@ -90,7 +90,7 @@ function do_popover(popover_el, ...args) {
     // 若元素被移除
     if(!popover_el.isConnected) {
         console.warn(
-            "popover_el 被移除 x", 
+            "popover_el 被移除", 
             popover_el,
             globalThis.__shadow_container_popover
         );
