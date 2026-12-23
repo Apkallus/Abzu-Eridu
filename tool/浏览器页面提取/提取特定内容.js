@@ -18,6 +18,7 @@
 // @match   https://pwn.college/*
 // @match   https://learn.cylabacademy.org/*
 // @match   https://developers.cloudflare.com/*
+// @match   https://developer.mozilla.org/en-US/*
 // ==/UserScript==
 
 /**
@@ -193,6 +194,35 @@ const conf_dict = {
             }
         ]
     },
+    // 文档：标题、正文、日期
+    "mdn" : {
+        url_list: ["^developer\.mozilla\.org/en-US"],
+        item_list: [
+            {
+                root_node: "main#content",
+                query_list: [
+                    {
+                        element: "h1", 
+                    },
+                    {
+                        element: "section.content-section",
+                    },
+                    {
+                        element: "p.article-footer__last-modified",
+                    }
+                ],
+                // 拒绝浏览器支持子树
+                reject_list: [
+                    "section.content-section:has(h2#browser_compatibility)",
+                    
+                ],
+                // 跳过页脚，但之后选择其中的元素
+                skip_list: [
+                    "section.article-footer",
+                ]
+            }
+        ]
+    },
 }
 
 /**
@@ -204,6 +234,56 @@ function main(cur_conf) {
 // 从元素中默认提取的序列化类型
 const DEFAULT_SER_TYPE = 'outerHTML';
 
+
+/**
+ * 包含影子节点的深层克隆：递归调用自身，直到最深孙节点
+ * @param {Node} node 
+ */
+function deep_clone(node) {
+    // 浅拷贝根节点
+    const root_clone = node.cloneNode(false);
+
+    const childNodes = node.shadowRoot
+        // 若为影子节点容器，仅还原其中的子节点，忽略影子节点本身
+        ? node.shadowRoot.childNodes
+        // 否则为普通子节点
+        : node.childNodes
+    
+    /**
+     * 继续深入或直接添加
+     * @param {NodeListOf<ChildNode>} child 
+     * @param {Node} root_clone 
+     */
+    function deeper_or_append(child, root_clone) {
+        let clone_child = child.nodeType === Node.ELEMENT_NODE
+            // 若为元素节点，继续深入
+            ? deep_clone(child)
+            // 否则直接添加
+            : child.cloneNode(true);
+
+        root_clone.append(clone_child);
+    }
+    
+    for(const child of childNodes){
+
+        // 若存在占位 `slot`
+        if(child.localName === 'slot'){
+            // 遍历分配的节点序列，而 slot 本身不计入
+            for(const slot_target of child.assignedNodes({ flatten: true})){
+                deeper_or_append(slot_target, root_clone);
+            }
+        } 
+        // 若为普通元素
+        else {
+            deeper_or_append(child, root_clone);
+        }
+    }
+   
+    // 递归返回后，当前分支已完全拷贝
+    return root_clone;
+}
+
+
 /** 
  * 1. 若存在移除项，在克隆元素中移除。否则使用原始元素
  * 2. 从节点中提取序列化类型并返回
@@ -214,12 +294,13 @@ function grep_with_exclusions(node, query) {
     const remove_list = query.remove_list;
     // 使用配置的序列类型提取，或默认值
     const ser_type = query.ser_type ?? DEFAULT_SER_TYPE;
-    let target = node;
+
+    // 创建深度克隆节点，扁平化 shadow root（提取子节点）
+    const target = deep_clone(node);
 
     // 若存在排除列表
     if (remove_list !== undefined) {
-        // 创建克隆节点
-        target = node.cloneNode(true);
+
         // 批量查询，并移除
         const remove_selectors = remove_list.join(',');
         console.log('移除', remove_selectors);
@@ -244,7 +325,7 @@ function get_item(item, res_list) {
     // 使用配置的根节点，或文档节点
     const root_node = item.root_node !== undefined
         ? document.querySelector(item.root_node)
-        : window.document;
+        : window.document.documentElement;
     const query_list = item.query_list;
     // 批量拒绝选择器
     const reject_selecters = item.reject_list?.join(',');
@@ -252,44 +333,84 @@ function get_item(item, res_list) {
     const skip_selecters = item.skip_list?.join(',');
 
     /** 
-     * 回调函数：
-     * 1. 跳过拒绝列表
-     * 2. 若匹配 css 选择器，调用排除与提取函数
+     * 获取影子节点的引用：递归调用自身，直到最深孙节点
+     * 1. 忽略拒绝子树
+     * 2. 忽略跳过节点
      * @param {Node} node 
      */
-    function get_node(node) {
+    function deep_down(node) {
         // 使用批量拒绝选择器
         if(reject_selecters && node.matches(reject_selecters)){
             console.log("拒绝子树", node);
-            return NodeFilter.FILTER_REJECT;
+            // 终止子树探索
+            return;
         }
         // 使用批量跳过选择器
         if(skip_selecters && node.matches(skip_selecters)){
             console.log("跳过节点", node);
-            return NodeFilter.FILTER_SKIP;
+
         }
-        // 逐个查询并应用对应的拒绝列表
-        for(const query of query_list){
-            if(node.matches(query.element)){
-                console.log("节点匹配", node);
-                const grep_data = grep_with_exclusions(node, query);
-                res_list.push(grep_data);
-                return NodeFilter.FILTER_ACCEPT;
-            } 
+        // 查看当前元素是否匹配
+        else {
+            for(const query of query_list){
+                if(node.matches(query.element)){
+
+                    console.log("节点匹配", node);
+                    const grep_data = grep_with_exclusions(node, query);
+                    res_list.push(grep_data);
+                    // 匹配后终止当前分支探索
+                    return;
+                } 
+            }
         }
-        // 默认跳过
-        return NodeFilter.FILTER_SKIP;
+
+        // 遍历直接子节点，并深入探索
+        for(const child of flat_direct_child(node)){
+            deep_down(child);
+        }
     }
 
-    // 创建 dom 迭代器
-    const tree_walker = document.createTreeWalker(
-        root_node,
-        NodeFilter.SHOW_ELEMENT,
-        get_node
-    );
+    /**
+     * 直接子节点列表
+     * @param {Node} node 
+     */
+    function flat_direct_child(node) {
 
-    // 使用 dom 迭代器
-    while (tree_walker.nextNode()) {}
+        const child_list = [];
+
+        // 若作为影子节点容器，添加影子节点子元素
+        if(node.shadowRoot){
+            for(const shadow_child of node.shadowRoot.childNodes){
+                if(shadow_child.nodeType === Node.ELEMENT_NODE){
+                    child_list.push(shadow_child);
+                }
+            }
+        }
+
+        // 添加浅层子节点
+        for(const child of node.childNodes){
+            // 模仿 `createTreeWalker` 的 `NodeFilter.SHOW_ELEMENT`
+
+            // 若存在占位 `slot`
+            if(child.localName === 'slot'){
+                // 遍历分配的节点序列，而 slot 本身不计入
+                for(const slot_target of child.assignedNodes({ flatten: true})){
+                    if(slot_target.nodeType === Node.ELEMENT_NODE){
+                        child_list.push(slot_target);
+                    }
+                }
+            
+            // 若为普通元素
+            } else if(child.nodeType === Node.ELEMENT_NODE){
+                child_list.push(child);
+            }
+        }
+        // 返回直接节点列表
+        return child_list;
+    }
+
+    // 遍历 DOM
+    deep_down(root_node);
 }
 
 function task_main(cur_conf) {

@@ -43,6 +43,31 @@ console.log(getDPrivateField(new D("私有"))); // '私有'
 
 ## 表达式和运算符
 
+### yield
+
+关键字用于暂停和恢复生成器函数。
+
+```js
+[rv] = yield [expression];
+```
+
+- `expression`  
+    定义通过迭代器协议从生成器函数返回的值。如果省略，则返回 `undefined`。
+
+- `rv`  
+    返回传递给生成器的 `next()` 方法的可选值，以恢复其执行。
+
+### yield*
+
+表达式用于委托给另一个`generator` 或可迭代对象。
+
+```js
+yield* [[expression]];
+```
+
+- `expression`  
+    返回一个可迭代对象的表达式
+
 ### 对象初始化器
  
 https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/Object_initializer
@@ -203,6 +228,24 @@ https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Statements
 
 - `debugger` 语句
   调用任何可用的调试功能，例如设置断点。如果没有调试功能可用，则此语句不会产生任何效果。
+
+### function*
+
+声明创建一个绑定到给定名称的新生成器函数。生成器函数可以退出，并在稍后重新进入，其上下文（变量绑定）会在重新进入时保存。
+
+也可使用 `function*` 表达式来定义生成器函数。
+
+```js
+function* name(param0) {
+  statements
+}
+function* name(param0, param1) {
+  statements
+}
+function* name(param0, param1, /* …, */ paramN) {
+  statements
+}
+```
 
 ### switch
 

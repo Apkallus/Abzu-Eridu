@@ -17,13 +17,15 @@ function set_overlay() {
     globalThis.__shadow_container_overlay?.remove();
     /** 创建 shadow 容器 */
     const shadow_container_overlay = document.createElement('div');
-    shadow_container_overlay.attachShadow({mode: 'open'});
+    const shadow_root = shadow_container_overlay.attachShadow({mode: 'closed'});
 
     /** 使用 SVG 命名空间，创建 SVG 元素 */
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const overlay_svg = document.createElementNS(SVG_NS, 'svg');
 
     Object.assign(overlay_svg.style, {
+        // 重置为初始值
+        'all': 'initial',
         position: 'fixed',
         'z-index': 2147483647,
         'pointer-events': 'none',
@@ -97,7 +99,7 @@ function set_overlay() {
     }
 
     /** svg 设置到 shadow root */
-    shadow_container_overlay.shadowRoot.append(overlay_svg);
+    shadow_root.append(overlay_svg);
     document.documentElement.append(shadow_container_overlay);
     globalThis.__shadow_container_overlay = shadow_container_overlay;
     return [shadow_container_overlay, overlay_svg, svg_conf];

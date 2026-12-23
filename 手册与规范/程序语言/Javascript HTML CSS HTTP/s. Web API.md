@@ -2,6 +2,78 @@
 
 https://developer.mozilla.org/zh-CN/docs/Web/API
 
+## HTMLSlotElement
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLSlotElement
+
+影子 DOM API 的 `HTMLSlotElement` 接口用于访问 HTML `<slot>` 元素的名称和分配的节点。
+
+### HTMLSlotElement: assignedNodes() method
+
+https://developer.mozilla.org/en-US/docs/Web/API/HTMLSlotElement/assignedNodes
+
+返回分配给该插槽的节点序列。
+
+```js
+assignedNodes()
+assignedNodes(options)
+```
+
+## Web 组件
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/Web_components
+
+### 使用自定义元素
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/Web_components/Using_custom_elements
+
+创建自定义元素：即由 Web 开发人员定义行为的 HTML 元素，扩展了浏览器中可用的元素集。
+
+#### 自定义元素的类型
+
+有两种类型的自定义元素：
+- 自定义内置元素（Customized built-in element）  
+  继承自标准的 HTML 元素
+
+- 独立自定义元素（Autonomous custom element）  
+  继承自 HTML 元素基类 `HTMLElement`
+
+#### 实现自定义元素
+
+自定义元素作为一个类来实现
+
+#### 自定义元素生命周期回调
+
+自定义元素生命周期回调包括：
+- `connectedCallback()`  
+  每当元素添加到文档中时调用。
+
+- `disconnectedCallback()`  
+  每当元素从文档中移除时调用
+
+#### 注册自定义元素
+
+使自定义元素在页面中可用，调用 `Window.customElements` 的 `define()` 方法。
+
+`define()` 方法接受以下参数：
+
+- `name`  
+    元素的名称。必须以小写字母开头，包含一个连字符，并符合规范中有效名称的定义中列出的一些其他规则。
+
+- `constructor`  
+    自定义元素的构造函数。
+
+- `options`  
+    仅对于自定义内置元素，这是一个包含单个属性 extends 的对象，该属性是一个字符串，命名了要扩展的内置元素。
+
+
+## CSSStyleSheet
+
+https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet
+
+### CSSStyleSheet: CSSStyleSheet() constructor
+
+
 
 ## WheelEvent
 
@@ -722,6 +794,56 @@ https://developer.mozilla.org/zh-CN/docs/Web/API/DOMRect
 - `element.outerHTML` 属性
   获取描述元素（包括其后代）的序列化 HTML 片段。它也可以设置为用从给定字符串解析的节点替换元素。
 
+### Element：getHTML() 方法
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/Element/getHTML
+
+方法将元素的 DOM 序列化为 HTML 字符串。
+
+该方法提供选项参数，可序列化作为影子根的子节点。
+
+不带参数时，不会序列化作为影子根的子节点，行为与读取 `Element.innerHTML` 的值相同。
+
+```js
+getHTML(options)
+```
+
+- `options` 可选  
+    含以下可选参数的选项对象：
+
+    - `serializableShadowRoots`  
+        指定是否包含 `serializable`影子根的布尔值，默认值为 `false`。
+    
+    - `shadowRoots`  
+        要序列化的 `ShadowRoot` 对象数组。无论是否标记为 `serializable`，以及是公开还是不公开，都会包含它们。默认值为空数组。
+
+
+
+### Element：assignedSlot 属性
+
+只读属性返回一个 `HTMLSlotElement`，表示该节点插入其中的 `<slot>` 元素。
+
+### Element.localName
+
+返回元素限定名的本地部分。
+
+### Element：append() 方法
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/Element/append
+
+方法在当前 `Element` 的最后一个子节点之后插入一组 `Node` 对象或字符串对象。被插入的字符串对象等价为 `Text` 节点。
+
+其与 `Node.appendChild()` 的差异：
+- `Element.append()` 允许附加字符串对象，而 `Node.appendChild()` 只接受 Node 对象。
+
+- `Element.append()` 可以附加多个节点和字符串，而 `Node.appendChild()` 只能附加一个节点。
+
+```js
+append(param1)
+append(param1, param2)
+append(param1, param2, /* …, */ paramN)
+```
+
 ### Element.matches()
 
 如果元素被指定的选择器字符串选择，返回 `true`; 否则返回 `false`。
@@ -776,6 +898,10 @@ elementName = element.tagName
 
 `keydown` 和 `keyup` 事件提供指出哪个键被按下的代码，而 `keypress` 指出哪些字符被输入。
 
+### Element.shadowRoot
+
+只读属性，表示元素挂载的 `shadow root`。可以使用 `Element.attachShadow` 给一个已存在的元素添加 `shadow root`。
+
 ### Element.attachShadow()
 
 方法给指定的元素挂载一个 Shadow DOM，并且返回对 `ShadowRoot` 的引用。
@@ -791,9 +917,9 @@ attachShadow(options)
 - `options`  
     - `mode`   
         指定 Shadow DOM 树封装模式的字符串
+        > 已持有的对象仍可直接使用
         - `open`  
             可以从 js 外部访问根节点，例如使用 `Element.shadowRoot`
-            > 已持有的对象仍可直接使用
 
         - `closed`  
             拒绝从 js 外部访问关闭的 shadow root 节点
@@ -982,7 +1108,18 @@ var nextNode = elementNodeReference.nextElementSibling;
 
 ## Node
 
-### Node.isConnected
+### Node：nodeType 属性
+
+只读属性 `nodeType` 表示该节点的类型。它可用来区分不同类型的节点，比如元素、文本和注释。
+
+- `Node.ELEMENT_NODE`（`1`）  
+    一个元素节点，例如 `<p>` 和 `<div>`。
+
+### Node：childNodes 属性
+
+只读属性返回一个实时的 `NodeList`，其中包含给定元素的所有子节点，第一个子节点的索引为 0。子节点包括元素节点、文本节点和注释节点。
+
+### Node.isConnected - 查看节点是否连接到 DOM
 
 https://developer.mozilla.org/zh-CN/docs/Web/API/Node/isConnected
 

@@ -24,7 +24,7 @@
 
 # CSS 参考
 
-## CSS 选择器
+## 选择器
 
 https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Selectors
 
@@ -34,6 +34,19 @@ CSS 选择器是 CSS 规则中定位并选取特定元素以应用样式的模�
 ::before {
   content: /* 值 */;
   /* 属性 */
+}
+```
+
+### :has() - 相对选择器
+
+函数式伪类 `:has()` 表示一个元素，如果作为参数传递的任何相对选择器在锚定到该元素时，至少匹配一个元素。这个伪类通过把可容错相对选择器列表作为参数，提供了一种针对引用元素选择父元素或者先前的兄弟元素的方法。
+
+```css
+/* Selects an h1 heading with a
+paragraph element that immediately follows
+the h1 and applies the style to h1 */
+h1:has(+ p) {
+  margin-bottom: 0;
 }
 ```
 
@@ -210,6 +223,26 @@ url( <string> <url-modifier>* )
         引用 SVG 形状或 SVG 滤镜的 ID。
 
 ## 属性
+
+### all
+
+简写属性 `all` 将除了 `unicode-bidi`、`direction` 与 CSS 自定义属性之外的所有属性重设。它可以将属性设置为初始值或继承值，也可以设置为其他层叠层或样式表来源中指定的值。
+
+```css
+/* 全局值 */
+all: initial;
+all: inherit;
+all: unset;
+all: revert;
+all: revert-layer;
+```
+
+- `initial`  
+    指定将元素的所有属性都更改为它们的初始值。
+    > 防止脚本的视觉元素被原始样式与扩展干扰
+
+- `inherit`  
+    指定将元素的所有属性都更改为它们的继承值。
 
 ### padding
 

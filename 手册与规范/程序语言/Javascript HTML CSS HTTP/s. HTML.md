@@ -18,6 +18,18 @@
 
 ## HTML 元素参考
 
+### `<slot>`：Web 组件插槽元素
+
+https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/slot
+
+它是一个在 web 组件内部的占位符，可使用自定义标记来填充该占位符，从而创建单独的 DOM 树并将其一起呈现。
+
+- `name`  
+    插槽名称。
+
+    具名插槽是具有 `name` 属性的 `<slot>` 元素。
+
+
 ### `<template>`：内容模板元素
 
 https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/template

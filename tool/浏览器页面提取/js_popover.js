@@ -9,32 +9,34 @@ function set_popover() {
     globalThis.__shadow_container_popover?.remove();
 
     const shadow_container_popover = document.createElement('div');
-    shadow_container_popover.attachShadow({mode: 'open'});
+    const shadow_root = shadow_container_popover.attachShadow({mode: 'closed'});
     
     const popover_el = document.createElement('div');
     // 手动模式避免 Esc 键消耗
     popover_el.popover = "manual";
     Object.assign(popover_el.style, {
+        // 重置为初始值
+        'all': 'initial',
         // 无鼠标事件
         'pointer-events': 'none',
         // 覆盖过滤器
-        filter: 'none', 
+        'filter': 'none', 
         // 文字居中
         'text-align': 'center', 
         // 无默认边框
-        border: 'none',  
+        'border': 'none',  
         // 无边框时的背景圆角
         'border-radius': '4px', 
         // 背景与文字
         'background-color': 'rgba(55, 55, 55, 0.95)',
-        color: 'rgb(255, 255, 255)',
+        'color': 'rgb(255, 255, 255)',
         'font-size': '16px',
-        padding: '8px 12px'
+        'padding': '8px 12px'
     })
 
     globalThis.__shadow_container_popover = shadow_container_popover;
 
-    shadow_container_popover.shadowRoot.append(popover_el);
+    shadow_root.append(popover_el);
     document.documentElement.append(shadow_container_popover);
     
     return popover_el;
@@ -87,18 +89,20 @@ function do_popover(popover_el, ...args) {
     const str = args.map(String).join(' ');
     const timeout = timeout_conf.get_timeout(str.length);
 
-    // 若元素被移除
+    // 检查元素连接状态
+    // 若被移除，如控制台显示 React `#418`：服务器与客户端节点不匹配
+    // 另一种方式：创建自定义元素，并设置断开连接的回调函数
     if(!popover_el.isConnected) {
-        const is_host_connected = globalThis.__shadow_container_popover?.isConnected;
+        console.warn("popover_el 被移除");
 
-        console.warn(
-            "popover_el 被移除\n", 
-            `宿主连接状态： ${is_host_connected}`, 
-        );
-
-        if(is_host_connected === false){
-            console.warn("重新挂载宿主");
-            document.documentElement.append(globalThis.shadow_container_popover);
+        // 检查宿主状态
+        const shadow_host = globalThis.__shadow_container_popover;
+        if(shadow_host?.isConnected === false){
+            console.warn("宿主被移除，重新挂载宿主");
+            document.documentElement.append(shadow_host);
+            console.debug(
+                `宿主连接状态： ${shadow_host?.isConnected}`, 
+            );
         }
     }
 
