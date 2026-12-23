@@ -91,8 +91,7 @@ function do_popover(popover_el, ...args) {
     if(!popover_el.isConnected) {
         console.warn(
             "popover_el 被移除", 
-            popover_el,
-            globalThis.__shadow_container_popover
+            "宿主连接状态： ", globalThis.__shadow_container_popover?.isConnected
         );
     }
 
