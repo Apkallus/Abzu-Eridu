@@ -98,7 +98,7 @@ function do_popover(popover_el, ...args) {
 
         if(is_host_connected === false){
             console.warn("重新挂载宿主");
-            document.documentElement.append(shadow_container_popover);
+            document.documentElement.append(globalThis.shadow_container_popover);
         }
     }
 
