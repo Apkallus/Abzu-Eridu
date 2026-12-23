@@ -27,7 +27,7 @@ curl https://cloudflare.com/cdn-cgi/trace
 curl --proxy socks5://127.0.0.1:40000 https://cloudflare.com/cdn-cgi/trace
 ```
 
-### DNS only
+### DNS only - 仅 DNS
 
 ```sh
 # 切换到 dns 模式
@@ -49,7 +49,7 @@ warp-cli mode warp
 ```
 
 旧称 `1.1.1.1 with WARP`。
-> 当本地无 DNS 配置时使用
+> 当本地无 DNS 配置时使用，由隧道解析 DNS
 
 WARP 应用使用 [MASQUE ↗︎](https://blog.cloudflare.com/zero-trust-warp-with-a-masque/) 加密流量，并将流量从设备直接发送到 Cloudflare 全球网络。这可确保设备与互联网之间的互联网流量安全且私密，同时防止第三方访问流量。通过 MASQUE 连接隧道传输的所有流量[^1]均使用 [后量子密码学 ↗︎](https://blog.cloudflare.com/post-quantum-warp/) 加密，以防范[先收集、后解密攻击 ↗︎](https://www.nist.gov/cybersecurity/what-post-quantum-cryptography)。
 
@@ -66,10 +66,7 @@ WARP 应用使用 [MASQUE ↗︎](https://blog.cloudflare.com/zero-trust-warp-wi
 
 如果访问的站点已是 Cloudflare 客户，内容会立即发送到设备。否则，Cloudflare 利用其全球数据中心网络规划到该站点的最短路径。更多信息见我们的博客文章 [推出 WARP：修复移动互联网性能与安全 ↗︎](https://blog.cloudflare.com/1111-warp-better-vpn/)。
 
-> [!CAUTION]  
-> WARP 不提供匿名性，也不设计用于防止通信服务器识别用户。WARP 也不允许假装从其他国家/地区访问互联网。
-
-## Traffic only
+## Traffic only - 仅流量
 
 ```sh
 # 切换到 tunnel_only 模式
@@ -88,6 +85,8 @@ warp-cli mode proxy
 # 设置端口
 warp-cli proxy port 40000
 ```
+
+> 仅 `HTTPS` 或 `SOCKS5`，其中 `QUIC` 协议不被隧道
 
 目前，此模式仅适用于桌面客户端。将 WARP 配置为本地代理后，只有配置为使用代理（`HTTPS` 或 `SOCKS5`）的应用程序，其流量才会通过 WARP 发送。这样可选择要加密的流量——例如 Web 浏览器或特定应用程序。其他所有流量不加密，并通过常规互联网连接发送。
 

@@ -982,6 +982,16 @@ var nextNode = elementNodeReference.nextElementSibling;
 
 ## Node
 
+### Node.isConnected
+
+https://developer.mozilla.org/zh-CN/docs/Web/API/Node/isConnected
+
+只读属性接口。无论节点是否与 DOM 树连接，该属性都会返回一个布尔值。例如：`Document` 对象与一般 DOM 树连接，`ShadowRoot` 与 shadow DOM 连接。
+
+```js
+var isItConnected = nodeObjectInstance.isConnected
+```
+
 ### Node.compareDocumentPosition
 
 比较当前节点与任意文档中的另一个节点的位置关系。

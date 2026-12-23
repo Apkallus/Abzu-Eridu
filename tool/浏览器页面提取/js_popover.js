@@ -87,6 +87,11 @@ function do_popover(popover_el, ...args) {
     const str = args.map(String).join(' ');
     const timeout = timeout_conf.get_timeout(str.length);
 
+    // 若元素被移除
+    if(!popover_el.isConnected) {
+        console.warn("popover_el 被移除");
+    }
+
     popover_el.innerText = str;
 
     // 若 popover 元素未处于显示状态，则显示

@@ -115,10 +115,9 @@ https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/clou
 - “拆分隧道”包含模式  
     仅将到特定 IP 地址或域名的流量通过 WARP 隧道路由。所有其他流量绕过 Cloudflare One Client。
 
-### 配置文件
+### 缓存配置文件
 
-JSON 配置文件路径
+JSON 缓存配置文件路径
 - Windows `C:\ProgramData\Cloudflare\settings.json`
 
-GUI 编辑后立即写入文件，而直接编辑文件不会显示到 GUI 中。且退出 GUI 时将最后写入一次文件，导致之前的直接覆盖失效。
-- 若写入文件，应关闭 warp 程序
+配置保存在服务器端，文件仅为下发缓存
