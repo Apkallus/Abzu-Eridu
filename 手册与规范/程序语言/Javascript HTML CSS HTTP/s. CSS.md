@@ -222,9 +222,18 @@ url( <string> <url-modifier>* )
     - `path`
         引用 SVG 形状或 SVG 滤镜的 ID。
 
+
+### initial
+
+关键字 `initial` 将属性的初始（或默认）值应用于元素。不应将初始值与浏览器样式表指定的值混淆。它可以应用于任何 CSS 属性。这包括 CSS 简写 `all`，`initial` 可用于将所有 CSS 属性恢复到其初始状态。
+
+> 日常浏览的元素样式（如 `popover`）并非初始值，而是 UA（浏览器样式表）值。
+
 ## 属性
 
 ### all
+
+https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference/Properties/all
 
 简写属性 `all` 将除了 `unicode-bidi`、`direction` 与 CSS 自定义属性之外的所有属性重设。它可以将属性设置为初始值或继承值，也可以设置为其他层叠层或样式表来源中指定的值。
 
@@ -238,11 +247,22 @@ all: revert-layer;
 ```
 
 - `initial`  
-    指定将元素的所有属性都更改为它们的初始值。
-    > 防止脚本的视觉元素被原始样式与扩展干扰
-
+    指定将元素的所有属性都更改为它们的“初始值”。
+   
 - `inherit`  
-    指定将元素的所有属性都更改为它们的继承值。
+    指定将元素的所有属性都更改为它们的“继承值”。
+
+- `unset`  
+    如果是默认继承值，则指定元素的所有属性更改为继承值；如果不是默认继承值，则指定元素的所有属性更改为初始值。
+
+- `revert`  
+    - 如果规则属于“作者来源”，将“层叠”回滚到用户级别
+        > 网站 -> 用户
+
+    - 如果规则属于“用户来源”，会将“层叠”回滚到用户代理级别
+        > 用户（浏览器插件）-> 浏览器
+
+    - 如果规则属于“用户代理来源”，作用类似于 `unset`。
 
 ### padding
 
@@ -556,6 +576,15 @@ animation:
 > 当上下文位于其他规则后，无法使用 `@import` 导入载荷 css
 
 # CSS 指南
+
+## Cascading and inheritance
+
+### CSS 层叠
+
+https://developer.mozilla.org/zh-CN/docs/Web/CSS/Guides/Cascade/Introduction
+
+层叠是一个定义了如何合并来自多个源的属性值的算法。
+
 ## 语法
 
 ### 错误处理

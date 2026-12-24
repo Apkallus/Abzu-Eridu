@@ -24,8 +24,8 @@ function set_overlay() {
     const overlay_svg = document.createElementNS(SVG_NS, 'svg');
 
     Object.assign(overlay_svg.style, {
-        // 重置为初始值
-        'all': 'initial',
+        // 重置站点、插件样式
+        'all': 'revert',
         position: 'fixed',
         'z-index': 2147483647,
         'pointer-events': 'none',

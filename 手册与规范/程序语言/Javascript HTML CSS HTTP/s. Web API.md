@@ -822,6 +822,7 @@ getHTML(options)
 ### Element：assignedSlot 属性
 
 只读属性返回一个 `HTMLSlotElement`，表示该节点插入其中的 `<slot>` 元素。
+> 可用来判断当前元素是否被 `slot` 插入
 
 ### Element.localName
 

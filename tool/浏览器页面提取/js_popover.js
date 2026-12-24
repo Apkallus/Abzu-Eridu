@@ -5,18 +5,18 @@
 
 /** 设置 popover 元素与 shadow 容器 */
 function set_popover() {
-    
+
     globalThis.__shadow_container_popover?.remove();
 
     const shadow_container_popover = document.createElement('div');
     const shadow_root = shadow_container_popover.attachShadow({mode: 'closed'});
-    
+
     const popover_el = document.createElement('div');
     // 手动模式避免 Esc 键消耗
     popover_el.popover = "manual";
     Object.assign(popover_el.style, {
-        // 重置为初始值
-        'all': 'initial',
+        // 重置站点、插件样式
+        'all': 'revert',
         // 无鼠标事件
         'pointer-events': 'none',
         // 覆盖过滤器
