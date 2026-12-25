@@ -3792,7 +3792,15 @@ rm -f /tmp/f; mkfifo /tmp/f &&
 - `-v`  
     生成更详细的输出。
 
-## 交互记录
+## 日志与交互记录
+
+### journalctl - Print log entries from the systemd journal
+
+https://man7.org/linux/man-pages/man1/journalctl.1.html
+
+```sh
+journalctl [OPTIONS...] [MATCHES...]
+```
 
 ### script - 制作终端会话的 typescript
 

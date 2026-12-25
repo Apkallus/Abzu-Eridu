@@ -1,5 +1,23 @@
 # warp-client
 
+## 使用
+
+> 使用时，关闭 steamcommunity 302 的 CDN 重定向
+
+### 添加排除项
+
+```sh
+# 添加 CIDR 排除项
+warp-cli.exe tunnel ip add-range 排除CIDR
+# 添加 IP 排除项
+warp-cli.exe tunnel ip add 排除IP
+
+# 重置到默认
+warp-cli.exe tunnel ip reset
+```
+
+> 注意：添加时每隔几百条1-2秒错误，需持续重试
+
 ## WARP 模式
 
 https://developers.cloudflare.com/warp-client/warp-modes/

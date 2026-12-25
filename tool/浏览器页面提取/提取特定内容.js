@@ -24,16 +24,17 @@
 /**
  * 遍历 DOM，walk 的 shadow root 版
  * 1. 搜索
- *      1. 逐层树状递归，搜索基础节点或文档元素，查找目标元素引用
+ *      1. 逐层树状递归，从基础节点或文档元素开始，查找目标元素引用
  *      2. 应用排除子树列表、跳过节点列表
  *      3. 若匹配则提取并跳过子树
  * 
  * 2. 提取
  *      1. 递归深度克隆
  *      2. 应用移除列表
+ *          - 或者，在克隆时即应用移除，也可添加类似跳过节点列表
  * 
  * - 并未实现影子与浅层节点的先后顺序
- *      - 固定顺序影子 -> 浅层
+ *      - 固定顺序，影子 -> 浅层
  *      - 影子 slot 原地替换为目标节点序列
  * 
  * 通常使用单一主节点，按非严格文档顺序访问
@@ -194,9 +195,14 @@ const conf_dict = {
                     {
                         element: "article.docs-content",
                         remove_list: [
+                            "script",
                             "svg",
                             ".anchor-link",
-                            ".nb-code-copy"
+                            ".nb-code-copy",
+                            // 卡片容器的视觉元素
+                            "div.pointer-events-none",
+                            // 图标
+                            "span.border-border"
                         ],
                     }
                 ]
@@ -324,6 +330,7 @@ function grep_with_exclusions(node, query) {
     // 提取内容
     const grep_data = target[ser_type];
     if (grep_data === undefined) {
+        console.info("grep_data undefined");
         throw new Error(`grep_data undefined ${ser_type}`);
     }
     return grep_data;
@@ -342,6 +349,7 @@ function get_item(item, res_list) {
         : window.document.documentElement;
         
     if(!root_node){
+        console.info("root_node 无匹配");
         throw new Error(`root_node 无匹配 ${item.root_node}`);
     }
 

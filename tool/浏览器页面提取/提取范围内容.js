@@ -128,7 +128,7 @@ const conf_dict = {
         url_list: ["^manpages\.debian\.org$"],
         conf: [
             {
-                selector_start: 'h1#NAME + p.Pp', 
+                selector_start: 'h1:nth-of-type(1) + p.Pp', 
                 selector_end: 'div#footer > table',
             },
         ]
@@ -236,7 +236,11 @@ function check_and_extract(element_start, element_end, conf) {
     /** 若存在空元素，则失败 */
     if(!element_start || !element_end){
         final_clean();
-        console.error("元素选择失败", element_start, element_end, conf);
+        console.error("元素选择失败\n", 
+            "start: ", element_start, 
+            "end: ", element_end, 
+            "conf: ", conf);
+        console.info("元素选择失败");
         throw new Error(`元素选择失败`);
     }
 
@@ -255,6 +259,7 @@ function check_and_extract(element_start, element_end, conf) {
     // 空、未定义则提取失败
     if(!res_string){
         final_clean();
+        console.info("文本提取失败");
         throw new Error(`文本提取失败 ${element_start} ${element_end}`);
     }
     return res_string;
